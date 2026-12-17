@@ -1,0 +1,53 @@
+[
+  {
+    "id": "2024-c12-fn-01",
+    "class": 12,
+    "year": 2024,
+    "paperType": "CBSE Board",
+    "unit": "Functions",
+    "topic": "Mutable vs Immutable Arguments",
+    "marks": 2,
+    "questionType": "output",
+    "difficulty": "medium",
+    "question": "Predict the output of the following Python code:",
+    "code": "def update(x):\n    x.append(4)\n    return x\nL = [1, 2, 3]\nprint(update(L), L)",
+    "options": [],
+    "answer": "[1, 2, 3, 4] [1, 2, 3, 4]",
+    "explanation": "Lists are mutable; appending inside the function modifies the original list L in place.",
+    "commonMistake": "Assuming the original list L remains unchanged outside the function."
+  },
+  {
+    "id": "2024-c12-fn-02",
+    "class": 12,
+    "year": 2024,
+    "paperType": "CBSE Board",
+    "unit": "Functions",
+    "topic": "Default Arguments",
+    "marks": 2,
+    "questionType": "output",
+    "difficulty": "medium",
+    "question": "Predict the output of the following Python code:",
+    "code": "def show(a=[]):\n    a.append(1)\n    return a\nprint(show())\nprint(show())",
+    "options": [],
+    "answer": "[1]\n[1, 1]",
+    "explanation": "Default arguments are evaluated once at function definition time, so the same list object is reused across calls.",
+    "commonMistake": "Thinking each call gets a fresh empty list."
+  },
+  {
+    "id": "2023-c12-ds-01",
+    "class": 12,
+    "year": 2023,
+    "paperType": "CBSE Board",
+    "unit": "Data Structures",
+    "topic": "Stacks",
+    "marks": 2,
+    "questionType": "output",
+    "difficulty": "easy",
+    "question": "What will be the output of the following code?",
+    "code": "stk = []\nstk.append(5)\nstk.append(10)\nprint(stk.pop())\nprint(stk.pop())",
+    "options": [],
+    "answer": "10\n5",
+    "explanation": "Stacks are LIFO — last in, first out. 10 is pushed last and popped first.",
+    "commonMistake": "Assuming FIFO order like a queue."
+  }
+]

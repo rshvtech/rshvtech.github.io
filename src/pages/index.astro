@@ -1,0 +1,33 @@
+---
+import Layout from '../layouts/NoteLayout.astro';
+---
+
+<Layout title="PyNotes" unit="Home" class={11}>
+  <div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-bold text-slate-100 mb-2">PyNotes</h1>
+    <p class="text-slate-400 mb-8">
+      Interactive CBSE Class 11 &amp; 12 Computer Science (083) — learn by doing.
+      Every concept includes runnable Python code, “predict the output” exercises,
+      dry-run trace tables, and past 10-year board questions (PYQs).
+    </p>
+
+    <div class="grid md:grid-cols-2 gap-6 mb-10">
+      <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+        <h2 class="text-lg font-semibold text-slate-100 mb-3">Class 11</h2>
+        <p class="text-sm text-slate-400 mb-4">Units: Programming, Computational Thinking, etc.</p>
+        <a href="/class11/" class="text-sm text-blue-400 hover:underline">Browse Class 11 notes →</a>
+      </div>
+      <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+        <h2 class="text-lg font-semibold text-slate-100 mb-3">Class 12</h2>
+        <p class="text-sm text-slate-400 mb-4">Units: Functions, File Handling, Data Structures, SQL, Boolean Algebra.</p>
+        <a href="/class12/" class="text-sm text-blue-400 hover:underline">Browse Class 12 notes →</a>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
+      <h2 class="text-lg font-semibold text-slate-100 mb-3">PYQ Explorer</h2>
+      <p class="text-sm text-slate-400 mb-4">Filter past board questions by year, unit, topic, and marks.</p>
+      <a href="/pyqs/" class="text-sm text-blue-400 hover:underline">Open PYQ Explorer →</a>
+    </div>
+  </div>
+</Layout>

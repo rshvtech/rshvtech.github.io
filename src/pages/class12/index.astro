@@ -1,0 +1,32 @@
+---
+import Layout from '../../layouts/NoteLayout.astro';
+import { getCollection } from 'astro:content';
+
+const notes = await getCollection('class12');
+const units = new Map<string, Array<{ slug: string; title: string }>>();
+for (const n of notes.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999))) {
+  const g = units.get(n.data.unit) ?? [];
+  g.push({ slug: n.slug, title: n.data.title });
+  units.set(n.data.unit, g);
+}
+---
+
+<Layout title="Class 12 Notes" unit="All Units" class={12}>
+  <div class="max-w-3xl mx-auto">
+    <h1 class="text-3xl font-bold text-slate-100 mb-6">Class 12 — Computer Science (083)</h1>
+    {Array.from(units.entries()).map(([unitName, items]) => (
+      <section class="mb-8">
+        <h2 class="text-lg font-semibold text-slate-100 mb-3 border-b border-slate-800 pb-1">{unitName}</h2>
+        <ul class="space-y-2">
+          {items.map((n) => (
+            <li key={n.slug}>
+              <a href={`/class12/${unitName}/${n.slug}/`} class="text-sm text-slate-300 hover:text-blue-400 hover:underline transition">
+                {n.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Layout>

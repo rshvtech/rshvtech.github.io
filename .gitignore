@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+.astro/
+.cache/
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Kilo / agent config
+.kilo/
+.agents/
+.andromity/
+.aichain.json
+skills-lock.json
+
+# Logs
+*.log
+npm-debug.log*

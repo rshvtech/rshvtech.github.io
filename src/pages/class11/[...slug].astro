@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/NoteLayout.astro';
+
+export async function getStaticPaths() {
+  let notes = [];
+  try {
+    notes = await getCollection('class11');
+  } catch {
+    notes = [];
+  }
+  return notes.map((note) => ({
+    params: { slug: note.slug },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+const { Content } = await note.render();
+---
+
+<Layout title={note.data.title} unit={note.data.unit} class={11}>
+  <article class="prose prose-invert max-w-none" data-pagefind-body>
+    <Content />
+  </article>
+</Layout>

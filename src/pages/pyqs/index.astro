@@ -1,0 +1,41 @@
+---
+import Layout from '../../layouts/NoteLayout.astro';
+import { getCollection } from 'astro:content';
+import { PyqCard } from '../../components/PyqCard';
+
+const questions = await getCollection('pyqs');
+const classes = [...new Set(questions.map((q) => q.data.class))].sort();
+const years = [...new Set(questions.map((q) => q.data.year))].sort().reverse();
+const units = [...new Set(questions.map((q) => q.data.unit))].sort();
+---
+
+<Layout title="PYQ Explorer" unit="PYQs" class={11}>
+  <div class="max-w-5xl mx-auto">
+    <div class="flex flex-col md:flex-row gap-4 mb-6">
+      <div class="flex-1">
+        <h1 class="text-3xl font-bold text-slate-100 mb-1">PYQ Explorer</h1>
+        <p class="text-sm text-slate-400">Past 10 years of CBSE board questions</p>
+      </div>
+      <div class="flex gap-2">
+        <select class="rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 focus:border-blue-500 outline-none">
+          <option>All classes</option>
+          {classes.map((c) => (
+            <option value={c}>Class {c}</option>
+          ))}
+        </select>
+        <select class="rounded-md border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-300 focus:border-blue-500 outline-none">
+          <option>All years</option>
+          {years.map((y) => (
+            <option value={y}>{y}</option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-4">
+      {questions.map((q) => (
+        <PyqCard item={q.data} hideAnswers />
+      ))}
+    </div>
+  </div>
+</Layout>

@@ -1,0 +1,17 @@
+{
+  "year": 2024,
+  "class": 12,
+  "paperType": "CBSE Board",
+  "totalMarks": 70,
+  "durationMinutes": 180,
+  "sections": [
+    {
+      "name": "Section A",
+      "questions": ["2024-c12-fn-01", "2024-c12-fn-02"]
+    },
+    {
+      "name": "Section B",
+      "questions": ["2023-c12-ds-01"]
+    }
+  ]
+}

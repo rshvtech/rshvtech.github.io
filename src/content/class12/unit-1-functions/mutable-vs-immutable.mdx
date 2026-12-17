@@ -1,0 +1,103 @@
+---
+title: Mutable vs Immutable Arguments
+class: 12
+unit: Functions
+topic: Mutable vs Immutable Arguments
+order: 1
+description: How Python passes arguments — and why lists change but integers don't.
+---
+
+# Mutable vs Immutable Arguments
+
+One of the most-tested concepts in CBSE Class 12 is how Python handles function arguments. The rule is simple:
+
+> **Python passes references to objects.** Whether the caller sees changes depends on whether the object is *mutable* or *immutable*.
+
+## Immutable objects
+
+Integers, floats, strings, tuples, and booleans are **immutable**. You cannot change them in place — any “change” creates a new object.
+
+```python
+def update(x):
+    x = x + 1
+    return x
+
+n = 5
+print(update(n), n)   # 6 5
+```
+
+`n` stays `5` because integers are immutable — `x = x + 1` rebinds the local name `x` to a new object.
+
+## Mutable objects
+
+Lists, dictionaries, and sets are **mutable**. Changes made inside the function are visible to the caller.
+
+```python
+def update(x):
+    x.append(4)
+    return x
+
+L = [1, 2, 3]
+print(update(L), L)   # [1, 2, 3, 4] [1, 2, 3, 4]
+```
+
+## Why this matters for board exams
+
+CBSE asks “predict the output” questions where a list is modified inside a function. The trick is to ask: *was the object mutated, or was the name rebound?*
+
+| Operation | Effect on original? | Why |
+|-----------|---------------------|-----|
+| `x.append(4)` | Yes | Mutates the list in place |
+| `x = x + [4]` | No | Creates a new list, rebinds local name |
+| `x += [4]` | Yes | In-place extend (mutates) |
+
+## PYQ — 2024 CBSE Board (2 marks)
+
+**Question.** Predict the output of the following Python code:
+
+```python
+def update(x):
+    x.append(4)
+    return x
+L = [1, 2, 3]
+print(update(L), L)
+```
+
+**Answer.** `[1, 2, 3, 4] [1, 2, 3, 4]`
+
+**Explanation.** Lists are mutable; appending inside the function modifies the original list `L` in place.
+
+**Common mistake.** Assuming the original list `L` remains unchanged outside the function.
+
+## Try it yourself
+
+Predict the output:
+
+```python
+def change(n):
+    n = 10
+    return n
+
+num = 5
+print(change(num), num)
+```
+
+<details>
+<summary>Reveal answer</summary>
+
+**Output:** `10 5`
+
+Integers are immutable. `n = 10` rebinds the local name `n` to a new object; the caller's `num` is unaffected.
+</details>
+
+## Dry-run trace
+
+| Step | Line | num | n |
+|------|------|-----|---|
+| 1 | `num = 5` | 5 | — |
+| 2 | call `change(num)` | 5 | 5 |
+| 3 | `n = 10` | 5 | 10 |
+| 4 | `return n` | 5 | 10 |
+| 5 | `print(...)` | 5 | — |
+
+Cells that changed value in that step are shown in the interactive DryRunTable component when rendered inline.

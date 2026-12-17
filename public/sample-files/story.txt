@@ -1,0 +1,4 @@
+Once upon a time, there was a small village nestled between green hills.
+The village had a school where students learned Python every day.
+They read files, wrote files, and learned to handle data with care.
+The end.

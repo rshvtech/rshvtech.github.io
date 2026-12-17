@@ -1,0 +1,238 @@
+---
+import { pyqs } from 'astro:content';
+import { getCollection } from 'astro:content';
+
+interface Props {
+  /** Title shown in the header. */
+  title: string;
+  /** Optional unit this note belongs to (for sidebar highlighting). */
+  unit?: string;
+  /** Class (11 or 12). */
+  class: 11 | 12;
+}
+
+const { title, unit, class: cls } = Astro.props;
+
+// Build the sidebar navigation from the actual MDX notes so it stays in sync
+// as hundreds of notes are added — no UI changes required.
+let allNotes = [];
+try {
+  allNotes = await getCollection(['class11', 'class12']);
+} catch {
+  allNotes = [];
+}
+const classNotes = allNotes
+  .filter((n) => n.data.class === cls)
+  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+
+// Group by unit for the sidebar.
+const units = new Map<string, Array<{ slug: string; title: string }>>();
+for (const note of classNotes) {
+  const group = units.get(note.data.unit) ?? [];
+  group.push({ slug: note.slug, title: note.data.title });
+  units.set(note.data.unit, group);
+}
+
+// localStorage keys
+const PROGRESS_KEY = `pynotes:progress:${cls}`;
+const BOOKMARK_KEY = `pynotes:bookmarks`;
+
+function getProgress(slug: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    const set = raw ? new Set(JSON.parse(raw)) : new Set();
+    return set.has(slug);
+  } catch {
+    return false;
+  }
+}
+
+function toggleProgress(slug: string, checked: boolean) {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = localStorage.getItem(PROGRESS_KEY);
+    const set = raw ? new Set(JSON.parse(raw)) : new Set();
+    if (checked) set.add(slug);
+    else set.delete(slug);
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify([...set]));
+  } catch {
+    /* ignore */
+  }
+}
+
+function getBookmarks(): Set<string> {
+  if (typeof window === 'undefined') return new Set();
+  try {
+    const raw = localStorage.getItem(BOOKMARK_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function toggleBookmark(id: string, checked: boolean) {
+  if (typeof window === 'undefined') return;
+  try {
+    const raw = localStorage.getItem(BOOKMARK_KEY);
+    const set = raw ? new Set(JSON.parse(raw)) : new Set();
+    if (checked) set.add(id);
+    else set.delete(id);
+    localStorage.setItem(BOOKMARK_KEY, JSON.stringify([...set]));
+  } catch {
+    /* ignore */
+  }
+}
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · PyNotes</title>
+  </head>
+  <body class="antialiased bg-slate-950 text-slate-200">
+    <div class="flex h-screen overflow-hidden">
+      {/* ===================== Sidebar ===================== */}
+      <aside class="hidden md:flex md:w-72 flex-col border-r border-slate-800 bg-slate-900">
+        <div class="p-5 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="text-blue-500">P</span>
+            <span class="font-bold text-xl tracking-tight">PyNotes</span>
+          </div>
+          <p class="mt-1 text-xs text-slate-500">
+            CBSE Class {cls} Computer Science (083)
+          </p>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+          {Array.from(units.entries()).map(([unitName, notes]) => (
+            <section key={unitName} class="mb-4">
+              <h3 className="px-2 mb-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                {unitName}
+              </h3>
+              <ul class="space-y-0.5">
+                {notes.map((note) => {
+                  const done = getProgress(note.slug);
+                  const active = note.slug === Astro.url.pathname.split('/').pop();
+                  return (
+                    <li key={note.slug}>
+                        <a
+                          href={`/class${cls}/${note.slug}/`}
+                        class={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition ${
+                          active
+                            ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
+                            : done
+                            ? 'bg-slate-800/50 text-slate-300'
+                            : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={done}
+                          onChange={(e) => toggleProgress(note.slug, e.currentTarget.checked)}
+                          className="w-4 h-4 rounded border-slate-600 text-blue-600 focus:ring-blue-500"
+                          aria-label={`Mark ${note.title} as complete`}
+                        />
+                        <span>{note.title}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </nav>
+
+        <div class="p-3 border-t border-slate-800">
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span>Progress</span>
+            <span id="progress-text" className="font-mono">0%</span>
+          </div>
+          <div className="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+            <div
+              id="progress-bar"
+              className="h-full bg-blue-600"
+              style={{ width: '0%' }}
+            ></div>
+          </div>
+        </div>
+      </aside>
+
+      {/* ===================== Main content ===================== */}
+      <main class="flex-1 flex flex-col overflow-hidden">
+        <header class="sticky top-0 z-20 flex items-center justify-between border-b border-slate-800 bg-slate-900/95 backdrop-blur px-6 py-4">
+          <div>
+            <h1 className="text-xl font-bold text-slate-100">{title}</h1>
+            <p className="text-xs text-slate-500 mt-1">
+              Class {cls} · {unit ?? 'General'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button className="rounded-md bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700 transition">
+              Theme
+            </button>
+          </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 md:p-10">
+          <div className="max-w-3xl mx-auto">
+            {/* TOC for this note (rendered from headings via JS after hydration) */}
+            <aside className="hidden md:block mb-6">
+              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">In this note</h3>
+              <nav id="toc" className="space-y-1 text-sm text-slate-500"></nav>
+            </aside>
+
+            <slot />
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      // Progress tracking: update stats and persist checkbox state.
+      (() => {
+        const checkboxes = document.querySelectorAll('input[type="checkbox"][aria-label]');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+
+        function updateStats() {
+          const total = checkboxes.length;
+          let done = 0;
+          checkboxes.forEach((cb) => {
+            if (cb.checked) done += 1;
+          });
+          const pct = total ? Math.round((done / total) * 100) : 0;
+          if (progressBar) progressBar.style.width = pct + '%';
+          if (progressText) progressText.textContent = pct + '%';
+        }
+
+        checkboxes.forEach((cb) => {
+          cb.addEventListener('change', () => updateStats());
+        });
+
+        updateStats();
+
+        // Build TOC from h2/h3 headings in the main slot content.
+        const toc = document.getElementById('toc');
+        const headings = document.querySelectorAll('main h2, main h3');
+        if (toc && headings.length) {
+          toc.innerHTML = '';
+          headings.forEach((h) => {
+            const id = h.id || h.textContent?.toLowerCase().replace(/\s+/g, '-');
+            if (!h.id) h.id = id;
+            const link = document.createElement('a');
+            link.href = '#' + id;
+            link.textContent = h.textContent;
+            link.className =
+              h.tagName === 'H2'
+                ? 'block font-medium text-slate-300 hover:text-blue-400'
+                : 'ml-6 block text-sm text-slate-500 hover:text-blue-400';
+            toc.appendChild(link);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
