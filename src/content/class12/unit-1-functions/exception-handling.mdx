@@ -1,0 +1,423 @@
+---
+title: Exception Handling
+class: 12
+unit: Unit 1 · Python Programming
+topic: Exception Handling
+order: 4
+description: Syntax vs runtime errors, built-in exceptions, try-except-else-finally, raise, custom exceptions and debugging strategies.
+---
+
+Even carefully written programs can fail at runtime — a user types text where a number is expected, a file is missing, or a network connection drops. **Exception handling** lets a program respond to errors gracefully instead of crashing with a traceback. CBSE Class 12 regularly asks about `try`, `except`, `else`, `finally`, `raise` and the difference between errors and exceptions.
+
+## Syntax errors vs exceptions
+
+| Basis | Syntax Error | Exception (Runtime Error) |
+|---|---|---|
+| When detected | Before execution (parsing) | During execution |
+| Example | `if x = 5:` (missing `:`, wrong `=`) | `10 / 0`, `int("abc")` |
+| Can be handled? | No — code must be fixed | Yes — with `try`/`except` |
+| Python exception class | `SyntaxError` (raised by parser) | `ZeroDivisionError`, `ValueError`, etc. |
+
+**Logical (semantic) errors** are different: the program runs without crashing but produces the wrong result (e.g., using `+` instead of `*` in an average formula). Exception handling cannot catch logical errors — only careful testing does.
+
+## Built-in exception hierarchy (common ones)
+
+```text
+BaseException
+ └── Exception
+      ├── ArithmeticError
+      │    ├── ZeroDivisionError
+      │    └── OverflowError
+      ├── LookupError
+      │    ├── IndexError
+      │    └── KeyError
+      ├── ValueError
+      ├── TypeError
+      ├── NameError
+      ├── AttributeError
+      ├── FileNotFoundError  (OSError)
+      ├── PermissionError
+      ├── ImportError / ModuleNotFoundError
+      ├── EOFError
+      ├── RuntimeError / RecursionError
+      └── StopIteration
+```
+
+| Exception | Cause |
+|---|---|
+| `ZeroDivisionError` | Dividing or floor-dividing by zero |
+| `ValueError` | Correct type but inappropriate value (`int("abc")`) |
+| `TypeError` | Operation on incompatible types (`"a" + 1`) |
+| `IndexError` | Sequence index out of range |
+| `KeyError` | Missing dictionary key accessed with `d[k]` |
+| `NameError` | Variable or function name not defined |
+| `FileNotFoundError` | `open()` on a non-existent file in read mode |
+| `EOFError` | `input()` reaches end of input, or unpickling past EOF |
+| `AttributeError` | Object has no such attribute/method |
+| `ImportError` / `ModuleNotFoundError` | Module cannot be imported |
+| `RecursionError` | Maximum recursion depth exceeded |
+| `StopIteration` | `next()` on an exhausted iterator |
+
+## try-except
+
+The minimal handler wraps risky code and catches a specific exception:
+
+```python
+try:
+    a = int(input("Enter a number: "))
+    b = int(input("Enter divisor: "))
+    print("Result:", a / b)
+except ZeroDivisionError:
+    print("Cannot divide by zero!")
+except ValueError:
+    print("Please enter valid integers.")
+```
+
+**Flow:**
+
+1. Execute the statements in `try`.
+2. If no exception occurs, skip all `except` blocks and continue after the `try` statement.
+3. If an exception occurs, Python jumps to the **first matching `except` block**; the rest of `try` is skipped.
+4. After the matching `except`, execution continues after the whole `try-except` construct.
+5. If no `except` matches, the exception propagates and terminates the program with a traceback.
+
+### Catching multiple exceptions
+
+```python
+try:
+    value = int("abc")
+except (ValueError, TypeError) as e:
+    print("Problem:", e)
+    print("Type:", type(e).__name__)
+```
+
+- A tuple `(ValueError, TypeError)` catches either exception.
+- `as e` binds the exception object; `str(e)` gives the message.
+- Order matters when exceptions have a parent–child relationship: catch specific ones before general ones. `except Exception:` catches (almost) everything; use it sparingly and never hide bugs.
+
+```python
+try:
+    nums = [1, 2, 3]
+    print(nums[5])
+except IndexError as e:
+    print("Index problem:", e)        # list index out of range
+except Exception as e:
+    print("Some other error:", e)
+```
+
+> **Avoid bare `except:`** — it catches even `KeyboardInterrupt` and `SystemExit` and silently hides bugs. Prefer specific exception classes.
+
+## try-except-else-finally
+
+The full structure has four optional parts:
+
+```python
+try:
+    number = int(input("Enter a positive integer: "))
+    result = 100 / number
+except ValueError:
+    print("Not an integer!")
+except ZeroDivisionError:
+    print("Cannot divide by zero!")
+else:
+    print("Result is", result)     # runs ONLY if no exception occurred
+finally:
+    print("Execution finished.")   # ALWAYS runs
+```
+
+| Block | When it executes |
+|---|---|
+| `try` | Always — the risky statements |
+| `except` | Only if a matching exception occurs in `try` |
+| `else` | Only if `try` completes **without** any exception (skipped if `except` runs) |
+| `finally` | **Always** — whether an exception occurred or not, even if `return`, `break` or `continue` executes |
+
+`finally` is used for **cleanup**: closing files, network connections, database connections or releasing locks.
+
+```python
+def read_file(name):
+    try:
+        f = open(name, "r")
+        data = f.read()
+        return data
+    except FileNotFoundError:
+        print("File missing!")
+        return None
+    finally:
+        print("cleanup step")
+        try:
+            f.close()
+        except Exception:
+            pass
+```
+
+> **Prefer `with open(...)`** over manual `finally` for files — Python's context manager closes the file automatically and is cleaner.
+
+### finally overrides? Know this subtlety
+
+If a `finally` block itself executes `return`, it overrides any return from `try`/`except` (and also suppresses exceptions). Avoid `return` inside `finally`.
+
+```python
+def test():
+    try:
+        return "from try"
+    finally:
+        return "from finally"
+
+print(test())      # from finally
+```
+
+## The raise statement
+
+`raise` explicitly triggers an exception. It is used to signal invalid conditions from your own code:
+
+```python
+def withdraw(balance, amount):
+    if amount <= 0:
+        raise ValueError("Amount must be positive")
+    if amount > balance:
+        raise ValueError("Insufficient balance")
+    return balance - amount
+
+try:
+    withdraw(500, 700)
+except ValueError as e:
+    print("Transaction failed:", e)
+```
+
+Rules:
+
+- `raise ExceptionClass("message")` creates and raises an exception instance.
+- `raise` with no argument inside an `except` block re-raises the current exception for the caller to handle.
+- Exceptions can also be raised from an `except` block: `raise ValueError("...") from e`.
+
+## User-defined (custom) exceptions
+
+Create your own exception class by inheriting from `Exception`:
+
+```python
+class InvalidMarksError(Exception):
+    """Raised when marks are outside 0–100."""
+    pass
+
+def validate_marks(marks):
+    if not 0 <= marks <= 100:
+        raise InvalidMarksError(f"Marks {marks} out of range")
+    return marks
+
+try:
+    validate_marks(120)
+except InvalidMarksError as e:
+    print("Invalid:", e)          # Invalid: Marks 120 out of range
+```
+
+Custom exceptions make error types meaningful for your application and can carry extra data (e.g., the invalid value).
+
+## Exception handling with loops and input validation
+
+A common practical pattern: keep asking until valid input is supplied.
+
+```python
+while True:
+    try:
+        n = int(input("Enter a number: "))
+        break
+    except ValueError:
+        print("Invalid input. Try again.")
+
+print("You entered", n)
+```
+
+With `while ... else` or a bounded number of attempts, this avoids infinite prompting in automated environments.
+
+<PredictOutput
+  code={`def divide(a, b):
+    try:
+        result = a / b
+    except ZeroDivisionError:
+        print("Error: cannot divide by zero")
+        return None
+    else:
+        print("Division successful:", result)
+        return result
+    finally:
+        print("-- divide() finished --")
+
+divide(10, 2)
+divide(10, 0)
+
+value = "abc"
+try:
+    number = int(value)
+except ValueError:
+    print(f"'{value}' is not a valid integer")
+
+def withdraw(balance, amount):
+    if amount > balance:
+        raise ValueError("Insufficient balance")
+    return balance - amount
+
+try:
+    withdraw(500, 700)
+except ValueError as e:
+    print("Exception caught:", e)`}
+  expectedOutput="Division successful: 5.0
+-- divide() finished --
+Error: cannot divide by zero
+-- divide() finished --
+'abc' is not a valid integer
+Exception caught: Insufficient balance"
+  explanation="In the first call try succeeds, so else runs and finally runs. In the second call ZeroDivisionError is caught by except, so else is skipped, but finally still runs. int('abc') raises ValueError, caught and printed. The custom raise of ValueError in withdraw() is caught by the outer try."
+  commonMistake="Expecting the else block to run before except, or expecting finally to be skipped when an exception occurs."
+/>
+
+<PredictOutput
+  code={`for i in range(3):
+    try:
+        if i == 1:
+            raise ValueError("one")
+        print("ok", i)
+    except ValueError:
+        print("caught", i)
+    finally:
+        print("done", i)
+print("after loop")`}
+  expectedOutput="ok 0
+done 0
+caught 1
+done 1
+ok 2
+done 2
+after loop"
+  explanation="For i=0 no exception: try prints 'ok 0', except skipped, finally prints 'done 0'. For i=1 raise triggers ValueError: the print is skipped, except prints 'caught 1', finally prints 'done 1'. For i=2 no exception again. finally runs on every iteration."
+  commonMistake="Thinking an exception ends the whole loop — it is handled inside the iteration, so the loop continues."
+/>
+
+## Debugging strategies
+
+| Error type | How to find it |
+|---|---|
+| Syntax error | Read the message and line number; check colons, brackets, quotes, indentation |
+| `NameError` | Check spelling and whether the variable was assigned before use |
+| `TypeError` | Check operand types; convert explicitly (e.g., `str()`/`int()`) |
+| `ValueError` | Validate input data before conversion |
+| `IndexError` / `KeyError` | Check bounds / use `in` or `.get()` |
+| Logic error | Trace with print statements or a debugger; dry-run step by step |
+
+**Best practices:** catch specific exceptions, fail fast with clear messages, log errors, clean up in `finally`, and never use exceptions for normal control flow when a simple `if` check suffices.
+
+<Callout type="warning" title="Common mistakes">
+
+- Writing `except` blocks without checking the exception type — wrong order or overly broad `except Exception`.
+- Thinking `else` runs when an exception is handled — it runs only when **no** exception occurred.
+- Thinking `finally` runs only on errors — it always runs.
+- Confusing `raise` (trigger an exception) with `except` (handle one).
+- Using `try` around huge blocks, hiding unrelated bugs. Keep `try` minimal.
+- Forgetting that `SyntaxError` cannot be caught around the same block of code at runtime.
+- Using bare `except:` — catches keyboard interrupts and system exits.
+- Not using `finally`/`with` to release resources (open files, connections).
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Predict outputs of `try`/`except`/`else`/`finally` with functions, loops and `return`.
+- State the execution order of `else` and `finally`.
+- Name built-in exceptions for given error scenarios.
+- Write an input-validation program using `try-except` with a loop.
+- Explain `raise` and write a custom exception.
+- Differentiate error types: syntax, logical and runtime (exception).
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Predict the output:</summary>
+
+```python
+try:
+    x = 10 / 0
+    print("no error")
+except ZeroDivisionError:
+    print("zero")
+finally:
+    print("done")
+```
+
+`zero` then `done`. Division by zero raises ZeroDivisionError, so `print("no error")` is skipped; the matching except prints `zero` and finally always prints `done`.
+</details>
+
+<details>
+<summary>2. Explain the purpose of the else and finally blocks in a try statement.</summary>
+
+The `else` block executes only if no exception occurs in the `try` block. The `finally` block always executes — whether or not an exception occurred, and even if a `return`, `break` or `continue` is executed — and is typically used for cleanup such as closing files or database connections.
+</details>
+
+<details>
+<summary>3. How does the raise statement differ from except? Write a small example.</summary>
+
+`except` handles an exception that has been raised, while `raise` explicitly triggers an exception. Example:
+
+```python
+def withdraw(bal, amt):
+    if amt > bal:
+        raise ValueError("Insufficient balance")
+    return bal - amt
+
+try:
+    withdraw(500, 700)
+except ValueError as e:
+    print(e)
+```
+</details>
+
+<details>
+<summary>4. Predict the output:</summary>
+
+```python
+def f():
+    try:
+        return 1
+    except Exception:
+        return 2
+    finally:
+        print("finally")
+
+print(f())
+```
+
+`finally` then `1`. The return value `1` is preserved; before the function returns, the finally block executes and prints `finally`. Then the function returns 1.
+</details>
+
+<details>
+<summary>5. Name the exception raised: (a) `int("12.5")` (b) `[1,2,3][5]` (c) `{"a":1}["b"]` (d) `open("nofile.txt")`</summary>
+
+(a) `ValueError` (the string is not a valid integer literal). (b) `IndexError` (list index out of range). (c) `KeyError` (key not found). (d) `FileNotFoundError` (subclass of OSError).
+</details>
+
+<details>
+<summary>6. Write a function that divides two numbers and raises a ValueError if the divisor is zero; handle it in the caller.</summary>
+
+```python
+def safe_div(a, b):
+    if b == 0:
+        raise ValueError("Divisor cannot be zero")
+    return a / b
+
+try:
+    print(safe_div(10, 2))
+    print(safe_div(10, 0))
+except ValueError as e:
+    print("Error:", e)
+```
+</details>
+
+## Check yourself
+
+- [ ] Can you list at least eight built-in exceptions and their causes?
+- [ ] Can you draw the execution flow of try/except/else/finally?
+- [ ] Can you use `raise` and create a custom exception class?
+- [ ] Can you write input validation with a retry loop?
+- [ ] Do you know why bare `except:` is discouraged?
+- [ ] Can you predict outputs where `finally` interacts with `return`?

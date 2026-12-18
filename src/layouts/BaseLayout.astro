@@ -1,0 +1,419 @@
+---
+import { getCollection } from 'astro:content';
+import ThemeToggle from '../components/ThemeToggle';
+import CommandPalette, { type SearchItem } from '../components/CommandPalette';
+import { practicals } from '../data/practicals';
+
+interface Props {
+  title: string;
+  description?: string;
+  class?: 11 | 12;
+  unit?: string;
+  kind?: 'home' | 'note' | 'list' | 'tool';
+}
+
+const {
+  title,
+  description = 'Interactive CBSE Class 11 & 12 Computer Science (083) notes, practicals, PYQs and in-browser Python & SQL playgrounds.',
+  class: cls = 11,
+  unit,
+  kind = 'list',
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+
+let class11Notes: any[] = [];
+let class12Notes: any[] = [];
+try {
+  [class11Notes, class12Notes] = await Promise.all([
+    getCollection('class11'),
+    getCollection('class12'),
+  ]);
+} catch {
+  class11Notes = [];
+  class12Notes = [];
+}
+
+const sortNotes = (list: any[]) =>
+  [...list].sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+
+const classNotes = sortNotes(cls === 11 ? class11Notes : class12Notes);
+
+// Group notes by unit, preserving the order of first appearance.
+const unitMap = new Map<string, Array<{ slug: string; title: string; description?: string }>>();
+for (const note of classNotes) {
+  const list = unitMap.get(note.data.unit) ?? [];
+  list.push({ slug: note.slug, title: note.data.title, description: note.data.description });
+  unitMap.set(note.data.unit, list);
+}
+const units = Array.from(unitMap.entries());
+
+// Search index (notes, practicals, key pages)
+const searchItems: SearchItem[] = [
+  { title: 'Home', href: '/', kind: 'page', description: 'PyNotes dashboard' },
+  { title: 'Class 11 Notes', href: '/class11/', kind: 'page', description: 'Computer Systems, Python, Societal Impacts' },
+  { title: 'Class 12 Notes', href: '/class12/', kind: 'page', description: 'Functions, Files, Data Structures, Networks, SQL' },
+  { title: 'Practical Lab', href: '/practicals/', kind: 'page', description: 'Runnable Python & SQL lab programs' },
+  { title: 'PYQ Explorer', href: '/pyqs/', kind: 'page', description: 'Board-style previous year questions' },
+];
+
+for (const note of [...sortNotes(class11Notes), ...sortNotes(class12Notes)]) {
+  const unitName = String(note.data.unit ?? '').split('·').pop()?.trim() ?? note.data.unit;
+  searchItems.push({
+    title: note.data.title,
+    description: note.data.description ?? note.data.topic,
+    href: `/class${note.data.class}/${note.slug}/`,
+    kind: 'note',
+    meta: `Class ${note.data.class} · ${unitName}`,
+  });
+}
+
+for (const p of practicals) {
+  searchItems.push({
+    title: p.title,
+    description: p.aim,
+    href: `/practicals/#${p.id}`,
+    kind: 'practical',
+    meta: `Class ${p.class} · ${p.language === 'sql' ? 'SQL' : 'Python'}`,
+  });
+}
+
+const pageTitle = kind === 'home' ? `${title} · Learn Python for CBSE Class 11 & 12` : `${title} · PyNotes`;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080a10" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('pynotes:theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-bg font-sans text-ink antialiased selection:bg-brand/20">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-brand focus:px-3 focus:py-2 focus:text-sm focus:text-white"
+    >
+      Skip to content
+    </a>
+
+    <!-- Sidebar -->
+    <aside
+      id="app-sidebar"
+      class="fixed inset-y-0 left-0 z-40 flex w-[292px] flex-col border-r border-line bg-surface"
+      aria-label="Main navigation"
+    >
+      <div class="flex items-center justify-between gap-2 px-4 pb-3 pt-4">
+        <a href="/" class="group flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 text-white shadow-md shadow-blue-600/20">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 6l-5 6 5 6" />
+              <path d="M16 6l5 6-5 6" />
+              <path d="M13.5 4l-3 16" stroke="#fbbf24" />
+            </svg>
+          </span>
+          <span>
+            <span class="block font-display text-[17px] font-semibold leading-tight tracking-tight text-ink">PyNotes</span>
+            <span class="block text-[10.5px] font-medium uppercase tracking-[0.14em] text-faint">CBSE CS · 083</span>
+          </span>
+        </a>
+        <button
+          id="sidebar-close-btn"
+          type="button"
+          class="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-muted lg:hidden"
+          aria-label="Close navigation"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Class switcher -->
+      <div class="px-4">
+        <div class="grid grid-cols-2 gap-1 rounded-xl border border-line bg-bg p-1">
+          <a
+            href="/class11/"
+            class={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
+              cls === 11 ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
+            }`}
+          >
+            <span class={`h-1.5 w-1.5 rounded-full ${cls === 11 ? 'bg-brand' : 'bg-faint/50'}`}></span>
+            Class 11
+          </a>
+          <a
+            href="/class12/"
+            class={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition ${
+              cls === 12 ? 'bg-surface text-ink shadow-sm' : 'text-muted hover:text-ink'
+            }`}
+          >
+            <span class={`h-1.5 w-1.5 rounded-full ${cls === 12 ? 'bg-brand' : 'bg-faint/50'}`}></span>
+            Class 12
+          </a>
+        </div>
+      </div>
+
+      <!-- Search trigger -->
+      <div class="px-4 pb-2 pt-3">
+        <button
+          type="button"
+          data-open-search
+          class="flex w-full items-center gap-2 rounded-xl border border-line bg-bg px-3 py-2 text-xs text-muted transition hover:border-brand/30 hover:bg-raised"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <span class="flex-1 text-left">Search notes…</span>
+          <kbd class="rounded-md border border-line bg-surface px-1.5 py-0.5 font-mono text-[10px] text-faint">⌘K</kbd>
+        </button>
+      </div>
+
+      <nav class="flex-1 overflow-y-auto px-3 pb-4">
+        <!-- Study tools -->
+        <div class="mb-4">
+          <div class="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">Study tools</div>
+          <a
+            href="/practicals/"
+            class={`nav-link ${pathname.startsWith('/practicals') ? 'is-active' : ''}`}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3" /><path d="M7.5 15h9" /></svg>
+            <span class="flex-1">Practical Lab</span>
+            <span class="rounded-full bg-success/10 px-1.5 py-0.5 text-[9px] font-semibold text-success">{practicals.length}</span>
+          </a>
+          <a
+            href="/pyqs/"
+            class={`nav-link ${pathname.startsWith('/pyqs') ? 'is-active' : ''}`}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13" /><path d="M3 6h.01M3 12h.01M3 18h.01" /></svg>
+            <span class="flex-1">PYQ Explorer</span>
+          </a>
+        </div>
+
+        <!-- Notes by unit -->
+        <div class="mb-1.5 flex items-center justify-between px-2">
+          <span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">Class {cls} notes</span>
+          <span class="text-[10px] font-medium text-faint">{classNotes.length} topics</span>
+        </div>
+        {units.map(([unitName, notes]) => (
+          <section class="mb-4">
+            <h3 class="mb-1 px-2 text-[11px] font-semibold leading-snug text-muted">{unitName}</h3>
+            <ul class="space-y-0.5">
+              {notes.map((note) => {
+                const href = `/class${cls}/${note.slug}/`;
+                const active = pathname === href || pathname === href.replace(/\/$/, '');
+                return (
+                  <li class="flex items-start gap-1.5">
+                    <button
+                      type="button"
+                      class="nav-check mt-[7px]"
+                      data-class={cls}
+                      data-slug={note.slug}
+                      role="checkbox"
+                      aria-checked="false"
+                      aria-label={`Mark ${note.title} as complete`}
+                      title="Mark as complete"
+                    >
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+                    </button>
+                    <a href={href} class={`nav-link min-w-0 flex-1 !pl-2 ${active ? 'is-active' : ''}`}>
+                      <span class="min-w-0">{note.title}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </nav>
+
+      <!-- Progress card -->
+      <div class="border-t border-line p-4">
+        <div class="rounded-xl border border-line bg-bg p-3">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-medium text-muted">Class {cls} progress</span>
+            <span class="font-mono font-semibold text-ink" id="sidebar-progress-pct">0%</span>
+          </div>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line">
+            <div id="sidebar-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-blue-600 to-violet-500 transition-all duration-500"></div>
+          </div>
+          <div class="mt-1.5 text-[10px] text-faint" id="sidebar-progress-count">0 of {classNotes.length} notes complete</div>
+        </div>
+        <div class="mt-3 flex items-center justify-between px-0.5 text-[10px] text-faint">
+          <span>CBSE Class {cls} · CS 083</span>
+          <span>2026–27</span>
+        </div>
+      </div>
+    </aside>
+
+    <div id="sidebar-overlay" class="fixed inset-0 z-30 bg-slate-950/50 opacity-0 backdrop-blur-sm transition-opacity pointer-events-none lg:hidden"></div>
+
+    <!-- Main column -->
+    <div class="flex min-h-screen flex-col lg:pl-[292px]">
+      <!-- Topbar -->
+      <header
+        id="app-topbar"
+        class="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line bg-bg/85 px-4 backdrop-blur-xl md:px-8"
+      >
+        <div class="flex min-w-0 items-center gap-2.5">
+          <button
+            id="sidebar-open-btn"
+            type="button"
+            class="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-muted lg:hidden"
+            aria-label="Open navigation"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          {kind === 'home' ? (
+            <div class="flex items-center gap-2 text-xs text-muted">
+              <span class="rounded-full border border-line bg-surface px-2.5 py-1 font-medium">CBSE Computer Science (083)</span>
+              <span class="hidden text-faint sm:inline">Class 11 & 12</span>
+            </div>
+          ) : (
+            <div class="flex min-w-0 items-center gap-2 text-xs text-muted">
+              <span class="rounded-full border border-line bg-surface px-2.5 py-1 font-medium">Class {cls}</span>
+              <span class="text-faint">/</span>
+              <span class="truncate text-muted">{unit ?? (kind === 'tool' ? title : 'Computer Science')}</span>
+            </div>
+          )}
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            data-open-search
+            class="flex h-9 items-center gap-2 rounded-xl border border-line bg-surface px-2.5 text-xs text-muted transition hover:bg-raised hover:text-ink"
+            aria-label="Search"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+            <span class="hidden sm:inline">Search</span>
+            <kbd class="hidden rounded border border-line bg-bg px-1 py-0.5 font-mono text-[9.5px] text-faint md:inline">⌘K</kbd>
+          </button>
+          <a
+            href="/practicals/"
+            class="hidden h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-muted transition hover:bg-raised hover:text-ink sm:flex"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3" /></svg>
+            Lab
+          </a>
+          <ThemeToggle client:load />
+        </div>
+      </header>
+
+      <main id="main-content" class="flex-1">
+        <slot />
+      </main>
+
+      <footer class="border-t border-line px-4 py-6 text-[11px] text-muted md:px-8">
+        <div class="mx-auto flex max-w-6xl flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <span>© 2026 PyNotes · Built for CBSE Class 11 &amp; 12 Computer Science (083)</span>
+          <span class="text-faint">References: CBSE CS with Python · Sumita Arora · Preeti Arora · Halvorsen</span>
+        </div>
+      </footer>
+    </div>
+
+    <CommandPalette client:load items={searchItems} />
+
+    <script>
+      // ---------- Sidebar drawer ----------
+      const body = document.body;
+      const sidebarOpen = document.getElementById('sidebar-open-btn');
+      const sidebarClose = document.getElementById('sidebar-close-btn');
+      const overlay = document.getElementById('sidebar-overlay');
+
+      const closeSidebar = () => {
+        body.classList.remove('sidebar-open');
+        body.style.overflow = '';
+      };
+      sidebarOpen?.addEventListener('click', () => {
+        body.classList.add('sidebar-open');
+        body.style.overflow = 'hidden';
+      });
+      sidebarClose?.addEventListener('click', closeSidebar);
+      overlay?.addEventListener('click', closeSidebar);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeSidebar();
+      });
+
+      // ---------- Search triggers ----------
+      document.querySelectorAll('[data-open-search]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('pynotes:open-search'));
+        });
+      });
+
+      // ---------- Progress tracking ----------
+      const STORAGE_PREFIX = 'pynotes:progress:';
+      const readProgress = (cls: number): Set<string> => {
+        try {
+          const raw = localStorage.getItem(STORAGE_PREFIX + cls);
+          return new Set(raw ? JSON.parse(raw) : []);
+        } catch {
+          return new Set();
+        }
+      };
+      const writeProgress = (cls: number, set: Set<string>) => {
+        try {
+          localStorage.setItem(STORAGE_PREFIX + cls, JSON.stringify([...set]));
+        } catch {
+          /* ignore */
+        }
+      };
+
+      const currentClass = Number(document.querySelector('.nav-check')?.getAttribute('data-class') || 11);
+      const progressSet = readProgress(currentClass);
+
+      const syncSidebar = () => {
+        document.querySelectorAll<HTMLButtonElement>('.nav-check').forEach((btn) => {
+          const slug = btn.getAttribute('data-slug') || '';
+          const checked = progressSet.has(slug);
+          btn.setAttribute('aria-checked', String(checked));
+        });
+        const total = document.querySelectorAll('.nav-check').length;
+        const done = document.querySelectorAll('.nav-check[aria-checked="true"]').length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        const bar = document.getElementById('sidebar-progress-bar');
+        const pctEl = document.getElementById('sidebar-progress-pct');
+        const countEl = document.getElementById('sidebar-progress-count');
+        if (bar) bar.style.width = pct + '%';
+        if (pctEl) pctEl.textContent = pct + '%';
+        if (countEl) countEl.textContent = `${done} of ${total} notes complete`;
+      };
+
+      document.querySelectorAll<HTMLButtonElement>('.nav-check').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const slug = btn.getAttribute('data-slug') || '';
+          if (progressSet.has(slug)) progressSet.delete(slug);
+          else progressSet.add(slug);
+          writeProgress(currentClass, progressSet);
+          syncSidebar();
+          window.dispatchEvent(new CustomEvent('pynotes:progress-updated'));
+        });
+      });
+
+      window.addEventListener('pynotes:progress-updated', syncSidebar);
+      window.addEventListener('storage', syncSidebar);
+      syncSidebar();
+    </script>
+  </body>
+</html>

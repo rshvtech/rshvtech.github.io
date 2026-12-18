@@ -1,0 +1,298 @@
+---
+title: Algorithms & Flowcharts
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Computational Thinking & Algorithms
+order: 3
+description: Computational thinking, algorithm characteristics, pseudocode, flowcharts and dry runs with worked examples.
+---
+
+Before writing Python, you must learn to **think like a programmer**. Computational thinking is the process of breaking a problem down so precisely that a computer can solve it. The tools in this chapter — algorithms, pseudocode, flowcharts and dry runs — turn a vague problem into a step-by-step plan you can translate directly into code.
+
+## Computational thinking
+
+Computational thinking has four pillars:
+
+| Pillar | Meaning | Example |
+|---|---|---|
+| **Decomposition** | Break a large problem into smaller sub-problems | Split a school-result system into input, marks calculation and report printing modules |
+| **Pattern recognition** | Find similarities or repeated structures | Every subject's grade uses the same if-elif ladder |
+| **Abstraction** | Ignore unnecessary detail and keep only what matters | Treat a car as input (fuel, speed) → output (distance) without modelling the engine |
+| **Algorithm design** | Write precise step-by-step instructions to solve the problem | The steps to find the largest of three numbers |
+
+> **Key idea:** A computer cannot guess what you mean. Every instruction must be unambiguous, ordered and finite.
+
+## What is an algorithm?
+
+An **algorithm** is a finite sequence of well-defined steps that solves a problem. A good algorithm has:
+
+1. **Input** — zero or more clearly specified inputs.
+2. **Output** — at least one result.
+3. **Definiteness** — each step is clear and unambiguous.
+4. **Finiteness** — it terminates after a finite number of steps.
+5. **Effectiveness** — each step is simple enough to be carried out.
+6. **Generality** — it works for all valid inputs, not just one case.
+
+### Example: Largest of three numbers
+
+**Problem:** Read three numbers A, B and C and print the largest.
+
+**Algorithm:**
+
+```text
+Step 1: Start
+Step 2: Read A, B, C
+Step 3: If A >= B and A >= C then Largest = A
+Step 4: Else if B >= A and B >= C then Largest = B
+Step 5: Else Largest = C
+Step 6: Print Largest
+Step 7: Stop
+```
+
+Notice that each step maps almost one-to-one to Python. That is the point of writing an algorithm first.
+
+### Example: Sum of first N natural numbers
+
+```text
+Step 1: Start
+Step 2: Read N
+Step 3: Set total = 0, i = 1
+Step 4: Repeat while i <= N:
+        total = total + i
+        i = i + 1
+Step 5: Print total
+Step 6: Stop
+```
+
+A **dry run** checks the algorithm by hand before coding. For N = 4:
+
+| Iteration | i | i \<= 4? | total | i after increment |
+|---|---|---|---|---|
+| Start | 1 | — | 0 | — |
+| 1 | 1 | Yes | 1 | 2 |
+| 2 | 2 | Yes | 3 | 3 |
+| 3 | 3 | Yes | 6 | 4 |
+| 4 | 4 | Yes | 10 | 5 |
+| End | 5 | No | 10 | — |
+
+Output: `10`. In Python we can verify the same logic:
+
+<PyPlayground
+  title="Sum of first N natural numbers"
+  code={`n = 10
+total = 0
+i = 1
+
+while i <= n:
+    total = total + i
+    i = i + 1
+
+print("Sum =", total)
+print("Formula check =", n * (n + 1) // 2)`}
+/>
+
+## Pseudocode
+
+**Pseudocode** is a structured, English-like description of an algorithm that is not tied to any programming language. It uses indentation and keywords such as `READ`, `PRINT`, `IF`, `ELSE`, `WHILE`, `FOR` and `RETURN`.
+
+**Example — even or odd:**
+
+```text
+READ number
+IF number MOD 2 = 0 THEN
+    PRINT "Even"
+ELSE
+    PRINT "Odd"
+END IF
+```
+
+**Example — factorial:**
+
+```text
+READ n
+SET fact = 1
+FOR i FROM 1 TO n DO
+    fact = fact * i
+END FOR
+PRINT fact
+```
+
+Pseudocode is accepted in exams when a question says "write an algorithm" — just keep indentation consistent and steps numbered.
+
+## Flowcharts
+
+A **flowchart** is a diagram that represents an algorithm using standard geometric symbols connected by arrows.
+
+| Symbol | Shape | Purpose |
+|---|---|---|
+| Terminal | Oval / rounded rectangle | Start and Stop |
+| Input / Output | Parallelogram | Read data or print result |
+| Process | Rectangle | Calculation or assignment |
+| Decision | Diamond | A condition with Yes/No branches |
+| Connector | Small circle | Join parts of a flowchart |
+| Flow line | Arrow | Direction of execution |
+
+**Flowchart for largest of three numbers (text sketch):**
+
+```text
+        ( Start )
+            ↓
+   / Read A, B, C /
+            ↓
+      < A >= B and A >= C? > --Yes--> [ Largest = A ] ---+
+            | No                                          |
+            ↓                                             |
+      < B >= A and B >= C? > --Yes--> [ Largest = B ] ---+--> ( Print Largest ) --> ( Stop )
+            | No                                          |
+            ↓                                             |
+      [ Largest = C ] ------------------------------------+
+```
+
+Key rules for flowcharts:
+
+- Every flowchart has exactly one **Start** and at least one **Stop**.
+- Every decision diamond has **two outgoing arrows** (Yes / No or True / False).
+- Every process box has **one entry and one exit** (except Start/Stop).
+- The flow generally moves top to bottom.
+
+## From algorithm to Python
+
+Let's translate the "largest of three" algorithm directly:
+
+<PyPlayground
+  title="Largest of three numbers"
+  code={`a, b, c = 45, 82, 67
+
+if a >= b and a >= c:
+    largest = a
+elif b >= a and b >= c:
+    largest = b
+else:
+    largest = c
+
+print("Largest =", largest)`}
+/>
+
+<DryRunTable
+  code={`a, b, c = 45, 82, 67
+if a >= b and a >= c:
+    largest = a
+elif b >= a and b >= c:
+    largest = b
+else:
+    largest = c
+print("Largest =", largest)`}
+  steps={[
+    { line: "a, b, c = 45, 82, 67", vars: { a: 45, b: 82, c: 67, largest: null }, changed: ["a", "b", "c"] },
+    { line: "if a >= b and a >= c → False", vars: { a: 45, b: 82, c: 67, largest: null } },
+    { line: "elif b >= a and b >= c → True", vars: { a: 45, b: 82, c: 67, largest: 82 }, changed: ["largest"] },
+    { line: 'print("Largest =", largest)', vars: { a: 45, b: 82, c: 67, largest: 82 } },
+  ]}
+/>
+
+## Important standard algorithms
+
+### Swap two variables
+
+```python
+a, b = 10, 20
+a, b = b, a
+print(a, b)   # 20 10
+```
+
+Without tuple assignment, use a temporary variable: `temp = a; a = b; b = temp`.
+
+### Check prime
+
+```python
+def is_prime(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True
+
+print(is_prime(29))   # True
+print(is_prime(1))    # False
+```
+
+### Reverse digits of a number
+
+```python
+n = 12345
+rev = 0
+while n > 0:
+    rev = rev * 10 + n % 10
+    n //= 10
+print(rev)   # 54321
+```
+
+## Complexity intuition (optional enrichment)
+
+Two correct algorithms need not be equally good. **Time complexity** estimates how running time grows with input size *n*:
+
+| Complexity | Name | Example |
+|---|---|---|
+| O(1) | Constant | Accessing `L[0]` |
+| O(log n) | Logarithmic | Binary search |
+| O(n) | Linear | Linear search, single loop |
+| O(n²) | Quadratic | Bubble sort, nested loops |
+| O(2ⁿ) | Exponential | Naive Fibonacci recursion |
+
+> **Exam tip:** Complexity is not a full CBSE Class 11 topic, but understanding that a single loop over *n* elements is O(n) while a nested loop is O(n²) helps you compare algorithms in practicals.
+
+<Callout type="warning" title="Common mistakes">
+
+- Writing steps that are **ambiguous** ("do the needful") — algorithms must be precise.
+- Forgetting **Start/Stop** in flowcharts, or giving a decision diamond only one exit.
+- Mixing symbols: input/output is a **parallelogram**, not a rectangle.
+- Using `=` instead of `==` for comparisons in pseudocode/code.
+- Infinite loops from forgetting to update the loop variable in a `while` loop.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Know the **characteristics of a good algorithm** (definiteness, finiteness, effectiveness, input/output, generality).
+- Be ready to **write an algorithm or pseudocode** for simple problems (largest, even/odd, sum, factorial, prime, reverse).
+- Practise **dry-run tables** — they carry marks in "what is the output" questions.
+- Remember the four pillars: decomposition, pattern recognition, abstraction, algorithm design.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Write an algorithm to check whether a number is a palindrome.</summary>
+
+Step 1: Start. Step 2: Read N. Step 3: Set temp = N, rev = 0. Step 4: Repeat while temp > 0: digit = temp % 10; rev = rev * 10 + digit; temp = temp // 10. Step 5: If rev = N print "Palindrome" else print "Not a palindrome". Step 6: Stop.
+</details>
+
+<details>
+<summary>2. Draw the flowchart symbols for: (a) calculate area (b) check pass/fail.</summary>
+
+(a) Input box (parallelogram) for length and breadth → process box (rectangle) for area = length × breadth → output box (parallelogram) for area. (b) Start → input marks → decision diamond `marks >= 33?` → Yes: print Pass; No: print Fail → Stop.
+</details>
+
+<details>
+<summary>3. Dry run: How many times does the loop run and what is the final total?</summary>
+
+```python
+total = 0
+for i in range(1, 6):
+    if i % 2 == 0:
+        continue
+    total += i
+print(total)
+```
+
+The loop runs for i = 1, 2, 3, 4, 5. Even values (2, 4) are skipped by `continue`. Odd values are added: 1 + 3 + 5 = **9**.
+</details>
+
+## Check yourself
+
+- [ ] Can you list the six characteristics of an algorithm?
+- [ ] Can you draw and label all standard flowchart symbols?
+- [ ] Can you write pseudocode for largest, sum, factorial and prime?
+- [ ] Can you trace a loop with a dry-run table without running code?

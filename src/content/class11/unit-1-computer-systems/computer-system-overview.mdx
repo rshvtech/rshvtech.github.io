@@ -1,0 +1,176 @@
+---
+title: Computer System Overview
+class: 11
+unit: Unit 1 · Computer Systems
+topic: Computer Systems
+order: 1
+description: Functional components of a computer, memory hierarchy, software, operating systems and how a program executes.
+---
+
+A computer is an **electronic device** that accepts data as input, processes it according to stored instructions, stores the result and produces meaningful information as output. This note builds the complete picture of how a computer system is organised — the hardware inside the box, the software that drives it, and the journey of a program from source code to output.
+
+## Functional components of a computer
+
+Every computer — from a smartphone to a supercomputer — is built from the same five functional units:
+
+| Unit | Role | Examples |
+|---|---|---|
+| **Input Unit** | Accepts data and instructions from the user and converts them into machine-readable form | Keyboard, mouse, scanner, microphone, touchscreen, sensors |
+| **CPU (Central Processing Unit)** | Processes data and controls all other units | ALU + Control Unit + Registers |
+| **Memory Unit** | Stores data, instructions and intermediate results | RAM, ROM, cache, hard disk, SSD |
+| **Output Unit** | Converts processed results into human-readable form | Monitor, printer, speaker, projector |
+| **Secondary Storage** | Permanently stores large amounts of data | HDD, SSD, pen drive, DVD, memory card |
+
+### Inside the CPU
+
+The CPU is the "brain" of the computer and has three sub-units:
+
+- **Arithmetic Logic Unit (ALU):** performs arithmetic operations (`+`, `-`, `*`, `/`) and logical comparisons (`AND`, `OR`, `NOT`, `<`, `>`).
+- **Control Unit (CU):** fetches instructions from memory, decodes them and directs other units to execute them. It does **not** perform calculations itself.
+- **Registers:** very small, very fast storage locations inside the CPU used to hold the current instruction, operands and results. Common registers include the Program Counter (PC), Instruction Register (IR), Memory Address Register (MAR), Memory Data Register (MDR) and Accumulator (ACC).
+
+The CPU repeatedly performs the **instruction cycle**:
+
+```text
+Fetch  →  Decode  →  Execute  →  Store
+  ↑                                │
+  └────────── next instruction ────┘
+```
+
+> **Key idea:** Input → CPU (process) → Output, with memory supporting every step. The Von Neumann architecture stores both *data* and *instructions* in the same memory.
+
+## Memory hierarchy
+
+Computer memory is organised in layers. As you move **down** the hierarchy, capacity increases, cost per bit decreases and access time becomes slower.
+
+| Level | Typical speed | Volatile? | Purpose |
+|---|---|---|---|
+| **Registers** | Fastest (sub-nanosecond) | Yes | Current operands & results inside CPU |
+| **Cache (L1/L2/L3)** | Very fast | Yes | Frequently used data close to CPU |
+| **RAM (Main Memory)** | Fast | Yes | Programs and data currently in use |
+| **Secondary Storage** | Slow | No | Permanent storage of files and software |
+
+### Primary vs secondary memory
+
+| Basis | Primary Memory | Secondary Memory |
+|---|---|---|
+| CPU access | Directly accessible | Accessed through I/O channels |
+| Speed | Very fast | Slower |
+| Cost | Expensive per byte | Cheaper per byte |
+| Volatility | RAM is volatile (loses data on power off) | Non-volatile |
+| Capacity | Smaller (GB) | Much larger (TB) |
+| Example | RAM, ROM, cache | Hard disk, SSD, pen drive, DVD |
+
+**RAM (Random Access Memory)** is read-write, volatile working memory. **ROM (Read Only Memory)** is non-volatile and stores the **boot program (BIOS/firmware)** that starts the computer. ROM variants include PROM, EPROM and EEPROM.
+
+### Units of memory
+
+Computers work in binary, so memory sizes are powers of 2:
+
+| Unit | Value |
+|---|---|
+| 1 Nibble | 4 bits |
+| 1 Byte | 8 bits |
+| 1 Kilobyte (KB) | 1024 Bytes = 2¹⁰ B |
+| 1 Megabyte (MB) | 1024 KB = 2²⁰ B |
+| 1 Gigabyte (GB) | 1024 MB = 2³⁰ B |
+| 1 Terabyte (TB) | 1024 GB = 2⁴⁰ B |
+| 1 Petabyte (PB) | 1024 TB = 2⁵⁰ B |
+
+## Software concepts
+
+**Software** is a collection of programs, procedures and associated data that instructs the hardware what to do. Software is broadly classified as:
+
+| Type | Description | Examples |
+|---|---|---|
+| **System Software** | Manages hardware and provides a platform for other software | Operating system, device drivers, language processors, utilities |
+| **Application Software** | Helps the user perform specific tasks | MS Word, browsers, games, Python IDLE, accounting software |
+| **Utility Software** | Performs maintenance and housekeeping tasks | Antivirus, disk defragmenter, backup tools, compression tools |
+
+### Operating System (OS)
+
+An operating system is system software that acts as an **interface between the user and hardware** and manages all resources. Key functions:
+
+- **Process management** — scheduling programs and allocating CPU time.
+- **Memory management** — allocating and freeing RAM for processes.
+- **File system management** — organising files, folders and permissions.
+- **Device management** — controlling I/O devices through drivers.
+- **Security & user interface** — authentication, access control, CLI or GUI.
+
+Examples: Windows, Linux, macOS, Android, iOS.
+
+### Language processors
+
+A computer understands only machine language (binary). Language processors translate programs written by humans:
+
+| Processor | How it works | Example |
+|---|---|---|
+| **Assembler** | Converts assembly language (mnemonics) into machine code | MASM |
+| **Compiler** | Translates the **entire** high-level program at once into machine code; reports all errors together; faster execution | C, C++ compilers |
+| **Interpreter** | Translates and executes **line by line**; stops at the first error; slower but easier to debug | Python interpreter |
+
+**Python is an interpreted language** — it executes statements one at a time using an interpreter. Python programs can run in **interactive mode** (typing statements at the `>>>` prompt) or **script mode** (saving a `.py` file and running it).
+
+## Program execution
+
+When you run a program, the operating system loads it from secondary storage into RAM. The CPU fetches each instruction from RAM, decodes it and executes it, using registers for temporary values and the ALU for calculations. Output is sent to output devices, and any files created are saved back to secondary storage.
+
+Additional modern computing concepts:
+
+- **Cloud computing:** delivering computing services (storage, servers, software) over the internet on demand — e.g., Google Drive, AWS, Azure.
+- **Parallel computing:** performing many calculations simultaneously using multiple processors or cores to speed up large tasks.
+- **Mobile system organization:** a smartphone integrates a mobile processor (SoC), camera ISP, display unit, memory, power/battery management and sensors in a compact system.
+
+<Callout type="exam" title="Exam focus">
+
+- Distinguish **primary vs secondary** memory and **compiler vs interpreter** — very common 2–3 mark questions.
+- Remember that **1 KB = 1024 bytes**, not 1000 bytes.
+- The **Control Unit does not perform calculations**; that is the ALU's job.
+- **ROM is non-volatile** primary memory; **RAM is volatile**.
+- Know the full forms: ALU, CU, CPU, RAM, ROM, BIOS, ASCII, ISCII, Unicode.
+
+</Callout>
+
+## Quick revision table
+
+| Term | One-line definition |
+|---|---|
+| Hardware | Physical, touchable components of a computer |
+| Software | Set of programs that instruct hardware |
+| CPU | Processes data and controls the system |
+| Volatile memory | Loses contents when power is switched off (RAM) |
+| Firmware | Software permanently stored in ROM (e.g., BIOS) |
+| Bootstrapping | Process of loading the operating system on startup |
+
+## Practice questions
+
+<details>
+<summary>1. Why is ROM called non-volatile memory even though it is primary memory?</summary>
+
+ROM retains its contents even when power is switched off, so it is non-volatile. It is still primary memory because the CPU can access it directly during boot. It usually stores firmware such as the BIOS that starts the computer.
+</details>
+
+<details>
+<summary>2. Differentiate between a compiler and an interpreter.</summary>
+
+A compiler translates the entire source program into machine code at once and reports all errors together; execution is faster. An interpreter translates and executes the program line by line, stops at the first error, and is generally slower to execute but easier to debug. Python uses an interpreter.
+</details>
+
+<details>
+<summary>3. Calculate the number of bits in 2.5 GB.</summary>
+
+2.5 GB = 2.5 × 1024 MB = 2560 MB = 2560 × 1024 KB = 2,621,440 KB = 2,621,440 × 1024 bytes = 2,684,354,560 bytes. Multiply by 8 to get bits: **21,474,836,480 bits** (approximately 2.68 × 10⁹ bytes).
+</details>
+
+<details>
+<summary>4. What are the main functions of an operating system?</summary>
+
+Process management, memory management, file system management, device management, security/access control and providing a user interface (CLI/GUI).
+</details>
+
+## Check yourself
+
+- [ ] Can you name the five functional units and their roles?
+- [ ] Can you compare primary and secondary memory on at least four bases?
+- [ ] Can you explain the 5 functions of an operating system?
+- [ ] Can you distinguish compiler, interpreter and assembler?

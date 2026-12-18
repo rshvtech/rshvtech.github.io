@@ -2,6 +2,7 @@
   "name": "pynotes",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "description": "Interactive CBSE Class 11 & 12 Python learning platform (zero-backend, Astro + Pyodide)",
   "scripts": {
     "dev": "astro dev",
@@ -12,7 +13,7 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^3.1.9",
-    "@astrojs/react": "^7.1.0",
+    "@astrojs/react": "^3.6.3",
     "@astrojs/tailwind": "^5.1.5",
     "@codemirror/lang-python": "^6.1.0",
     "@codemirror/lang-sql": "^6.6.0",

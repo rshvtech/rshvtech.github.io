@@ -1,0 +1,307 @@
+---
+title: Computer Networks
+class: 12
+unit: Unit 2 · Computer Networks
+topic: Computer Networks
+order: 11
+description: Networking fundamentals — need and evolution, PAN/LAN/MAN/WAN, client-server, switching, transmission media, topologies, network devices, addressing, Internet and web services.
+---
+
+A **computer network** is a collection of two or more independent computers (called **nodes**) linked together to share data, software and hardware resources. Networks range from two laptops sharing a printer to the **Internet** — the largest network on Earth. CBSE Class 12 tests definitions, comparisons (types, topologies, media, devices), and application-based questions such as \"which device/topology should be used here?\".
+
+## Need for networking
+
+| Advantage | Explanation |
+|---|---|
+| **Resource sharing** | Share files, folders, applications, printers, scanners and storage across machines |
+| **Communication** | Email, instant messaging, chat, voice/video calls and video conferencing |
+| **Central data & backup** | Data stored on a server is accessible to all and easy to back up |
+| **Access to remote databases** | Online reservation systems, e-learning, banking, e-governance |
+| **Cost reduction** | One shared printer or licensed server software costs less than one per machine |
+| **Reliability** | Files/data can be replicated on multiple machines |
+
+**Disadvantages:** security threats (unauthorised access, viruses, data theft), high setup and maintenance cost, dependence on the network (server failure affects all), need for skilled administrators.
+
+## Evolution and the Internet
+
+- **1969 — ARPANET** (Advanced Research Projects Agency Network): first network, funded by the U.S. Department of Defense, connected universities and defence computers.
+- **1980s — NSFnet**: high-capacity academic network; private networks joined, leading to the **Internet**.
+- **Internet** = a global **network of networks** interconnected at peering points. It is the largest **WAN** and uses the **TCP/IP** protocol suite.
+- **Interspace**: the virtual space created by interconnected networks in which online activity happens (also called cyberspace).
+
+## Types of networks
+
+| Network | Full form | Scope / distance | Example |
+|---|---|---|---|
+| **PAN** | Personal Area Network | Around one person, typically up to ~10 m | Phone + smartwatch + earbuds via Bluetooth |
+| **LAN** | Local Area Network | One room, building or campus (up to a few km) | School computer lab; office floor |
+| **WLAN** | Wireless Local Area Network | LAN using Wi-Fi/radio waves | Campus Wi-Fi |
+| **CAN** | Campus Area Network | Multiple buildings within a campus | University campus network |
+| **MAN** | Metropolitan Area Network | City / metropolitan area (roughly 5–50 km) | City broadband network; cable TV network |
+| **WAN** | Wide Area Network | Country, continent, globe | The Internet; bank branch network across India |
+
+- **LAN** is usually privately owned, uses high-speed media (Ethernet, Wi-Fi) and has low error rates.
+- **MAN** is larger than LAN, smaller than WAN; often owned by a consortium or service provider and uses optical fibre.
+- **WAN** links geographically separated LANs using leased lines, satellites, submarine cables and routers; error rates are higher and costs greater.
+
+### Client-server and peer-to-peer networks
+
+| Basis | Client-Server | Peer-to-Peer (P2P) |
+|---|---|---|
+| Roles | Dedicated servers provide services; clients request them | Every node can act as client and server |
+| Central control | Server (active directory, auth, resources) | No central server |
+| Cost/maintenance | Higher; needs trained admin | Lower; easy to set up |
+| Security | Centralised and easier to manage | Hard to manage; weaker |
+| Failure impact | Server failure affects the whole network | One node failing has limited impact |
+| Example | School network with a file/web server | Two computers directly sharing files |
+
+A **server** is a computer that shares data, software or hardware resources on a network. A **dedicated server** only manages/serves the network; a **non-dedicated server** also doubles as a workstation. Each node on a network needs a **Network Interface Unit (NIU / NIC)**. Every NIC carries a globally unique **MAC address** (48-bit, written as six hexadecimal pairs).
+
+## Switching techniques
+
+| Basis | Circuit Switching | Packet Switching |
+|---|---|---|
+| Connection | Dedicated physical path reserved for the whole session | Data split into **packets** routed independently |
+| Bandwidth | Reserved (may be wasted when idle) | Shared — efficient utilisation |
+| Setup | Connection must be established first | No dedicated setup; packets carry addresses |
+| Order/arrival | Arrive in order with fixed delay | May arrive out of order; reassembled at destination |
+| Example | Traditional telephone network | Internet |
+
+**Message switching** (older approach) stored and forwarded an entire message at intermediate nodes; packet switching divides the message, reducing delays and storage needs.
+
+## Transmission media
+
+Transmission media is the physical path (guided) or free space (unguided) that carries signals between nodes.
+
+### Wired (guided) media
+
+| Medium | Carries | Advantages | Disadvantages |
+|---|---|---|---|
+| **Twisted pair** (UTP / STP) | Electrical signals; twisted copper wires | Cheapest, light, easy to install; UTP used in Ethernet | Limited distance/speed compared to fibre; picks up noise; STP is costly and needs grounding |
+| **Coaxial cable** | Electrical signals; central conductor + metallic shield | Better bandwidth than twisted pair; used for cable TV | More expensive than UTP; thicker |
+| **Optical fibre** | Light pulses through glass/plastic core | Extremely high bandwidth, long distance, immune to electromagnetic interference, secure | Expensive; fragile; installation/splicing is difficult |
+
+**UTP vs STP:** STP shields each pair against interference and crosstalk but is heavier, costlier and requires grounding; UTP is cheaper and flexible but more noise-prone.
+
+**Fibre structure:** core (light travels) → cladding (reflects light back into core) → protective buffer coating.
+
+### Wireless (unguided) media
+
+| Medium | Range | Notes |
+|---|---|---|
+| **Infrared** | Very short, line of sight | Used in TV remotes; cannot pass through walls; secure and cheap |
+| **Radio waves** | Short to long distances, indoors and outdoors | Omnidirectional; can pass through walls; affected by weather; not secure |
+| **Microwaves** | Long distance, line of sight | High-frequency radio waves; repeater towers needed every 25–30 km; affected by weather |
+| **Satellite** | Global coverage | Uses geostationary satellites (~36,000 km above equator); uplink from ground station, downlink to receivers; expensive but covers remote areas |
+
+Other terms: **bandwidth** (range of frequencies / data-carrying capacity of a channel), **baud rate** (signals per second).
+
+## Network topologies
+
+**Topology** refers to the physical or logical arrangement of nodes and links in a network.
+
+### 1. Star topology
+
+Every node connects to a central **hub/switch**.
+
+- **Advantages:** easy to install and troubleshoot; failure of one node or cable does not affect others; adding/removing nodes is simple.
+- **Disadvantages:** failure of the central hub/switch brings down the whole network; more cable than bus topology; cost of central device.
+
+### 2. Bus topology
+
+All nodes connect to a single backbone cable with terminators at both ends.
+
+- **Advantages:** requires least cable; cheap and simple for small networks.
+- **Disadvantages:** backbone failure breaks the whole network; heavy traffic degrades performance; troubleshooting is hard; collisions are common.
+
+### 3. Ring topology
+
+Each node connects to exactly two neighbours forming a closed loop; data travels in one direction (token passing).
+
+- **Advantages:** no collisions (in token ring); equal access for all nodes; easy to identify faults in some variants.
+- **Disadvantages:** failure of one node/cable can break the whole ring (unless dual ring); adding/removing a node disrupts the ring; data may pass through many nodes.
+
+### 4. Tree topology
+
+A hierarchical combination of star networks connected to a central backbone (root). Also called **hierarchical topology**.
+
+- **Advantages:** scalable; easier to manage in large networks; segments can be diagnosed separately.
+- **Disadvantages:** failure of the root/backbone affects large parts; needs more cabling; complex to configure.
+
+### 5. Mesh topology
+
+Every node connects directly to every other node. In a **full mesh** of n nodes, links needed = **n(n − 1) / 2** (or n(n − 1) for bidirectional links counted separately).
+
+- **Advantages:** highly reliable (redundant paths); no traffic bottleneck; fault diagnosis is easy; data can take alternate routes.
+- **Disadvantages:** huge cabling cost (unusable for large networks); difficult to install and maintain.
+
+### 6. Hybrid topology
+
+Combines two or more different topologies (e.g., star-bus or star-ring) to meet specific needs. Flexible and scalable, but complex and costly to design.
+
+### Topology comparison
+
+| Feature | Bus | Star | Ring | Tree | Mesh |
+|---|---|---|---|---|---|
+| Cable required | Least | Moderate | Moderate | More | Highest |
+| Reliability | Low | Moderate (central failure) | Moderate | Moderate | Very high |
+| Cost | Low | Moderate | Moderate | Moderate–high | Very high |
+| Ease of fault detection | Hard | Easy | Moderate | Moderate | Easy |
+| Scalability | Poor | Good | Poor | Good | Poor for large n |
+
+<Callout type="tip" title="Choosing a topology">
+
+For a small office or lab where easy troubleshooting matters most, choose **star** (central switch). For a small temporary network with minimal cabling, **bus** may be used. **Mesh** is used where reliability is critical (e.g., military or WAN backbones), despite high cost.
+
+</Callout>
+
+## Network devices
+
+| Device | Layer (conceptually) | Function |
+|---|---|---|
+| **NIC / NIU** | Physical/Data link | Connects a device to the network; holds the MAC address |
+| **Repeater** | Physical | Regenerates and amplifies weak signals to extend distance (e.g., in Ethernet segments) |
+| **Hub** | Physical | Multi-port repeater; broadcasts every incoming frame to **all** ports (shared bandwidth, collisions) |
+| **Bridge** | Data link | Connects two LAN segments and forwards frames based on MAC address; filters traffic |
+| **Switch** | Data link | Intelligent multi-port device; sends frames only to the destination port using MAC addresses; full duplex, no collisions |
+| **Router** | Network | Connects different networks; forwards packets based on **IP addresses** using a routing table |
+| **Modem** (MOdulator-DEModulator) | Physical | Converts digital signals to analogue and back (for telephone/cable lines) |
+| **Gateway** | Application/Network | Connects networks using different protocols; performs protocol translation |
+| **Wireless Access Point (WAP)** | Data link | Connects wireless devices to a wired LAN (Wi-Fi) |
+
+> **Hub vs switch vs router:** a hub simply repeats signals to all ports; a switch forwards within the same network based on MAC addresses; a router forwards **between** different networks based on IP addresses.
+
+## Addressing and Internet basics
+
+### MAC address vs IP address
+
+| Basis | MAC Address | IP Address |
+|---|---|---|
+| Full form | Media Access Control | Internet Protocol |
+| Length | 48 bits (6 bytes) | IPv4: 32 bits (4 bytes); IPv6: 128 bits |
+| Format | Hexadecimal, e.g. `00:1A:2B:3C:4D:5E` | Dotted decimal IPv4, e.g. `192.168.1.10`; IPv6 hex with colons |
+| Assigned by | NIC manufacturer (hardware/permanent) | Network administrator / DHCP / ISP (logical) |
+| Scope | Link-local (physical) | Host on an IP network |
+| Purpose | Identifies the NIC on the local link | Identifies a host and enables routing across networks |
+
+An **IPv4 address** is 32 bits, written as four decimal octets (0–255) separated by dots, e.g. `140.179.220.200`. Private ranges include `10.0.0.0/8`, `172.16.0.0/12` and `192.168.0.0/16`. **IPv6** uses 128-bit hexadecimal addresses to overcome IPv4 exhaustion.
+
+**DNS (Domain Name System)** translates human-readable domain names (e.g., `cbse.gov.in`) into IP addresses.
+
+### The World Wide Web (WWW)
+
+- **WWW** is a service on the Internet: a collection of hypertext documents (web pages) linked together.
+- **URL (Uniform Resource Locator)** uniquely identifies a resource: `protocol://domain:port/path?query#fragment`, e.g., `https://www.example.com/notes/python.html`.
+- **Domain name** ends with a top-level domain (TLD) such as `.in`, `.com`, `.org`, `.edu`; subdomains appear to the left (`www`, `mail`).
+- **Web browser** (client software) requests and renders web pages (Chrome, Firefox, Edge, Safari).
+- **Web server** stores and serves web pages in response to client requests (Apache, Nginx, IIS).
+- **Hypertext** is text with links, coded using **HTML** (HyperText Markup Language).
+- **Web hosting** is storing a website on a server so it is accessible over the Internet.
+- **Web development scripting** is classified as **client-side** (runs in the browser, e.g., JavaScript, VBScript) and **server-side** (runs on the server, e.g., PHP, ASP, JSP).
+- **Web 2.0** refers to the second generation of the web focused on user-generated content, social networking, blogs, wikis and interactive apps.
+
+## Mobile telecommunication technologies
+
+| Generation | Key features |
+|---|---|
+| **1G** | Analogue voice only; circuit switched; poor security (e.g., AMPs) |
+| **2G** | Digital voice; SMS, voicemail, paging; GSM, SIM cards; encrypted; circuit switched |
+| **2.5G** | GPRS packet data added to GSM; MMS and mobile email |
+| **3G** | Higher-speed data; video calls, streaming, mobile Internet; UMTS |
+| **4G** | Very high-speed broadband; LTE; HD streaming, online gaming, VoIP |
+| **5G** | Extremely high speed, low latency, massive IoT connectivity |
+
+**Multiple access techniques:** **FDMA** (each user gets a frequency band), **TDMA** (each user gets a time slot), **CDMA** (each user gets a unique code).
+
+## Quick revision table
+
+| Asked | Answer |
+|---|---|
+| Largest WAN | Internet |
+| First network | ARPANET (1969) |
+| Network connecting devices within a building | LAN |
+| Device connecting two different networks | Router |
+| Device forwarding by MAC address | Switch / bridge |
+| Device that broadcasts to all ports | Hub |
+| Network with redundant paths | Mesh |
+| Connects networks using different protocols | Gateway |
+| 48-bit physical address | MAC address |
+| 32-bit logical address | IP address |
+
+<Callout type="warning" title="Common mistakes">
+
+- Calling the Internet a WAN vs calling the WWW a network — the **Internet** is the network; the **WWW** is a service running on it.
+- Confusing **hub** (broadcasts to all, layer 1, collisions) with **switch** (forwards selectively using MAC, layer 2).
+- Saying **router** forwards based on MAC address — routers use **IP addresses**; switches use MAC addresses.
+- Mixing up **MAN** and **WAN** ranges; MAN is city-wide (5–50 km), WAN is country/continent/global.
+- Writing the MAC address as decimal or with dots — it is six **hexadecimal** pairs separated by colons or hyphens.
+- Forgetting that star topology depends on the central device; its failure kills the network.
+- Counting full-mesh links as n(n−1) instead of n(n−1)/2.
+- Confusing **circuit switching** (dedicated path, telephone) with **packet switching** (independent packets, Internet).
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Define network; list advantages and disadvantages in 3 points.
+- Differentiate LAN, MAN, WAN, PAN with range and example (common 2–3 mark question).
+- Compare star, bus, ring, tree and mesh topologies; state cable/cost/reliability.
+- Identify the device for a scenario (\"connect two LANs\", \"connect two networks using different protocols\", \"send data to only the intended computer\").
+- Compare wired vs wireless media; twisted pair vs fibre; hub vs switch vs router.
+- MAC vs IP address; IPv4 format; DNS, URL and WWW terms.
+- Web browser vs web server; client-side vs server-side scripting.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Expand PAN, LAN, MAN, WAN. Give one example of each.</summary>
+
+**PAN** — Personal Area Network: a smartphone connected to wireless earbuds via Bluetooth. **LAN** — Local Area Network: computers in a school lab connected by Ethernet/Wi-Fi. **MAN** — Metropolitan Area Network: a city-wide cable television or broadband network. **WAN** — Wide Area Network: the Internet or a bank's country-wide branch network.
+</details>
+
+<details>
+<summary>2. Why is a switch preferred over a hub in a star topology?</summary>
+
+A hub broadcasts every incoming frame to all ports, creating unnecessary traffic and collisions (shared bandwidth). A switch builds a MAC address table and forwards frames only to the destination port, allowing full-duplex, collision-free communication with dedicated bandwidth per port. Switches also improve security and performance.
+</details>
+
+<details>
+<summary>3. Calculate the number of cables required to connect 8 computers in a full mesh topology.</summary>
+
+Links = n(n − 1) / 2 = 8 × 7 / 2 = **28 cables**.
+</details>
+
+<details>
+<summary>4. Differentiate between circuit switching and packet switching.</summary>
+
+In circuit switching, a dedicated physical path is established before communication and reserved for the entire session (e.g., traditional telephone calls); bandwidth may go unused. In packet switching, messages are divided into packets that are routed independently over shared links and reassembled at the destination (e.g., the Internet); it is more efficient and reliable for data.
+</details>
+
+<details>
+<summary>5. Name the device and justify: (a) connects a LAN to the Internet (b) joins two LAN segments forwarding only necessary frames (c) converts digital signals for transmission over a telephone line (d) connects networks with different protocols.</summary>
+
+(a) **Router** — connects different networks and routes IP packets. (b) **Bridge** (or switch) — forwards frames based on MAC addresses and filters local traffic. (c) **Modem** — modulates digital data to analogue and demodulates incoming analogue signals. (d) **Gateway** — performs protocol conversion between dissimilar systems.
+</details>
+
+<details>
+<summary>6. Distinguish between MAC address and IP address.</summary>
+
+A MAC address is a 48-bit hexadecimal physical address permanently assigned to a NIC by the manufacturer and used within the local network segment. An IP address is a logical address (32-bit IPv4 or 128-bit IPv6) assigned to a host on a network, used to route packets between networks. Examples: MAC `00:1A:2B:3C:4D:5E`; IP `192.168.1.10`.
+</details>
+
+<details>
+<summary>7. Give two advantages and two disadvantages of star topology.</summary>
+
+Advantages: (1) easy to install and troubleshoot — a failed node/cable does not affect others; (2) adding or removing nodes is simple and faults are easy to isolate. Disadvantages: (1) failure of the central hub/switch brings down the entire network; (2) requires more cable and a central device, increasing cost.
+</details>
+
+## Check yourself
+
+- [ ] Can you distinguish PAN, LAN, MAN and WAN by range and example?
+- [ ] Can you compare at least four topologies with advantages and disadvantages?
+- [ ] Can you identify the right network device for a given scenario?
+- [ ] Do you know the difference between hub, switch, bridge, router and gateway?
+- [ ] Can you differentiate circuit switching and packet switching?
+- [ ] Do you know MAC vs IP address, DNS, URL, WWW and web hosting?

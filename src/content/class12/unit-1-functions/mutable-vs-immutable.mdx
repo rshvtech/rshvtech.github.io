@@ -1,21 +1,34 @@
 ---
 title: Mutable vs Immutable Arguments
 class: 12
-unit: Functions
+unit: Unit 1 · Python Programming
 topic: Mutable vs Immutable Arguments
-order: 1
-description: How Python passes arguments — and why lists change but integers don't.
+order: 3
+description: How Python passes arguments — references, mutability, rebinding vs mutating, and the classic board output traps.
 ---
 
-# Mutable vs Immutable Arguments
+One of the most-tested concepts in CBSE Class 12 is how Python passes values to functions. The rule is simple but subtle:
 
-One of the most-tested concepts in CBSE Class 12 is how Python handles function arguments. The rule is simple:
+> **Python passes references to objects.** Whether the caller sees changes depends on whether the object is *mutable* or *immutable* — and on whether the function **mutates** the object or **rebinds** a local name.
 
-> **Python passes references to objects.** Whether the caller sees changes depends on whether the object is *mutable* or *immutable*.
+## The mental model
+
+- Every variable is a **name** pointing to an **object** in memory.
+- Calling a function copies the **reference** into the parameter name — it does **not** copy the object.
+- If the function **mutates** the object in place (`append`, `sort`, `update`, item assignment), the caller sees the change for **mutable** objects.
+- If the function **rebinds** the parameter (`x = 5`, `x = x + [4]`) or the object is **immutable** (`int`, `str`, `tuple`), the caller's variable is unaffected.
+
+```text
+name ──► [object in memory]
+
+def f(param):      param is another name pointing to the SAME object
+    param.append(x)   mutates object → caller sees it
+    param = [...]     rebinds local name → caller unaffected
+```
 
 ## Immutable objects
 
-Integers, floats, strings, tuples, and booleans are **immutable**. You cannot change them in place — any “change” creates a new object.
+Integers, floats, complex numbers, booleans, strings, tuples and `None` are immutable. Any operation that looks like a change creates a **new object** and rebinds the local name.
 
 ```python
 def update(x):
@@ -26,11 +39,23 @@ n = 5
 print(update(n), n)   # 6 5
 ```
 
-`n` stays `5` because integers are immutable — `x = x + 1` rebinds the local name `x` to a new object.
+Trace: `x` and `n` point to `5`. `x = x + 1` creates a new `int` object `6` and points `x` to it. `n` still points to `5`.
+
+```python
+def change_str(s):
+    s = s.upper()
+    print("inside:", s)
+
+word = "hello"
+change_str(word)       # inside: HELLO
+print("outside:", word)   # outside: hello
+```
+
+Even in-place-looking operations like `x += 1` or `s += "!"` rebind for immutable types.
 
 ## Mutable objects
 
-Lists, dictionaries, and sets are **mutable**. Changes made inside the function are visible to the caller.
+Lists, dictionaries and sets are mutable. Changes made through a method or item/index assignment modify the **same object**, so the caller sees them.
 
 ```python
 def update(x):
@@ -41,63 +66,337 @@ L = [1, 2, 3]
 print(update(L), L)   # [1, 2, 3, 4] [1, 2, 3, 4]
 ```
 
-## Why this matters for board exams
+Both the returned value and `L` show the change because `x.append(4)` mutated the original list.
 
-CBSE asks “predict the output” questions where a list is modified inside a function. The trick is to ask: *was the object mutated, or was the name rebound?*
+### Reassignment vs mutation
 
-| Operation | Effect on original? | Why |
-|-----------|---------------------|-----|
-| `x.append(4)` | Yes | Mutates the list in place |
-| `x = x + [4]` | No | Creates a new list, rebinds local name |
-| `x += [4]` | Yes | In-place extend (mutates) |
-
-## PYQ — 2024 CBSE Board (2 marks)
-
-**Question.** Predict the output of the following Python code:
+This is the critical distinction. Rebinding a parameter to a new object breaks the link to the caller's object:
 
 ```python
-def update(x):
-    x.append(4)
-    return x
+def rebind(lst):
+    lst = lst + [4]       # creates a NEW list, rebinds local name
+    print("inside:", lst)
+
+def mutate(lst):
+    lst += [4]            # for lists, += extends IN PLACE
+    print("inside:", lst)
+
+def mutate_method(lst):
+    lst.append(4)         # mutates IN PLACE
+
+a = [1, 2, 3]
+rebind(a)
+print("after rebind:", a)      # [1, 2, 3]
+
+b = [1, 2, 3]
+mutate(b)
+print("after mutate:", b)      # [1, 2, 3, 4]
+
+c = [1, 2, 3]
+mutate_method(c)
+print("after append:", c)      # [1, 2, 3, 4]
+```
+
+| Operation inside function | Effect on caller's list |
+|---|---|
+| `lst.append(x)`, `lst.extend(...)`, `lst.insert(...)` | **Yes** — mutates in place |
+| `lst.sort()`, `lst.reverse()`, `lst.pop()`, `lst.remove(x)` | **Yes** — mutates in place |
+| `lst[0] = x`, `lst[1:2] = [...]`, `del lst[0]` | **Yes** — mutates in place |
+| `lst += [x]` | **Yes** — `+=` on list calls in-place `extend` |
+| `lst = lst + [x]` | **No** — creates a new list and rebinds local name |
+| `lst = [x]` | **No** — rebinds local name |
+| `lst = sorted(lst)` | **No** — new list assigned locally (original unchanged) |
+
+### Dictionaries and sets behave the same way
+
+```python
+def add_key(d):
+    d["new"] = 100       # mutates dictionary
+
+def reassign(d):
+    d = {"new": 100}     # rebinds local name
+
+info = {"a": 1}
+add_key(info)
+print(info)              # {'a': 1, 'new': 100}
+
+info2 = {"a": 1}
+reassign(info2)
+print(info2)             # {'a': 1}
+```
+
+```python
+def remove_dupes(s):
+    s.discard(1)
+
+nums = {1, 2, 3}
+remove_dupes(nums)
+print(nums)              # {2, 3}
+```
+
+### Nested mutable objects
+
+If a list contains inner lists, mutating an inner list is visible to the caller even when there is no outer assignment:
+
+```python
+def modify(matrix):
+    matrix[0][0] = 99    # mutates inner list
+
+m = [[1, 2], [3, 4]]
+modify(m)
+print(m)                 # [[99, 2], [3, 4]]
+```
+
+### Returning a new object
+
+A common functional style avoids mutation: build and **return a new list** while leaving the input untouched.
+
+```python
+def doubled(nums):
+    return [x * 2 for x in nums]
+
+original = [1, 2, 3]
+result = doubled(original)
+print(original, result)   # [1, 2, 3] [2, 4, 6]
+```
+
+## Classic board-exam traps
+
+### Trap 1 — modifying a list inside a function
+
+```python
+def update(L):
+    L.append(10)
+    L[0] = 99
+    return L
+
 L = [1, 2, 3]
-print(update(L), L)
+print(update(L), L)     # [99, 2, 3, 10] [99, 2, 3, 10]
 ```
 
-**Answer.** `[1, 2, 3, 4] [1, 2, 3, 4]`
-
-**Explanation.** Lists are mutable; appending inside the function modifies the original list `L` in place.
-
-**Common mistake.** Assuming the original list `L` remains unchanged outside the function.
-
-## Try it yourself
-
-Predict the output:
+### Trap 2 — rebinding a list
 
 ```python
-def change(n):
-    n = 10
-    return n
+def update(L):
+    L = [10, 20]
+    return L
 
-num = 5
-print(change(num), num)
+L = [1, 2, 3]
+print(update(L), L)     # [10, 20] [1, 2, 3]
 ```
+
+### Trap 3 — swapping two parameters (immutable)
+
+```python
+def swap(a, b):
+    a, b = b, a
+
+x, y = 10, 20
+swap(x, y)
+print(x, y)             # 10 20 — rebinding locals does not affect caller
+```
+
+### Trap 4 — default argument sharing
+
+```python
+def add(x, L=[]):
+    L.append(x)
+    return L
+
+print(add(1))    # [1]
+print(add(2))    # [1, 2]  ← default list is shared
+```
+
+### Trap 5 — string "change"
+
+```python
+def change(s):
+    s += " World"
+    return s
+
+s = "Hello"
+print(change(s), s)     # Hello World Hello
+```
+
+<PredictOutput
+  code={`def modify_list(lst):
+    lst.append(99)
+    lst[0] = -1
+
+def reassign_list(lst):
+    lst = [1, 2, 3]
+
+def modify_int(x):
+    x += 10
+
+nums = [10, 20, 30]
+modify_list(nums)
+print("After modify_list :", nums)
+reassign_list(nums)
+print("After reassign    :", nums)
+n = 5
+modify_int(n)
+print("After modify_int  :", n)`}
+  expectedOutput="After modify_list : [-1, 20, 30, 99]
+After reassign    : [-1, 20, 30, 99]
+After modify_int  : 5"
+  explanation="modify_list mutates the original list in place (append and index assignment), so the caller sees [-1, 20, 30, 99]. reassign_list rebinds its local parameter to a new list, so the caller's list is unchanged. modify_int rebinds local x to a new int; the caller's n remains 5."
+  commonMistake="Expecting reassign_list to replace nums with [1, 2, 3], or expecting n to become 15."
+/>
+
+<PredictOutput
+  code={`def mystery(L):
+    L += [4]
+    return L
+
+def buggy(L):
+    L = L + [4]
+    return L
+
+L1 = [1, 2, 3]
+mystery(L1)
+print(L1)
+
+L2 = [1, 2, 3]
+buggy(L2)
+print(L2)
+
+print(mystery(L2), L2)`}
+  expectedOutput="[1, 2, 3, 4]
+[1, 2, 3]
+[1, 2, 3, 4] [1, 2, 3, 4]"
+  explanation="For lists, += calls extend in place, so mystery modifies L1. L = L + [4] creates a new list and rebinds the local name only, so L2 stays [1, 2, 3]. Calling mystery(L2) later does mutate L2 in place, so both the return value and L2 show [1, 2, 3, 4]."
+  commonMistake="Thinking += and = ... + ... behave identically for lists inside functions."
+/>
+
+## Copying: shallow vs deep
+
+Because lists are mutable, passing a copy protects the original:
+
+```python
+import copy
+
+original = [[1, 2], [3, 4]]
+shallow = original.copy()       # or original[:]
+deep = copy.deepcopy(original)
+
+shallow[0].append(99)
+print(original)    # [[1, 2, 99], [3, 4]]  ← inner list shared!
+
+deep[1].append(88)
+print(original)    # [[1, 2, 99], [3, 4]]  ← deep copy safe
+```
+
+- **Shallow copy** (`list.copy()`, `[:]`, `list(x)`): new outer container, but nested objects are shared.
+- **Deep copy** (`copy.deepcopy()`): recursively copies all nested objects.
+
+<Callout type="warning" title="Common mistakes">
+
+- Believing Python passes "by value" for numbers and "by reference" for lists — it always passes a reference to an object; mutability decides the visible effect.
+- Confusing rebinding (`x = [...]`, `x = x + [...]`) with mutation (`x.append(...)`, `x += [...]`).
+- Forgetting that `+=` mutates lists in place but rebinds immutable types (ints, strings, tuples).
+- Expecting the caller's variable to change after a function only reassigns its parameter.
+- Using mutable defaults (`L=[]`) that leak state between calls.
+- Using `.copy()` on a nested list and expecting a full deep copy.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Predict outputs where a list/dict is mutated vs rebound inside a function — a near-guaranteed question.
+- Explain the difference between passing mutable and immutable arguments.
+- Demonstrate with diagrams how names refer to objects.
+- Know the `+=` in-place behaviour for lists.
+- Fix mutable default arguments using `None`.
+
+</Callout>
+
+## Practice questions
 
 <details>
-<summary>Reveal answer</summary>
+<summary>1. Predict the output:</summary>
 
-**Output:** `10 5`
+```python
+def f(x, y):
+    x.append(y)
+    y = y + 1
+    return x, y
 
-Integers are immutable. `n = 10` rebinds the local name `n` to a new object; the caller's `num` is unaffected.
+a = [1, 2]
+b = 3
+print(f(a, b))
+print(a, b)
+```
+
+`([1, 2, 3], 4)` then `[1, 2, 3] 3`. `x.append(y)` mutates the shared list, so `a` becomes `[1, 2, 3]`. `y = y + 1` rebinds the local integer, so `b` remains 3.
 </details>
 
-## Dry-run trace
+<details>
+<summary>2. Predict the output:</summary>
 
-| Step | Line | num | n |
-|------|------|-----|---|
-| 1 | `num = 5` | 5 | — |
-| 2 | call `change(num)` | 5 | 5 |
-| 3 | `n = 10` | 5 | 10 |
-| 4 | `return n` | 5 | 10 |
-| 5 | `print(...)` | 5 | — |
+```python
+def change(L):
+    L[1:3] = [20]
+    L = L + [30]
+    return L
 
-Cells that changed value in that step are shown in the interactive DryRunTable component when rendered inline.
+nums = [10, 15, 25, 40]
+result = change(nums)
+print(nums)
+print(result)
+```
+
+`nums` becomes `[10, 20, 40]` because slice assignment mutates the original list in place (it shrinks the list). Then `L = L + [30]` creates a new list `[10, 20, 40, 30]` and returns it as `result`; `nums` is not affected by that rebinding.
+</details>
+
+<details>
+<summary>3. What is the output?</summary>
+
+```python
+def add_item(item, bucket=[]):
+    bucket.append(item)
+    return bucket
+
+print(add_item("a"))
+print(add_item("b"))
+```
+
+`['a']` then `['a', 'b']`. The default list is created once at function definition and reused on every call that does not pass its own list.
+</details>
+
+<details>
+<summary>4. How do you prevent a function from modifying the caller's list?</summary>
+
+Pass a copy instead of the original (`f(lst[:])` or `f(lst.copy())`), or write the function in a non-mutating style that builds and returns a new list without changing its argument. For nested lists, use `copy.deepcopy()` so inner lists are not shared.
+</details>
+
+<details>
+<summary>5. Predict the output:</summary>
+
+```python
+def swap(a, b):
+    a, b = b, a
+
+x, y = 10, 20
+swap(x, y)
+print(x, y)
+
+def swap_list(L):
+    L[0], L[1] = L[1], L[0]
+
+nums = [10, 20]
+swap_list(nums)
+print(nums)
+```
+
+`10 20` and `[20, 10]`. `swap` only rebinds local names `a` and `b`, so the caller's `x` and `y` are unchanged. `swap_list` assigns to list indices, mutating the original list in place, so `nums` is swapped.
+</details>
+
+## Check yourself
+
+- [ ] Can you explain why `x = x + 1` does not change the caller's integer?
+- [ ] Can you list operations that mutate a list in place vs those that rebind?
+- [ ] Can you predict output questions mixing lists, ints and function calls?
+- [ ] Do you know why `L += [x]` and `L = L + [x]` differ for lists?
+- [ ] Can you fix a mutable default argument?
+- [ ] Do you know the difference between shallow and deep copy?

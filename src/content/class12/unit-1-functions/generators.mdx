@@ -1,0 +1,400 @@
+---
+title: Generators & Iterators (Optional)
+class: 12
+unit: Unit 1 · Python Programming
+topic: Generators & Iterators
+order: 10
+description: Iterables vs iterators, iter() and next(), yield, generator functions and expressions, laziness and memory efficiency.
+---
+
+Most Python beginners loop over lists using `for`. Under the hood, `for` relies on the **iterator protocol**: it calls `iter()` to get an iterator and then calls `next()` repeatedly until `StopIteration` is raised. **Generators** let you write your own iterators quickly using `yield`, producing values lazily one at a time. CBSE lists generators as an optional topic, but the concept appears in practicals and higher-order questions.
+
+## Iterable vs iterator
+
+| Concept | Meaning | Examples |
+|---|---|---|
+| **Iterable** | An object that can be iterated over — it can produce an iterator via `iter()` | `list`, `tuple`, `str`, `dict`, `set`, `range`, file objects, generators |
+| **Iterator** | An object that maintains state and returns the next value via `next()` | Object returned by `iter([1, 2, 3])` |
+
+```python
+nums = [10, 20, 30]        # iterable
+it = iter(nums)            # iterator
+print(type(it).__name__)   # list_iterator
+
+print(next(it))            # 10
+print(next(it))            # 20
+print(next(it))            # 30
+print(next(it))            # StopIteration (error)
+```
+
+A `for` loop does exactly this automatically:
+
+```python
+nums = [10, 20]
+for x in nums:             # calls iter() then next() until StopIteration
+    print(x)
+```
+
+### Iterators are exhausted
+
+An iterator can be traversed **only once**. After it finishes, it stays exhausted:
+
+```python
+it = iter([1, 2, 3])
+print(list(it))   # [1, 2, 3]
+print(list(it))   # []  ← already exhausted
+```
+
+A list, in contrast, is iterable many times because `iter(list)` creates a fresh iterator each time.
+
+### next() with a default
+
+`next(it, default)` returns the default instead of raising `StopIteration`:
+
+```python
+it = iter([1])
+print(next(it, 0))    # 1
+print(next(it, 0))    # 0
+```
+
+## Generator functions: yield
+
+A **generator function** is a normal function that uses `yield` instead of `return`. Calling it does not run the body immediately — it returns a **generator object** (an iterator). Execution pauses at each `yield`, remembers local variables, and resumes when `next()` is called again.
+
+```python
+def count_up(limit):
+    n = 1
+    while n <= limit:
+        yield n            # pause and produce n
+        n += 1
+
+gen = count_up(4)
+print(type(gen).__name__)  # generator
+print(next(gen))           # 1
+print(next(gen))           # 2
+print(list(gen))           # [3, 4]
+```
+
+- `yield` emits a value and **pauses** the function, preserving its state.
+- When the function reaches the end (or executes `return`), the generator raises `StopIteration`.
+- A `for` loop consumes a generator automatically.
+
+### return vs yield
+
+| Basis | `return` | `yield` |
+|---|---|---|
+| Function type | Normal function | Generator function |
+| Effect | Ends the function and returns one value | Pauses and emits a value, resuming later |
+| Multiple values | Packs into one tuple | Produces a stream of values lazily |
+| Memory | Builds the whole result first | Produces values on demand |
+| Object returned | The value (or tuple) itself | A generator (iterator) object |
+
+### How a generator executes
+
+```python
+def demo():
+    print("start")
+    yield 1
+    print("after first")
+    yield 2
+    print("end")
+
+g = demo()          # nothing printed — body not started
+print(next(g))      # prints start, then 1
+print(next(g))      # prints after first, then 2
+print(next(g))      # prints end, then StopIteration
+```
+
+<PredictOutput
+  code={`def gen():
+    print("A")
+    yield 1
+    print("B")
+    yield 2
+    print("C")
+
+g = gen()
+print(next(g))
+print(next(g))
+try:
+    next(g)
+except StopIteration:
+    print("stopped")`}
+  expectedOutput="A
+1
+B
+2
+C
+stopped"
+  explanation="Calling gen() creates the generator without executing the body. next(g) runs until the first yield, printing A and returning 1. The next call resumes after yield 1, prints B and returns 2. The third call resumes, prints C, and the function ends, raising StopIteration which is caught."
+  commonMistake="Thinking gen() prints A immediately on call, or expecting the third next() to return None instead of raising StopIteration."
+/>
+
+## Generator examples
+
+### Even numbers
+
+```python
+def even_numbers(limit):
+    for n in range(2, limit + 1, 2):
+        yield n
+
+evens = even_numbers(10)
+print(next(evens))     # 2
+print(list(evens))     # [4, 6, 8, 10]
+```
+
+### Fibonacci series
+
+```python
+def fibonacci(count):
+    a, b = 0, 1
+    for _ in range(count):
+        yield a
+        a, b = b, a + b
+
+print(list(fibonacci(10)))   # [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+```
+
+### Infinite generator (safe with islice or break)
+
+Generators can represent **infinite** sequences because they compute values on demand:
+
+```python
+def natural_numbers():
+    n = 1
+    while True:
+        yield n
+        n += 1
+
+gen = natural_numbers()
+print(next(gen), next(gen), next(gen))    # 1 2 3
+
+# Consume only the first 5 even naturals using a loop with break
+result = []
+for x in natural_numbers():
+    if x % 2 == 0:
+        result.append(x)
+    if len(result) == 5:
+        break
+print(result)     # [2, 4, 6, 8, 10]
+```
+
+### Reading a file lazily line by line
+
+File objects are iterators; a generator can wrap processing so the whole file is never loaded into memory at once:
+
+```python
+def non_empty_lines(filename):
+    with open(filename, "r") as f:
+        for line in f:
+            clean = line.strip()
+            if clean:
+                yield clean
+
+for line in non_empty_lines("story.txt"):
+    print(line)
+```
+
+### send() — two-way communication (awareness)
+
+Generators can receive values via `send()`; the sent value becomes the result of the paused `yield` expression:
+
+```python
+def accumulator():
+    total = 0
+    while True:
+        value = yield total
+        if value is None:
+            break
+        total += value
+
+acc = accumulator()
+next(acc)             # start the generator, returns 0
+print(acc.send(10))   # 10
+print(acc.send(5))    # 15
+```
+
+This is beyond typical board requirements but explains how generators can be coroutines.
+
+## Generator expressions
+
+A **generator expression** is like a list comprehension with **round parentheses** instead of square brackets. It creates a generator lazily instead of building a list.
+
+```python
+squares_list = [x * x for x in range(1, 6)]    # list: all values in memory
+squares_gen = (x * x for x in range(1, 6))     # generator: lazy
+
+print(squares_list)          # [1, 4, 9, 16, 25]
+print(squares_gen)           # <generator object ...>
+print(sum(squares_gen))      # 55 — consumed once
+print(list(squares_gen))     # [] — exhausted
+```
+
+| List comprehension | Generator expression |
+|---|---|
+| `[... for x in ...]` | `(... for x in ...)` |
+| Creates a `list` in memory | Creates a generator (lazy) |
+| Can be indexed, reused many times | Cannot be indexed; single-use |
+| Faster for small data | Memory-efficient for large data streams |
+
+A generator expression can be passed directly into functions like `sum()`, `max()`, `any()` and `all()` without parentheses duplication:
+
+```python
+print(sum(x * x for x in range(1, 101)))        # sum of squares
+print(max(len(w) for w in ["Python", "is", "awesome"]))   # 7
+print(any(ch.isdigit() for ch in "abc1"))        # True
+```
+
+## Why generators matter: memory efficiency
+
+Suppose you need the sum of squares of the first 10 million numbers.
+
+```python
+# List approach: builds a 10-million-element list in memory
+total = sum([x * x for x in range(10_000_000)])
+
+# Generator approach: values are produced and discarded one at a time
+total = sum(x * x for x in range(10_000_000))
+```
+
+The generator uses constant memory regardless of how large the range is, while the list stores every value.
+
+<PyPlayground
+  title="Generators in action"
+  code={`def even_numbers(limit):
+    for n in range(2, limit + 1, 2):
+        yield n
+
+def fibonacci(count):
+    a, b = 0, 1
+    for _ in range(count):
+        yield a
+        a, b = b, a + b
+
+evens = even_numbers(10)
+print("First 3 evens:", next(evens), next(evens), next(evens))
+print("Remaining    :", list(evens))
+
+fib = fibonacci(8)
+print("Fibonacci    :", list(fib))
+
+squares = (x * x for x in range(1, 6))
+print("Squares      :", list(squares))
+
+# Lazy pipeline: even squares of numbers 1..10
+pipeline = (x * x for x in range(1, 11) if x % 2 == 0)
+print("Even squares :", list(pipeline))
+
+# Countdown generator with yield from/return
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+print("Countdown    :", list(countdown(5)))`}
+/>
+
+<PredictOutput
+  code={`def gen():
+    for i in range(3):
+        yield i * 10
+
+g = gen()
+print(next(g))
+print(list(g))
+print(list(g))
+print(sum(x for x in [1, 2, 3, 4]))`}
+  expectedOutput="0
+[10, 20]
+[]
+10"
+  explanation="next(g) runs to the first yield and returns 0. list(g) resumes and collects the remaining 10 and 20, exhausting the generator. A second list(g) on the same exhausted generator returns []. The generator expression sums 1+2+3+4 = 10."
+  commonMistake="Expecting the second list(g) to return [0, 10, 20] — generators are single-use iterators."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Calling a generator function and expecting a value directly — it returns a **generator object**, not the first yielded value.
+- Iterating a generator twice — it is exhausted after the first pass.
+- Using `return value` inside a generator expecting to yield it — `return` only ends the generator (value becomes `StopIteration.value`).
+- Mixing up list comprehensions `[...]` with generator expressions `(...)`.
+- Calling `next()` without handling `StopIteration`.
+- Adding a single `yield` and calling the function a generator while trying to index its result (`gen[0]` fails — generators are not subscriptable).
+- Trying to modify a generator — use a new generator or materialise it as a list.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus (optional topic)">
+
+- Difference between iterable and iterator; how `for` uses `iter()` and `next()`.
+- Difference between `return` and `yield`.
+- Write simple generators: even numbers, multiples, Fibonacci, countdown, squares.
+- Predict the output of code with `next()` and `yield`.
+- Generator expression vs list comprehension.
+- Advantages: memory efficiency, lazy evaluation, representing infinite streams.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is the difference between return and yield?</summary>
+
+`return` ends a function and sends back one value (possibly a tuple). `yield` pauses a generator function, emits a value to the caller, and preserves the function's local state so execution can resume at the next `next()` call. A function with `yield` returns a generator object instead of a single value.
+</details>
+
+<details>
+<summary>2. What is the output?</summary>
+
+```python
+def gen(n):
+    for i in range(1, n + 1):
+        yield i * i
+
+g = gen(4)
+print(next(g), next(g))
+print(list(g))
+```
+
+`1 4` then `[9, 16]`. The first `next()` starts the generator and returns 1×1 = 1; the second resumes and returns 2×2 = 4. `list(g)` consumes the remaining values 9 and 16.
+</details>
+
+<details>
+<summary>3. Write a generator function that yields the first n even numbers.</summary>
+
+```python
+def evens(n):
+    for i in range(1, n + 1):
+        yield 2 * i
+
+print(list(evens(5)))    # [2, 4, 6, 8, 10]
+```
+</details>
+
+<details>
+<summary>4. Why are generators memory-efficient?</summary>
+
+Generators compute and yield one value at a time on demand instead of building and storing the entire sequence in memory. The memory used stays roughly constant regardless of the number of values, which makes them suitable for large datasets, file processing and infinite sequences.
+</details>
+
+<details>
+<summary>5. Convert <code>[x * 2 for x in range(5)]</code> into a generator expression and explain the difference in output of print().</summary>
+
+Generator expression: `(x * 2 for x in range(5))`. The list comprehension prints `[0, 2, 4, 6, 8]`; the generator expression prints a generator object representation (e.g., `<generator object <genexpr> at 0x...>`), because values are produced lazily. Wrap it in `list(...)` to see `[0, 2, 4, 6, 8]`.
+</details>
+
+<details>
+<summary>6. How does a for loop iterate over a list internally?</summary>
+
+The `for` loop first calls `iter(list)` to obtain an iterator. Then on each iteration it calls `next()` on that iterator and binds the returned value to the loop variable. When the iterator is exhausted, `next()` raises `StopIteration`, which the loop catches internally and terminates the loop.
+</details>
+
+## Check yourself
+
+- [ ] Can you explain iterable vs iterator with `iter()` and `next()`?
+- [ ] Can you write a generator function with `yield` and consume it with `next()` and `for`?
+- [ ] Do you know why generators are single-use and memory-efficient?
+- [ ] Can you convert list comprehensions to generator expressions?
+- [ ] Can you predict outputs involving `yield`, `next()` and exhaustion?
+- [ ] Can you write even numbers, Fibonacci and countdown generators?

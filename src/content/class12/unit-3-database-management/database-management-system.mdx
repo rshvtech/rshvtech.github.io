@@ -1,0 +1,203 @@
+---
+title: Database Management System
+class: 12
+unit: Unit 3 · Database Management
+topic: Database Management System
+order: 13
+description: Database concepts — DBMS, file system vs DBMS, data models, relational terminology, keys, integrity constraints, normalisation and relational algebra.
+---
+
+A **database** is an organised collection of related data stored so that it can be easily accessed, managed and updated. A **Database Management System (DBMS)** is software that creates, maintains and controls access to databases — acting as an interface between users/applications and the stored data. Examples: MySQL, PostgreSQL, SQLite, Oracle, Microsoft SQL Server, MS Access and MariaDB. CBSE Class 12 focuses on **relational databases** and SQL.
+
+## File system vs DBMS
+
+| Basis | File System | DBMS |
+|---|---|---|
+| Data storage | Separate files maintained by applications | Centralised database managed by DBMS |
+| Redundancy | High — same data duplicated across files | Controlled via normalisation and keys |
+| Inconsistency | Likely — copies get out of sync | Minimised — single source of truth |
+| Data sharing | Difficult across applications | Easy — concurrent multi-user access |
+| Security | File-level, limited | Granular user privileges and roles |
+| Querying | Custom code needed for every query | Standard query language (SQL) |
+| Integrity & constraints | Must be programmed manually | Enforced by DBMS (primary key, foreign key, checks) |
+| Backup/recovery | Manual | Built-in backup, transaction recovery |
+| Concurrency | Poor — locking handled ad hoc | Transaction management (ACID) |
+
+**Advantages of DBMS:** controlled redundancy, data consistency and integrity, data sharing, better security, backup and recovery, concurrent access, data independence (change storage without changing programs), efficient querying through SQL.
+
+**Disadvantages:** high initial cost and complexity, needs skilled DBAs, can be overkill for tiny applications, performance overhead, single point of failure if not replicated.
+
+## Data models
+
+A **data model** defines how data is structured, stored and related.
+
+| Model | Structure | Notes |
+|---|---|---|
+| **Hierarchical** | Tree of parent–child records | One parent per child; fast but rigid; cannot represent many-to-many easily |
+| **Network** | Graph of records with owner/member sets | Many parents allowed; complex |
+| **Relational** | Collection of two-dimensional tables (relations) | Most widely used; data represented as rows and columns; uses keys and SQL |
+| **Object-oriented** | Objects/classes with inheritance | Stores complex data and methods |
+
+**RDBMS (Relational Database Management System)** is a DBMS based on the relational model — e.g., MySQL, Oracle, PostgreSQL, SQLite, SQL Server. The relational model was proposed by **E. F. Codd** in 1970.
+
+## Relational database terminology
+
+| Term | Meaning | Example in `students` table |
+|---|---|---|
+| **Relation** | A two-dimensional table | `students` |
+| **Tuple / Record / Row** | One horizontal entry — data about one entity | `(2, 'Priya Verma', 12, 92)` |
+| **Attribute / Field / Column** | One property/column of a relation | `name`, `marks` |
+| **Domain** | Set of permitted atomic values for an attribute | `class` ∈ {9, 10, 11, 12} |
+| **Degree** | Number of attributes (columns) | 4 |
+| **Cardinality** | Number of tuples (rows) | 5 |
+| **Relation schema** | Structure: relation name + attributes + types | `students(roll_no, name, class, marks)` |
+| **Relation instance** | The actual rows at a moment in time | the current 5 records |
+| **NULL** | Represents missing or unknown value | `marks = NULL` |
+| **Metadata** | Data about data (schema, constraints) | column names and data types |
+
+```
+students  (roll_no, name, class, marks)      ← schema (degree = 4)
+┌─────────┬──────────────┬───────┬───────┐
+│ roll_no │ name         │ class │ marks │   ← attribute / column
+├─────────┼──────────────┼───────┼───────┤
+│    1    │ Aman Sharma  │  12   │  85   │   ← tuple / row
+│    2    │ Priya Verma  │  12   │  92   │
+│    3    │ Rohan Mehta  │  11   │  78   │
+└─────────┴──────────────┴───────┴───────┘
+cardinality = 3
+```
+
+## Keys in a relational database
+
+Keys uniquely identify rows and establish relationships between tables.
+
+| Key | Definition | Example |
+|---|---|---|
+| **Primary key** | Attribute(s) that uniquely identify each tuple; cannot be NULL, cannot repeat; only one per table | `roll_no` in `students` |
+| **Candidate key** | Any attribute set that can uniquely identify tuples | `roll_no`, `admission_no`, `email` |
+| **Alternate key** | Candidate keys not chosen as the primary key | `email` |
+| **Composite / Concatenated key** | Primary key made of two or more attributes together | `(roll_no, subject)` in `scores` |
+| **Foreign key** | Attribute that refers to the primary key of another table; enforces referential integrity | `roll_no` in `scores` references `students(roll_no)` |
+| **Super key** | Any set of attributes that uniquely identifies rows (may contain extra attributes) | `(roll_no, name)` |
+
+### Key relationships
+
+- In `students(roll_no, name, class, marks)`, `roll_no` is the **primary key**.
+- In `scores(score_id, roll_no, subject, score)`, `score_id` may be the primary key; `roll_no` is a **foreign key** referencing `students(roll_no)`.
+- A foreign key can contain **NULL** (if the relationship is optional) and can repeat; its values must match existing values in the referenced primary key (or be NULL).
+- **Entity integrity:** primary key values must be unique and NOT NULL.
+- **Referential integrity:** every non-NULL foreign key value must exist in the referenced table.
+- **Domain integrity:** values in a column must belong to its defined domain/type.
+
+## Constraints
+
+Constraints are rules enforced by the DBMS on table data:
+
+| Constraint | Purpose |
+|---|---|
+| `PRIMARY KEY` | Unique + NOT NULL identification |
+| `FOREIGN KEY ... REFERENCES` | Validates values against another table's key |
+| `UNIQUE` | No duplicate values in the column (NULLs usually allowed) |
+| `NOT NULL` | Column must have a value |
+| `DEFAULT` | Supplies a value when none is given |
+| `CHECK (condition)` | Limits values, e.g. `CHECK (marks BETWEEN 0 AND 100)` |
+
+## Relational operations (relational algebra)
+
+Relational algebra is a procedural query language — the theoretical basis of SQL.
+
+| Operation | Symbol | Meaning | SQL analogue |
+|---|---|---|---|
+| **Selection** | σ (sigma) | Select **rows** satisfying a condition | `WHERE` |
+| **Projection** | π (pi) | Select **columns** (attributes) | `SELECT col1, col2` |
+| **Union** | ∪ | All rows in either relation (duplicates removed) | `UNION` |
+| **Intersection** | ∩ | Rows present in both | `INTERSECT` |
+| **Difference** | − | Rows in first but not second | `EXCEPT` / `MINUS` |
+| **Cartesian product** | × | Every row of A combined with every row of B (degree adds, cardinality multiplies) | `CROSS JOIN` |
+| **Join** | ⋈ | Combine related rows based on a condition | `JOIN ... ON` |
+
+Example: `π_name(σ_marks >= 80(students))` means \"select names of students whose marks are at least 80\".
+
+## Normalisation (concept)
+
+**Normalisation** is the process of organising tables to reduce redundancy and anomalies (insert, update, delete anomalies).
+
+| Normal Form | Requirement (simplified) |
+|---|---|
+| **1NF** | Every attribute holds atomic values; no repeating groups |
+| **2NF** | 1NF + no partial dependency of non-key attributes on part of a composite key |
+| **3NF** | 2NF + no transitive dependency (non-key attribute depending on another non-key attribute) |
+
+Example: storing student and subject marks in one table repeats student details for every subject — split into `students` and `scores` linked by `roll_no`.
+
+## SQL categories (overview)
+
+| Category | Commands | Purpose |
+|---|---|---|
+| **DDL** (Data Definition Language) | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` | Define/modify table structure |
+| **DML** (Data Manipulation Language) | `INSERT`, `UPDATE`, `DELETE` | Modify data in tables |
+| **DQL** (Data Query Language) | `SELECT` | Retrieve data |
+| **TCL** (Transaction Control) | `COMMIT`, `ROLLBACK`, `SAVEPOINT` | Manage transactions |
+| **DCL** (Data Control) | `GRANT`, `REVOKE` | Permissions |
+
+The next note covers SQL in depth with a runnable playground.
+
+## Practice questions
+
+<details>
+<summary>1. Define DBMS and list any four advantages over a traditional file system.</summary>
+
+A DBMS is software that creates, manages and controls access to a database (e.g., MySQL, Oracle). Advantages over a file system: (1) controlled data redundancy; (2) data consistency and integrity through constraints; (3) easy data sharing and concurrent multi-user access; (4) better security, backup, recovery and querying through SQL.
+</details>
+
+<details>
+<summary>2. Define the terms: relation, tuple, attribute, degree, cardinality and domain with reference to a table.</summary>
+
+A **relation** is a table. A **tuple** is one row of the table. An **attribute** is one column/field. **Degree** is the number of attributes; **cardinality** is the number of tuples. A **domain** is the set of all permissible values for an attribute (e.g., class can be 9, 10, 11, 12).
+</details>
+
+<details>
+<summary>3. Differentiate between a primary key and a foreign key.</summary>
+
+A primary key is an attribute (or set of attributes) that uniquely identifies each tuple in its own table and cannot be NULL or duplicated. A foreign key is an attribute in a table that refers to the primary key of another (or the same) table; it may repeat, may be NULL, and enforces referential integrity by ensuring referenced values exist.
+</details>
+
+<details>
+<summary>4. A table Student has columns (AdmNo, Name, Class, Marks). Which can be a candidate key, primary key and alternate key?</summary>
+
+`AdmNo` uniquely identifies each student and is suitable as the **primary key**. If `Name` is unique in the given data, it could be another **candidate key**; otherwise only `AdmNo` is the candidate key. Any candidate key not selected as primary key is an **alternate key** — here, if `Name` is also unique, `Name` is the alternate key; otherwise there is no alternate key. `Class` and `Marks` repeat and cannot be keys.
+</details>
+
+<details>
+<summary>5. What is the difference between DDL and DML? Give two commands of each.</summary>
+
+DDL (Data Definition Language) defines or changes the structure/schema of database objects: `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`, `TRUNCATE`. DML (Data Manipulation Language) works on the data inside tables: `INSERT`, `UPDATE`, `DELETE` (and `SELECT` is often classed separately as DQL).
+</details>
+
+<details>
+<summary>6. Explain three types of integrity constraints with examples.</summary>
+
+1. **Entity integrity:** the primary key must be unique and NOT NULL, e.g., `roll_no INT PRIMARY KEY` — no two students can share a roll number. 2. **Referential integrity:** a foreign key's non-NULL value must exist in the referenced table, e.g., `FOREIGN KEY (roll_no) REFERENCES students(roll_no)` ensures a score cannot belong to a non-existent student. 3. **Domain integrity:** column values must match the allowed type/range, e.g., `CHECK (marks BETWEEN 0 AND 100)` or `NOT NULL`.
+</details>
+
+<details>
+<summary>7. What are insert, update and delete anomalies? How does normalisation help?</summary>
+
+**Insertion anomaly:** unable to insert a record without unrelated data (e.g., cannot add a new subject until some student takes it). **Update anomaly:** the same fact is stored in multiple rows, so updating one row and not another causes inconsistency. **Deletion anomaly:** deleting one record unintentionally loses related information. Normalisation splits data into well-structured tables linked by keys so each fact is stored once, removing these anomalies.
+</details>
+
+<details>
+<summary>8. If relation A has 3 tuples and 2 attributes and relation B has 4 tuples and 3 attributes, what is the degree and cardinality of A × B?</summary>
+
+Cartesian product degree = 2 + 3 = **5 attributes**; cardinality = 3 × 4 = **12 tuples**.
+</details>
+
+## Check yourself
+
+- [ ] Can you compare file systems and DBMS in at least four points?
+- [ ] Do you know the relational terms relation, tuple, attribute, domain, degree, cardinality?
+- [ ] Can you identify primary, candidate, alternate, composite and foreign keys in a table?
+- [ ] Can you explain entity, referential and domain integrity with examples?
+- [ ] Do you know selection, projection, union, difference, product and join?
+- [ ] Can you briefly explain 1NF, 2NF and 3NF and the anomalies they prevent?
+- [ ] Can you classify SQL commands into DDL, DML, DQL, TCL and DCL?

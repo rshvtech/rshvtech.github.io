@@ -1,12 +1,7 @@
-import {
-  PyPlayground,
-  SqlPlayground,
-  PredictOutput,
-  DryRunTable,
-  PyqCard,
-  ChallengeBlock,
-  ExamTimer,
-} from './index';
+import PyPlayground from './mdx/PyPlayground.astro';
+import SqlPlayground from './mdx/SqlPlayground.astro';
+import PredictOutput from './mdx/PredictOutput.astro';
+import { DryRunTable, PyqCard, ChallengeBlock, ExamTimer, Callout } from './index';
 
 export const mdxComponents = {
   PyPlayground,
@@ -16,4 +11,5 @@ export const mdxComponents = {
   PyqCard,
   ChallengeBlock,
   ExamTimer,
+  Callout,
 };

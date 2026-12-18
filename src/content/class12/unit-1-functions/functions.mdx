@@ -1,0 +1,501 @@
+---
+title: Functions in Python
+class: 12
+unit: Unit 1 · Python Programming
+topic: Functions
+order: 2
+description: Defining and calling functions, parameters vs arguments, default/keyword/variable-length arguments, scope, recursion, lambda and docstrings.
+---
+
+A **function** is a named block of reusable statements that performs a specific task. Functions are the building blocks of modular programming: they reduce duplication, make code readable, simplify testing and let you break a large problem into smaller, manageable parts. CBSE Class 12 devotes significant weight to function definitions, argument types, scope and recursion.
+
+## Defining and calling a function
+
+```python
+def greet():
+    print("Welcome to Python!")
+
+greet()          # function call
+greet()          # reuse
+```
+
+Syntax:
+
+```text
+def function_name(parameters):
+    """optional docstring"""
+    statement(s)
+    return value      # optional
+```
+
+- `def` is a keyword; the function name follows identifier rules.
+- Parameters are optional; the colon and indentation are mandatory.
+- A function must be **defined before it is called** (in script execution order).
+- Calling is done by writing the function name followed by parentheses.
+
+### return statement
+
+- `return` sends a value back to the caller and **immediately terminates** the function.
+- A function without `return` (or with bare `return`) returns `None`.
+- `return` can send multiple values — they are packed into a **tuple**.
+- Code after `return` in the same block is unreachable.
+
+```python
+def add(a, b):
+    return a + b
+
+def no_return(x):
+    x + 1          # value computed but not returned
+
+def stats(nums):
+    return sum(nums), len(nums), max(nums)    # returns a tuple
+
+print(add(3, 4))        # 7
+print(no_return(5))     # None
+print(stats([10, 20, 30]))   # (60, 3, 30)
+```
+
+### Docstrings
+
+A **docstring** is the first string literal inside a function that documents its purpose. It is stored in `__doc__` and shown by `help()`.
+
+```python
+def area(length, breadth):
+    """Return the area of a rectangle."""
+    return length * breadth
+
+print(area.__doc__)     # Return the area of a rectangle.
+```
+
+## Parameters vs arguments
+
+- **Parameters** are the variable names listed in the function **definition**.
+- **Arguments** are the actual values supplied in the function **call**.
+
+```python
+def multiply(a, b):      # a and b are parameters
+    return a * b
+
+print(multiply(4, 5))    # 4 and 5 are arguments
+```
+
+## Types of arguments
+
+### 1. Positional (required) arguments
+
+Values are matched to parameters by position, left to right. Missing or extra arguments raise `TypeError`.
+
+```python
+def info(name, cls, marks):
+    print(name, cls, marks)
+
+info("Aman", 12, 88)      # correct
+# info("Aman", 12)        # TypeError: missing 1 required positional argument
+```
+
+### 2. Default arguments
+
+A parameter can have a default value used when the caller omits it:
+
+```python
+def greet(name, message="Good morning"):
+    return f"{message}, {name}!"
+
+print(greet("Aman"))                 # Good morning, Aman!
+print(greet("Priya", "Good evening")) # Good evening, Priya!
+```
+
+Rules:
+
+- Parameters with defaults must come **after** all parameters without defaults.
+- Default values are evaluated **once at definition time** — never use a mutable default like `[]` or `{}` unless you understand the shared-state trap.
+- A default argument can be overridden with a positional or keyword argument.
+
+```python
+def bad(item, bucket=[]):       # DANGEROUS
+    bucket.append(item)
+    return bucket
+
+print(bad("a"))    # ['a']
+print(bad("b"))    # ['a', 'b']  ← same list reused!
+```
+
+The safe pattern:
+
+```python
+def good(item, bucket=None):
+    if bucket is None:
+        bucket = []
+    bucket.append(item)
+    return bucket
+```
+
+### 3. Keyword arguments
+
+Arguments passed by **name** (`parameter=value`). Order does not matter, and readability improves:
+
+```python
+def bill(item, price, qty):
+    return price * qty
+
+print(bill(price=50, item="Pen", qty=3))    # 150
+```
+
+Rules: keyword arguments can be mixed with positional arguments, but positional arguments must come first. A parameter cannot be given a value twice.
+
+```python
+bill("Pen", qty=3, price=50)     # valid
+# bill(item="Pen", 50, 3)        # SyntaxError: positional after keyword
+# bill("Pen", 50, price=50)      # TypeError: multiple values for 'price'
+```
+
+### 4. Variable-length arguments: *args and **kwargs
+
+- `*args` collects extra **positional** arguments into a **tuple**.
+- `**kwargs` collects extra **keyword** arguments into a **dictionary**.
+
+```python
+def total(*numbers):
+    return sum(numbers)
+
+print(total(1, 2, 3))          # 6
+print(total())                # 0
+
+def student(name, **details):
+    print(name, details)
+
+student("Aman", cls=12, section="A", marks=88)
+# Aman {'cls': 12, 'section': 'A', 'marks': 88}
+```
+
+Combined signature order: `def f(a, b=2, *args, **kwargs):`. The `*args` parameter must come after normal/default positional parameters, and `**kwargs` must be last.
+
+```python
+def order(item, qty=1, *discounts, **meta):
+    total = 100 * qty
+    for d in discounts:
+        total -= total * d / 100
+    return item, qty, total, meta
+
+print(order("Pen", 5, 10, 5, colour="blue", brand="XYZ"))
+# ('Pen', 5, 427.5, {'colour': 'blue', 'brand': 'XYZ'})
+```
+
+<PredictOutput
+  code={`def f(a, b=10, *args):
+    return a + b + sum(args)
+
+print(f(1))
+print(f(1, 2))
+print(f(1, 2, 3, 4))
+print(f(a=5, b=5))`}
+  expectedOutput="11
+3
+10
+10"
+  explanation="f(1): b takes default 10, args=() → 1+10+0 = 11. f(1,2): b=2 → 3. f(1,2,3,4): a=1, b=2, args=(3,4) → 1+2+7 = 10. f(a=5,b=5): keyword arguments → 10."
+  commonMistake="Assuming 2 in f(1, 2) goes into *args instead of filling the next positional parameter b."
+/>
+
+## Scope of variables
+
+**Scope** is the region of the program where a name is accessible.
+
+| Scope | Where defined | Accessible |
+|---|---|---|
+| **Local** | Inside a function | Only inside that function |
+| **Global** | Outside all functions (module level) | Everywhere in the module |
+| **Built-in** | Python's built-in namespace | Everywhere (`len`, `print`, …) |
+
+Python resolves names using the **LEGB rule**: **L**ocal → **E**nclosing (nested functions) → **G**lobal → **B**uilt-in.
+
+```python
+x = 100            # global
+
+def f():
+    x = 5          # local variable, shadows global x
+    print("inside:", x)
+
+f()                # inside: 5
+print("outside:", x)   # outside: 100
+```
+
+Reading a global inside a function works without any keyword, but **assigning** to a name inside a function creates a **local** variable unless declared `global`:
+
+```python
+count = 0
+
+def increment():
+    global count       # refer to the module-level count
+    count += 1
+
+increment()
+increment()
+print(count)           # 2
+```
+
+Without `global count`, `count += 1` raises `UnboundLocalError` because Python treats `count` as local throughout the function once it is assigned.
+
+> **Avoid overusing `global`** — pass values as arguments and return results instead. Use `global` only when truly needed.
+
+### Nested functions and nonlocal
+
+A function defined inside another can read enclosing variables. To modify an enclosing (but non-global) variable, use `nonlocal`:
+
+```python
+def outer():
+    count = 0
+    def inner():
+        nonlocal count
+        count += 1
+        return count
+    return inner
+
+counter = outer()
+print(counter(), counter(), counter())   # 1 2 3
+```
+
+## Recursion
+
+**Recursion** is when a function calls itself to solve a smaller version of the same problem. Every recursive function needs:
+
+1. A **base case** that stops the recursion.
+2. A **recursive case** that moves toward the base case.
+
+```python
+def factorial(n):
+    if n == 0 or n == 1:       # base case
+        return 1
+    return n * factorial(n - 1)   # recursive case
+
+print(factorial(5))    # 120
+```
+
+**Trace of factorial(4):**
+
+```text
+factorial(4) = 4 * factorial(3)
+             = 4 * 3 * factorial(2)
+             = 4 * 3 * 2 * factorial(1)
+             = 4 * 3 * 2 * 1
+             = 24
+```
+
+### More recursive examples
+
+```python
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)
+
+print([fibonacci(i) for i in range(8)])   # [0, 1, 1, 2, 3, 5, 8, 13]
+
+def sum_digits(n):
+    if n == 0:
+        return 0
+    return n % 10 + sum_digits(n // 10)
+
+print(sum_digits(472))    # 13
+
+def gcd(a, b):
+    if b == 0:
+        return a
+    return gcd(b, a % b)
+
+print(gcd(48, 18))        # 6
+```
+
+**Recursion vs iteration:**
+
+| Basis | Recursion | Iteration |
+|---|---|---|
+| Mechanism | Function calls itself | Loop repeats the block |
+| Base/termination | Base case | Loop condition |
+| Memory | Uses call stack — more memory | Uses constant extra memory |
+| Speed | Slower due to call overhead | Faster |
+| Best for | Tree/graph traversal, divide-and-conquer, Tower of Hanoi | Simple repetition, linear scans |
+
+Missing base case or no progress toward it raises `RecursionError: maximum recursion depth exceeded`.
+
+## Lambda functions
+
+A **lambda** is a small anonymous function written in one expression:
+
+```text
+lambda parameters : expression
+```
+
+```python
+square = lambda x: x * x
+print(square(6))                    # 36
+
+add = lambda a, b: a + b
+print(add(3, 4))                    # 7
+
+# Most common use: as a key function
+students = [("Aman", 85), ("Priya", 92), ("Rohan", 78)]
+print(sorted(students, key=lambda s: s[1], reverse=True))
+# [('Priya', 92), ('Aman', 85), ('Rohan', 78)]
+```
+
+Lambdas cannot contain statements (`if`, `for`, `return`), only a single expression. They are useful for short throwaway functions passed to `sorted`, `map`, `filter` and `max`/`min` with `key`.
+
+## map(), filter() and reduce() (functional tools)
+
+```python
+nums = [1, 2, 3, 4, 5]
+
+print(list(map(lambda x: x * x, nums)))        # [1, 4, 9, 16, 25]
+print(list(filter(lambda x: x % 2 == 0, nums)))  # [2, 4]
+
+from functools import reduce
+print(reduce(lambda a, b: a + b, nums))          # 15
+```
+
+`map()` applies a function to every item, `filter()` keeps items where the function returns True, and `reduce()` cumulatively combines items into one value.
+
+<PyPlayground
+  title="Functions in action"
+  code={`def factorial(n):
+    if n == 0 or n == 1:
+        return 1
+    return n * factorial(n - 1)
+
+def fib_series(count):
+    result = []
+    for i in range(count):
+        result.append(fib(i))
+    return result
+
+def fib(n):
+    if n <= 1:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+def stats(*nums, **labels):
+    print("Numbers :", nums)
+    print("Labels  :", labels)
+    print("Sum/Avg :", sum(nums), round(sum(nums) / len(nums), 2))
+
+print("5! =", factorial(5))
+print("Digits sum of 9875 =", sum(int(d) for d in str(9875)))
+print("Fib series:", fib_series(10))
+stats(10, 20, 30, 40, subject="Maths", class_=12)
+
+# Mutable default trap demonstrated safely
+def add_item(item, bucket=None):
+    if bucket is None:
+        bucket = []
+    bucket.append(item)
+    return bucket
+
+print(add_item("a"), add_item("b"), add_item("c", ["z"]))`}
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Forgetting `return` when the caller expects a value — the function returns `None`.
+- Placing a default parameter before a non-default parameter → `SyntaxError`.
+- Using a mutable default (`lst=[]`) and being surprised that it persists across calls.
+- Trying to modify a global variable inside a function without `global` → `UnboundLocalError`.
+- Confusing parameters and arguments in definitions; mixing positional after keyword arguments.
+- Missing base case in recursion, or not reducing the argument toward the base case.
+- Defining a function after the code that calls it in script mode → `NameError`.
+- Assuming `return` prints the value — it only sends it back; use `print()` to display.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Predict outputs involving default, keyword and `*args`/`**kwargs`.
+- Explaining the LEGB scope and the `global` keyword with examples.
+- Write recursive functions: factorial, Fibonacci, sum of digits, GCD, power, reverse string.
+- Distinguish local vs global variables and parameters vs arguments.
+- Lambda syntax and use with `sorted()` / `key`.
+- Dry-run recursion and count function calls.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is the output?</summary>
+
+```python
+x = 10
+def change():
+    x = 20
+    print(x, end=" ")
+def modify():
+    global x
+    x = 30
+change()
+print(x, end=" ")
+modify()
+print(x)
+```
+
+`20 10 30`. In `change()`, `x = 20` creates a local variable; the global x stays 10. `modify()` uses `global x` and sets the global x to 30, so the final print shows 30.
+</details>
+
+<details>
+<summary>2. Write a recursive function to compute a raised to the power b.</summary>
+
+```python
+def power(a, b):
+    if b == 0:
+        return 1
+    return a * power(a, b - 1)
+
+print(power(2, 5))     # 32
+```
+</details>
+
+<details>
+<summary>3. Predict the output:</summary>
+
+```python
+def f(a, b=2, *args):
+    return a + b + sum(args)
+
+print(f(1), f(1, 3, 4, 5), f(b=10, a=5))
+```
+
+`3 13 15`. `f(1)` → 1 + default 2 + 0 = 3. `f(1, 3, 4, 5)` → a=1, b=3, args=(4,5) → 1 + 3 + 9 = 13. `f(b=10, a=5)` → 5 + 10 + 0 = 15.
+</details>
+
+<details>
+<summary>4. What is the difference between a local variable and a global variable?</summary>
+
+A local variable is declared inside a function and accessible only within it; it is created when the function is called and destroyed when it returns. A global variable is declared outside all functions (at module level) and is accessible throughout the module. To assign to a global variable inside a function, declare it with the `global` keyword.
+</details>
+
+<details>
+<summary>5. Write a function that accepts any number of numbers and returns the average, or None if no numbers are passed.</summary>
+
+```python
+def average(*nums):
+    if not nums:
+        return None
+    return sum(nums) / len(nums)
+
+print(average(10, 20, 30))   # 20.0
+print(average())             # None
+```
+</details>
+
+<details>
+<summary>6. Why is a mutable default argument dangerous? How do you fix it?</summary>
+
+Default values are evaluated once when the function is defined, not on each call. A default list `bucket=[]` is therefore shared across calls, so changes persist unexpectedly. Fix it by using `bucket=None` and creating a fresh list inside the function when `bucket is None`.
+</details>
+
+## Check yourself
+
+- [ ] Can you define and call functions with all four argument types?
+- [ ] Can you predict outputs with default and variable-length arguments?
+- [ ] Can you explain LEGB, `global` and `nonlocal`?
+- [ ] Can you write factorial, Fibonacci, sum-of-digits and GCD recursively?
+- [ ] Do you know why mutable defaults are dangerous?
+- [ ] Can you use lambda functions with `sorted()` and `map()`/`filter()`?

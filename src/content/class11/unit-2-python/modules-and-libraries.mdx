@@ -1,0 +1,293 @@
+---
+title: Modules & Libraries
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Modules & Libraries
+order: 11
+description: Importing modules, the Python standard library (math, random, statistics, string), creating your own modules, and an overview of pip and popular libraries.
+---
+
+A **module** is a Python file containing variables, functions and classes that can be reused by other programs. A **library** (or package) is a collection of related modules. Instead of writing everything from scratch, Python lets you import modules — this is the engine behind both simple exam programs and real-world applications.
+
+## Importing a module
+
+There are several equivalent ways to import:
+
+| Syntax | Usage |
+|---|---|
+| `import math` | `math.sqrt(25)` — module name prefix required |
+| `import math as m` | `m.sqrt(25)` — alias for convenience |
+| `from math import sqrt, pi` | `sqrt(25)`, `pi` — direct names |
+| `from math import *` | imports all public names (avoid in large code) |
+
+```python
+import math
+
+print(math.sqrt(25))      # 5.0
+print(math.pi)            # 3.141592653589793
+print(math.factorial(5))  # 120
+```
+
+> **Best practice:** Prefer `import math` or `from math import sqrt, factorial` over `from math import *` — wildcard imports make it hard to know where names come from and can overwrite your variables (e.g., `from math import *` replaces a variable named `e`).
+
+## The math module
+
+| Function / constant | Meaning | Example |
+|---|---|---|
+| `math.sqrt(x)` | Square root | `sqrt(16)` → `4.0` |
+| `math.pow(x, y)` | x to the power y (always float) | `pow(2, 3)` → `8.0` |
+| `math.factorial(n)` | n! (raises `ValueError` for negatives) | `factorial(5)` → `120` |
+| `math.floor(x)` | Largest integer ≤ x | `floor(-2.1)` → `-3` |
+| `math.ceil(x)` | Smallest integer ≥ x | `ceil(-2.1)` → `-2` |
+| `math.fabs(x)` | Absolute value as float | `fabs(-3)` → `3.0` |
+| `math.gcd(a, b)` | Greatest common divisor | `gcd(24, 36)` → `12` |
+| `math.lcm(a, b, …)` | Least common multiple (3.9+) | `lcm(4, 6)` → `12` |
+| `math.log(x)` | Natural logarithm | `log(math.e)` → `1.0` |
+| `math.log10(x)` | Base-10 logarithm | `log10(1000)` → `3.0` |
+| `math.sin(x)`, `cos`, `tan` | Trigonometric (radians) | `sin(0)` → `0.0` |
+| `math.radians(x)`, `degrees(x)` | Convert angle units | |
+| `math.pi`, `math.e`, `math.tau` | Constants | `pi ≈ 3.14159` |
+| `math.isqrt(n)` | Integer square root | `isqrt(10)` → `3` |
+
+<PyPlayground
+  title="Math module demo"
+  code={`import math
+
+print("pi        :", round(math.pi, 5))
+print("sqrt(144) :", math.sqrt(144))
+print("factorial :", math.factorial(6))
+print("gcd/lcm   :", math.gcd(24, 36), math.lcm(4, 6))
+print("floor/ceil:", math.floor(-2.1), math.ceil(-2.1))
+print("log10(100):", math.log10(100))
+print("sin(pi/2) :", round(math.sin(math.pi / 2), 5))
+
+# Problem: check if a number is a perfect square
+n = 144
+r = math.isqrt(n)
+print(n, "is perfect square?", r * r == n)`}
+/>
+
+## The random module
+
+The `random` module generates pseudo-random numbers:
+
+| Function | Returns |
+|---|---|
+| `random.random()` | Float in `[0.0, 1.0)` |
+| `random.randint(a, b)` | Integer from `a` to `b` **inclusive** |
+| `random.randrange(start, stop, step)` | Integer like `range()` (stop excluded) |
+| `random.choice(seq)` | One random element from a non-empty sequence |
+| `random.choices(seq, k=n)` | List of n random elements (with replacement) |
+| `random.sample(seq, k)` | List of k **unique** elements without replacement |
+| `random.shuffle(lst)` | Shuffles a list **in place**, returns `None` |
+| `random.seed(x)` | Initialise the generator for reproducible results |
+| `random.uniform(a, b)` | Random float between a and b |
+
+```python
+import random
+
+random.seed(42)                     # reproducible sequence
+print(random.randint(1, 6))         # die roll: 1..6 inclusive
+print(random.choice(["Rock", "Paper", "Scissors"]))
+nums = [1, 2, 3, 4, 5]
+random.shuffle(nums)
+print(nums)
+print(random.sample(nums, 2))
+```
+
+> **Exam trap:** `randint(1, 6)` can return **6**; `randrange(1, 6)` returns 1–5 only. `shuffle()` changes the list in place and returns `None`.
+
+## The statistics module
+
+```python
+import statistics
+
+data = [12, 15, 12, 18, 20, 12, 15]
+print(statistics.mean(data))      # 14.857142857142858
+print(statistics.median(data))    # 15
+print(statistics.mode(data))      # 12
+print(statistics.stdev(data))     # sample standard deviation
+print(statistics.variance(data))  # sample variance
+```
+
+In exams, mean = `sum(data) / len(data)` and median = middle value of sorted data (average of two middle values for even length).
+
+## Other useful standard-library modules
+
+| Module | Provides | Example |
+|---|---|---|
+| `string` | String constants and helpers | `string.ascii_lowercase`, `string.digits`, `string.punctuation` |
+| `os` | Operating system interface | `os.getcwd()`, `os.listdir()`, `os.path.exists()` |
+| `sys` | Interpreter interaction | `sys.version`, `sys.argv` |
+| `datetime` | Dates and times | `datetime.date.today()` |
+| `time` | Time-related functions | `time.time()`, `time.sleep(1)` |
+| `csv` | Read/write CSV files | `csv.reader`, `csv.DictReader` (Class 12) |
+| `pickle` | Serialise Python objects | `pickle.dump`, `pickle.load` (Class 12) |
+| `collections` | Specialised containers | `Counter`, `deque`, `defaultdict` |
+| `json` | Work with JSON data | `json.dumps`, `json.loads` |
+| `sqlite3` | Built-in SQL database | `sqlite3.connect("school.db")` |
+
+```python
+import string
+print(string.ascii_lowercase)    # abcdefghijklmnopqrstuvwxyz
+print(string.digits)             # 0123456789
+print(string.punctuation)        # !"#$%&'()*+,-./:;<=>?@[\]^_`{|}~
+
+from datetime import date
+today = date.today()
+print(today.year, today.month, today.day)
+```
+
+## Creating your own module
+
+Any file with a `.py` extension is a module. Create `mymath.py`:
+
+```python
+# mymath.py
+PI = 3.14159
+
+def area_circle(radius):
+    return PI * radius * radius
+
+def add(a, b):
+    return a + b
+```
+
+Use it in another file in the **same folder**:
+
+```python
+# main.py
+import mymath
+print(mymath.area_circle(7))
+print(mymath.add(10, 20))
+
+# or
+from mymath import area_circle
+print(area_circle(5))
+```
+
+### The `if __name__ == "__main__":` guard
+
+A module's top-level code runs on import. To keep test code from running when the module is imported, guard it:
+
+```python
+def greet(name):
+    return f"Hello, {name}!"
+
+if __name__ == "__main__":
+    # runs only when this file is executed directly
+    print(greet("World"))
+```
+
+When the file is run directly, `__name__` equals `"__main__"`; when imported, it equals the module's name (`"mymath"`).
+
+## Libraries and the Python ecosystem
+
+| Category | Popular libraries | Purpose |
+|---|---|---|
+| Data science | `numpy`, `pandas`, `matplotlib` | Arrays, data analysis, plotting |
+| Machine learning | `scikit-learn`, `tensorflow`, `pytorch` | ML models and deep learning |
+| Web development | `flask`, `django`, `fastapi` | Web servers and applications |
+| GUI | `tkinter` (built-in), `PyQt` | Desktop interfaces |
+| Automation | `requests`, `beautifulsoup4`, `selenium` | HTTP, web scraping, browser automation |
+| Databases | `mysql-connector-python`, `sqlite3` (built-in) | Database connectivity |
+
+Third-party libraries are installed with **pip**:
+
+```bash
+pip install requests
+pip list
+pip uninstall requests
+```
+
+**Environments:** Anaconda and Jupyter Notebook are popular distributions/tools for data science; IDLE, VS Code and PyCharm are common editors/IDEs.
+
+## Built-in functions vs module functions
+
+| Category | Examples | Need import? |
+|---|---|---|
+| Built-in functions | `len()`, `sum()`, `max()`, `min()`, `abs()`, `round()`, `input()`, `print()`, `int()`, `sorted()` | No |
+| Module functions | `math.sqrt()`, `random.randint()`, `statistics.mean()` | Yes |
+| Built-in modules | `sys`, `math`, `random`, `os`, `csv`, `sqlite3` | Yes (`import`) |
+| Third-party | `numpy`, `pandas`, `requests` | Install with pip, then import |
+
+<Callout type="warning" title="Common mistakes">
+
+- Forgetting the module prefix: `sqrt(25)` raises `NameError` unless you imported it with `from math import sqrt`.
+- `random.randint(1, 10)` includes both 1 and 10; `randrange(1, 10)` excludes 10.
+- `random.shuffle(lst)` modifies the list in place and returns `None`; writing `lst = random.shuffle(lst)` loses the list.
+- Naming your own file the same as a standard module (e.g., `math.py`) shadows the real module and causes import errors.
+- Using `from math import *` and overwriting your variables.
+- Thinking `math.factorial()` accepts negative numbers or floats — it raises `ValueError`.
+- Treating a library as a built-in — many libraries must be installed with pip first.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Difference between `import module`, `from module import name` and aliasing with `as`.
+- Syntax and purpose of common `math` functions (`sqrt`, `pow`, `ceil`, `floor`, `factorial`, `gcd`).
+- Common `random` functions (`random`, `randint`, `randrange`, `choice`, `shuffle`).
+- How to create and import a user-defined module; the `__name__ == "__main__"` guard.
+- Module vs library vs package, and pip as the package installer.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is the output? <code>import math; print(math.floor(-3.2), math.ceil(-3.2), int(-3.2))</code></summary>
+
+`-4 -3 -3`. `floor` rounds down toward −∞ (−4), `ceil` rounds up toward +∞ (−3), and `int` truncates toward zero (−3).
+</details>
+
+<details>
+<summary>2. Write a program using the random module to simulate rolling a die 10 times and count sixes.</summary>
+
+```python
+import random
+rolls = [random.randint(1, 6) for _ in range(10)]
+print("Rolls:", rolls)
+print("Number of sixes:", rolls.count(6))
+```
+</details>
+
+<details>
+<summary>3. What is the difference between <code>import math</code> and <code>from math import sqrt</code>?</summary>
+
+`import math` loads the whole module into the namespace and requires the prefix `math.sqrt()`. `from math import sqrt` imports only the `sqrt` function into the current namespace so it can be called as `sqrt()` directly. The latter is concise but can cause name clashes.
+</details>
+
+<details>
+<summary>4. Write a user-defined module <code>calc.py</code> with functions add and multiply, and show how to use it.</summary>
+
+```python
+# calc.py
+def add(a, b):
+    return a + b
+
+def multiply(a, b):
+    return a * b
+```
+
+```python
+# main.py
+import calc
+print(calc.add(4, 5))        # 9
+print(calc.multiply(4, 5))   # 20
+```
+</details>
+
+<details>
+<summary>5. What is the difference between a module and a library?</summary>
+
+A module is a single Python file containing functions, classes and variables (e.g., `math`, `random`). A library is a collection of pre-written modules/packages providing a broader set of functionality (e.g., `numpy`, `pandas`, `matplotlib`). A package is a directory of modules with an `__init__.py` file.
+</details>
+
+## Check yourself
+
+- [ ] Can you import a module in three different ways?
+- [ ] Do you know at least 8 math functions and 5 random functions?
+- [ ] Can you create and import your own module?
+- [ ] Do you understand `if __name__ == "__main__"`?
+- [ ] Do you know the difference between built-in functions, modules and libraries?

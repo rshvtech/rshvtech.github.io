@@ -1,0 +1,398 @@
+---
+title: Stack Data Structure
+class: 12
+unit: Unit 1 · Python Programming
+topic: Stack
+order: 7
+description: LIFO principle, stack operations, list-based implementation, underflow and overflow, applications and exam programs.
+---
+
+A **stack** is a linear data structure that stores elements and allows insertion and deletion at only **one end**, called the **top**. It follows the **LIFO (Last In, First Out)** principle: the element added last is the first one removed. Real-world analogies include a stack of plates, a pile of books or the browser's back button.
+
+## LIFO principle
+
+Imagine plates stacked on a table: you place a new plate on top and take away the top plate first. You cannot remove a plate from the middle without disturbing the stack.
+
+```text
+        │ 30 │  ← top (push adds here, pop removes from here)
+        │ 20 │
+        │ 10 │
+        └────┘
+```
+
+If we push 10, 20, 30 and then pop twice, the outputs are 30 and 20 — the reverse of insertion order.
+
+## Basic stack operations
+
+| Operation | Description |
+|---|---|
+| `push(item)` | Insert an element at the top |
+| `pop()` | Remove and return the **top** element (error if empty) |
+| `peek()` / `top()` | View the top element **without** removing it |
+| `is_empty()` | Check whether the stack has no elements |
+| `size()` | Number of elements in the stack |
+| `display()` | Show all elements from bottom to top |
+
+### Stack underflow and overflow
+
+- **Underflow:** trying to `pop()` or `peek()` from an **empty** stack. In Python lists this raises `IndexError` if unchecked; our functions detect and report it.
+- **Overflow:** trying to `push()` into a **full** stack. In a fixed-size array implementation, this occurs when `top == max_size - 1`. A Python list grows dynamically, so overflow happens only when memory is exhausted; we can still simulate a capacity limit for exams.
+
+## Implementing a stack using a Python list
+
+A Python list is a natural stack: `append()` is **push** and `pop()` is **pop**, both O(1) at the end of the list.
+
+```python
+stack = []                  # create empty stack
+
+def push(item):
+    stack.append(item)
+    print("Pushed:", item)
+
+def pop_item():
+    if not stack:
+        print("Stack underflow!")
+        return None
+    item = stack.pop()
+    print("Popped:", item)
+    return item
+
+def peek():
+    if stack:
+        print("Top element:", stack[-1])
+    else:
+        print("Stack is empty")
+
+def display():
+    print("Stack (bottom -> top):", stack)
+```
+
+### Class-based implementation (also exam-friendly)
+
+```python
+class Stack:
+    def __init__(self, capacity=5):
+        self.items = []
+        self.capacity = capacity
+
+    def is_empty(self):
+        return len(self.items) == 0
+
+    def is_full(self):
+        return len(self.items) == self.capacity
+
+    def push(self, item):
+        if self.is_full():
+            raise OverflowError("Stack overflow")
+        self.items.append(item)
+
+    def pop(self):
+        if self.is_empty():
+            raise IndexError("Stack underflow")
+        return self.items.pop()
+
+    def peek(self):
+        if self.is_empty():
+            return None
+        return self.items[-1]
+
+    def size(self):
+        return len(self.items)
+```
+
+> **Do not confuse:** `stack.pop()` removes the **last** element (top) in O(1). `stack.pop(0)` removes the first element and shifts everything — that is queue behaviour, not stack.
+
+<PyPlayground
+  title="Stack operations demo"
+  code={`stack = []
+
+def push(item):
+    stack.append(item)
+    print("Pushed:", item)
+
+def pop_item():
+    if not stack:
+        print("Stack underflow!")
+        return None
+    item = stack.pop()
+    print("Popped:", item)
+    return item
+
+def peek():
+    if stack:
+        print("Top element:", stack[-1])
+    else:
+        print("Stack is empty")
+
+for value in [10, 20, 30, 40]:
+    push(value)
+print("Stack:", stack)
+peek()
+pop_item()
+pop_item()
+print("Stack:", stack)
+peek()
+print("Is empty?", len(stack) == 0)
+print("Final pop sequence:", [pop_item(), pop_item(), pop_item()])`}
+/>
+
+## Menu-driven stack program (practical style)
+
+```python
+stack = []
+MAX = 5
+
+while True:
+    print("\n1. Push  2. Pop  3. Peek  4. Display  5. Exit")
+    choice = input("Enter choice: ")
+    if choice == "1":
+        if len(stack) >= MAX:
+            print("Stack overflow")
+        else:
+            stack.append(int(input("Value: ")))
+    elif choice == "2":
+        if not stack:
+            print("Stack underflow")
+        else:
+            print("Popped:", stack.pop())
+    elif choice == "3":
+        print("Top:", stack[-1] if stack else "Stack is empty")
+    elif choice == "4":
+        print("Stack:", stack)
+    elif choice == "5":
+        break
+    else:
+        print("Invalid choice")
+```
+
+## Output prediction traps
+
+### Trap 1 — pop order
+
+```python
+s = []
+for i in [1, 2, 3]:
+    s.append(i)
+while s:
+    print(s.pop(), end=" ")
+```
+
+Output: `3 2 1`. The `while s:` loop keeps popping until the list is empty.
+
+### Trap 2 — peek does not remove
+
+```python
+s = [5, 10, 15]
+print(s[-1], len(s))
+x = s.pop()
+print(x, s[-1], len(s))
+```
+
+Output: `15 3` then `15 10 2`. Peek reads `s[-1]`; `pop()` removes and returns 15.
+
+### Trap 3 — function call stack (recursion uses a stack!)
+
+```python
+def count_down(n):
+    if n == 0:
+        return
+    print(n, end=" ")
+    count_down(n - 1)
+
+count_down(4)      # 4 3 2 1
+```
+
+Each recursive call is pushed onto the **call stack**; after the base case, calls unwind in LIFO order.
+
+<PredictOutput
+  code={`stack = [1, 2, 3]
+stack.append(4)
+print(stack.pop(), stack[-1], len(stack))
+
+def process(s):
+    out = []
+    while s:
+        out.append(s.pop())
+    return out
+
+s = [10, 20, 30]
+print(process(s))
+print("s after process:", s)`}
+  expectedOutput="4 3 3
+[30, 20, 10]
+s after process: []"
+  explanation="append(4) pushes 4; pop() returns 4; top is now 3 and length is 3. The while loop pops 30, 20, 10 in LIFO order, appending them to out, and empties the list s (lists are mutable)."
+  commonMistake="Expecting [10, 20, 30] from process() (that would be FIFO/queue order), or expecting s to remain unchanged."
+/>
+
+## Applications of stacks
+
+1. **Undo/Redo** in editors — each action is pushed; undo pops the last action.
+2. **Browser history** — back button pops the most recent page.
+3. **Function call stack** — Python manages recursive and nested calls using a stack.
+4. **Expression evaluation and conversion** — converting infix to postfix/prefix and evaluating postfix expressions.
+5. **Balanced parentheses/brackets checking** (see next list).
+6. **Backtracking** algorithms — mazes, sudoku, N-Queens.
+7. **Depth-First Search (DFS)** of graphs and trees.
+8. **Reversal** of a string/list using a stack.
+
+### Application: reversing a string with a stack
+
+```python
+text = "Python"
+stack = []
+for ch in text:
+    stack.append(ch)
+rev = ""
+while stack:
+    rev += stack.pop()
+print(rev)      # nohtyP
+```
+
+### Application: balanced brackets (full code)
+
+```python
+def is_balanced(expr):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in expr:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in ")]}":
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+    return len(stack) == 0
+
+for expr in ["(a+b)*(c-d)", "[{()}]", "(a+b", "([)]", "(()())"]:
+    print(f"{expr:<15} -> {is_balanced(expr)}")
+```
+
+Output: `True, True, False, False, True`.
+
+### Application: postfix expression evaluation (bonus)
+
+In a **postfix** (Reverse Polish) expression, operators come after operands, e.g., `2 3 + 4 *` means `(2 + 3) * 4 = 20`.
+
+```python
+def eval_postfix(expr):
+    stack = []
+    for token in expr.split():
+        if token in "+-*/":
+            b = stack.pop()
+            a = stack.pop()
+            if token == "+": stack.append(a + b)
+            elif token == "-": stack.append(a - b)
+            elif token == "*": stack.append(a * b)
+            else: stack.append(a / b)
+        else:
+            stack.append(int(token))
+    return stack.pop()
+
+print(eval_postfix("2 3 + 4 *"))     # 20
+```
+
+<Callout type="warning" title="Common mistakes">
+
+- Removing from the front (`pop(0)` / `del s[0]`) instead of the top (`pop()`).
+- Forgetting to check for **underflow** before `pop()` or `peek()`.
+- Using `stack[0]` to peek instead of `stack[-1]`.
+- Confusing LIFO (stack) with FIFO (queue).
+- Mutating the stack while iterating over it normally — iterate over a copy or use a `while stack:` loop.
+- In fixed-size implementations, forgetting the **overflow** check.
+- Assuming `peek()` removes the top element — it only reads it.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Define stack and explain LIFO with an example.
+- Write push, pop, peek and display functions using a list.
+- Predict outputs involving push/pop order and nested function calls.
+- Explain underflow and overflow.
+- Applications: undo, recursion/call stack, balanced parentheses, expression conversion/evaluation.
+- Write balanced brackets or string reversal using a stack.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Name the principle on which a stack works. Give two real-life examples.</summary>
+
+A stack works on the **LIFO (Last In, First Out)** principle: the most recently added element is removed first. Examples: a stack of plates (remove the top plate), browser back button (most recent page first), or the undo history in a text editor.
+</details>
+
+<details>
+<summary>2. What is the output?</summary>
+
+```python
+s = []
+s.append(1)
+s.append(2)
+s.append(3)
+print(s.pop(), s.pop())
+s.append(4)
+print(s, len(s))
+```
+
+`3 2` then `[1, 4] 2`. Popping returns 3 then 2, leaving [1]; pushing 4 gives [1, 4].
+</details>
+
+<details>
+<summary>3. Differentiate between stack underflow and stack overflow.</summary>
+
+Stack underflow occurs when we try to pop or peek an element from an empty stack. Stack overflow occurs when we push an element into a stack that has reached its maximum capacity (in a fixed-size implementation). With a dynamic Python list, overflow is limited only by available memory; underflow is checked with `if not stack`.
+</details>
+
+<details>
+<summary>4. Write a function is_balanced(expr) that uses a stack to check whether the parentheses (), [] and {} in an expression are balanced.</summary>
+
+```python
+def is_balanced(expr):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in expr:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in ")]}":
+            if not stack or stack[-1] != pairs[ch]:
+                return False
+            stack.pop()
+    return len(stack) == 0
+
+print(is_balanced("[{()}]"))   # True
+```
+</details>
+
+<details>
+<summary>5. Write a function to reverse a list using a stack without using slicing.</summary>
+
+```python
+def reverse_list(nums):
+    stack = []
+    for x in nums:
+        stack.append(x)
+    result = []
+    while stack:
+        result.append(stack.pop())
+    return result
+
+print(reverse_list([1, 2, 3, 4]))   # [4, 3, 2, 1]
+```
+</details>
+
+<details>
+<summary>6. What is the time complexity of push and pop in a list-based stack?</summary>
+
+Both are **O(1)** amortised: `append()` and `pop()` operate at the end of the Python list without shifting other elements.
+</details>
+
+## Check yourself
+
+- [ ] Can you explain LIFO with a diagram and examples?
+- [ ] Can you write list-based push, pop, peek, is_empty and display?
+- [ ] Do you know underflow and overflow conditions?
+- [ ] Can you predict pop order and trace a while-stack loop?
+- [ ] Can you list five applications of stacks?
+- [ ] Can you write balanced parentheses check using a stack?

@@ -1,0 +1,470 @@
+---
+title: Text File Handling
+class: 12
+unit: Unit 1 · Python Programming
+topic: File Handling
+order: 5
+description: Text files in Python — open modes, reading and writing methods, the with statement, file pointer, and standard board programs.
+---
+
+Variables and lists live only in memory and disappear when a program ends. A **file** stores data **permanently** on secondary storage. Python's built-in `open()` function lets programs create, read, write and modify files. CBSE Class 12 asks practical and theory questions on text file operations, modes, methods and common file-processing programs.
+
+## Types of files in Python
+
+| Type | Stores | Access mode | Examples |
+|---|---|---|---|
+| **Text file** | Characters encoded in a character set (ASCII/UTF-8); human-readable | Text mode (`"r"`, `"w"`, `"a"`) | `.txt`, `.csv`, `.py`, JSON |
+| **Binary file** | Raw bytes of a structure/object; not human-readable | Binary mode (`"rb"`, `"wb"`, `"ab"`) | `.dat`, images, audio, pickle files |
+
+This note covers **text files**; the next note covers binary files (pickle) and CSV files.
+
+## Opening a file: open()
+
+Syntax: `open(file_name, mode='r')` — returns a **file object** (also called file handle).
+
+| Mode | Meaning | If file exists | If file missing |
+|---|---|---|---|
+| `"r"` | Read only (default) | Opens from beginning; `FileNotFoundError` if absent | Error |
+| `"r+"` | Read and write | Opens existing file without truncating; pointer at start | Error |
+| `"w"` | Write only | **Erases/truncates** existing contents, then writes | Creates new file |
+| `"w+"` | Read and write | Truncates existing file | Creates new file |
+| `"a"` | Append only | Writes at the **end**; pointer at end | Creates new file |
+| `"a+"` | Append and read | Pointer at end for writing; can seek to read | Creates new file |
+| `"rb"`, `"wb"`, `"ab"`, `"rb+"` | Binary variants | — | — |
+
+> **Critical:** `"w"` destroys existing content even if you write nothing! To add to a file, use `"a"`.
+
+### Closing a file: close()
+
+`file.close()` flushes buffers and releases the OS file handle. Always close files, either with `close()` or, preferably, with the `with` statement.
+
+```python
+f = open("data.txt", "r")
+content = f.read()
+f.close()
+```
+
+### The with statement (context manager)
+
+```python
+with open("data.txt", "r") as f:
+    content = f.read()
+# file is closed automatically here, even if an exception occurs
+```
+
+`with` guarantees `close()` is called when the block exits — this is the recommended style in the board exam and in real code.
+
+## Reading from a text file
+
+Assume `data.txt` contains:
+
+```text
+Python is easy
+File handling is fun
+Practice daily
+```
+
+### read() — read characters
+
+`f.read()` reads the entire file into one string. `f.read(n)` reads at most **n characters**.
+
+```python
+with open("data.txt", "r") as f:
+    print(f.read())        # entire text as one string
+```
+
+```python
+with open("data.txt", "r") as f:
+    print(repr(f.read(6)))   # 'Python'
+```
+
+### readline() — read one line
+
+`f.readline()` reads **one line** including the trailing `\n` (except possibly the last line). It returns `""` (empty string) at end of file.
+
+```python
+with open("data.txt", "r") as f:
+    print(repr(f.readline()))   # 'Python is easy\n'
+    print(repr(f.readline()))   # 'File handling is fun\n'
+```
+
+### readlines() — read all lines into a list
+
+`f.readlines()` returns a **list of strings**, one per line, each retaining its newline character.
+
+```python
+with open("data.txt", "r") as f:
+    lines = f.readlines()
+    print(lines)
+    # ['Python is easy\n', 'File handling is fun\n', 'Practice daily\n']
+```
+
+### Iterating over a file object
+
+The most memory-efficient way to read a file line by line:
+
+```python
+with open("data.txt", "r") as f:
+    for line in f:
+        print(line.rstrip())    # strip the trailing newline for display
+```
+
+> **Exam tip:** `rstrip()` or `strip()` removes the `\n`; otherwise every `print(line)` inserts an extra blank line.
+
+### Summary of read methods
+
+| Method | Returns | Notes |
+|---|---|---|
+| `read()` | One `str` (entire file) | Optional size argument |
+| `read(n)` | `str` of next n characters | `""` at EOF |
+| `readline()` | One `str` line | Includes `\n`; `""` at EOF |
+| `readlines()` | `list[str]` of all lines | Each line includes `\n` |
+| `for line in f` | Each line on demand | Best for large files |
+
+## Writing to a text file
+
+### write()
+
+`f.write(string)` writes a **single string** and returns the number of characters written. It does **not** add a newline automatically — include `"\n"` yourself. You can pass only a string (convert numbers with `str()` or f-strings).
+
+```python
+with open("diary.txt", "w") as f:
+    f.write("Line 1: Python file handling\n")
+    f.write("Line 2: Text files store characters\n")
+```
+
+### writelines()
+
+`f.writelines(iterable)` writes each string from an iterable (list/tuple/generator) consecutively. It also does **not** add newlines automatically.
+
+```python
+lines = ["One\n", "Two\n", "Three\n"]
+with open("diary.txt", "w") as f:
+    f.writelines(lines)
+```
+
+### Appending
+
+```python
+with open("diary.txt", "a") as f:
+    f.write("Line 3: Appended with mode 'a'\n")
+```
+
+### write() vs writelines()
+
+| Basis | `write()` | `writelines()` |
+|---|---|---|
+| Input | A single string | An iterable of strings |
+| Newlines | Not added automatically | Not added automatically |
+| Return value | Number of characters written | `None` |
+
+## File pointer: tell() and seek()
+
+A text file has an internal **file pointer** indicating the current position for the next read/write.
+
+- `f.tell()` returns the current pointer position (byte/character offset from the start).
+- `f.seek(offset, whence)` moves the pointer:
+  - `whence = 0` (default): from the **beginning**
+  - `whence = 1`: from the **current position**
+  - `whence = 2`: from the **end** (for text files use `0` to be safe; `whence=1/2` with text mode is restricted in Python 3)
+
+```python
+with open("data.txt", "r") as f:
+    print(f.tell())          # 0
+    print(f.readline().strip())
+    print(f.tell())          # after first line
+    f.seek(0)                # go back to the start
+    print(f.readline().strip())   # first line again
+```
+
+> **Note:** In text mode, `seek()` should only be called with offsets returned by `tell()` (or `0`), and `whence` should be `0`. For arbitrary byte offsets use binary mode.
+
+<PyPlayground
+  title="Write, append and read a text file"
+  code={`filename = "diary.txt"
+
+# Write (creates or overwrites)
+with open(filename, "w") as f:
+    f.write("Line 1: Python file handling\\n")
+    f.write("Line 2: Text files store characters\\n")
+
+# Append
+with open(filename, "a") as f:
+    f.write("Line 3: Appended with mode 'a'\\n")
+
+# Read all lines
+with open(filename, "r") as f:
+    lines = f.readlines()
+
+print("Number of lines:", len(lines))
+for i, line in enumerate(lines, start=1):
+    print(f"{i}: {line.rstrip()}")
+print("Contains 'Python'?", any("Python" in line for line in lines))
+
+# tell and seek demo
+with open(filename, "r") as f:
+    print("Start pos:", f.tell())
+    first = f.readline()
+    print("After 1 line:", f.tell())
+    f.seek(0)
+    print("Back to start:", f.tell(), "->", f.readline().strip())`}
+/>
+
+## Standard file-processing programs
+
+### 1. Count lines, words and characters
+
+```python
+filename = "story.txt"
+lines_count = words_count = chars_count = 0
+
+with open(filename, "r") as f:
+    for line in f:
+        lines_count += 1
+        words_count += len(line.split())
+        chars_count += len(line)
+
+print("Lines     :", lines_count)
+print("Words     :", words_count)
+print("Characters:", chars_count)
+```
+
+**Important distinctions:**
+
+- `len(line.split())` counts words (splits on whitespace, ignoring extra spaces).
+- `len(line)` includes spaces and the trailing `\n`; use `len(line.rstrip("\n"))` to exclude the newline, or `len(line.strip())` to exclude surrounding whitespace.
+
+### 2. Display lines starting with a vowel
+
+```python
+with open("story.txt", "r") as f:
+    for line in f:
+        if line[:1].lower() in "aeiou":
+            print(line.strip())
+```
+
+`line[:1]` safely gets the first character without an `IndexError` on empty lines.
+
+### 3. Count lines containing a particular word or starting with a character
+
+```python
+word = "Python"
+count = 0
+with open("story.txt", "r") as f:
+    for line in f:
+        if word in line:
+            count += 1
+print(word, "appears in", count, "lines")
+```
+
+For whole-word matching, check `word in line.split()`.
+
+### 4. Copy a file
+
+```python
+with open("story.txt", "r") as src, open("story_copy.txt", "w") as dest:
+    for line in src:
+        dest.write(line)
+```
+
+### 5. Write filtered lines to a new file
+
+```python
+with open("story.txt", "r") as src, open("vowel_lines.txt", "w") as dest:
+    for line in src:
+        if line[:1].lower() in "aeiou":
+            dest.write(line)
+```
+
+### 6. Count frequency of characters/words in a file
+
+```python
+freq = {}
+with open("story.txt", "r") as f:
+    for line in f:
+        for ch in line.lower():
+            if ch.isalpha():
+                freq[ch] = freq.get(ch, 0) + 1
+
+for ch in sorted(freq):
+    print(ch, ":", freq[ch])
+```
+
+### 7. Find the longest line
+
+```python
+with open("story.txt", "r") as f:
+    lines = f.readlines()
+longest = max(lines, key=len)
+print("Longest line:", longest.strip())
+print("Length      :", len(longest))
+```
+
+### 8. Remove blank lines / duplicate lines
+
+```python
+seen = set()
+with open("story.txt", "r") as src, open("unique.txt", "w") as dest:
+    for line in src:
+        clean = line.rstrip("\n")
+        if clean and clean not in seen:
+            seen.add(clean)
+            dest.write(clean + "\n")
+```
+
+### 9. Append user input to a file
+
+```python
+with open("notes.txt", "a") as f:
+    for _ in range(3):
+        line = input("Enter a line: ")
+        f.write(line + "\n")
+```
+
+## Working with the virtual files in the playground
+
+The browser playground contains a small virtual filesystem preloaded with:
+
+| File | Contents |
+|---|---|
+| `story.txt` | A 4-line story (used in the runnable example below) |
+| `students.csv` | A 5-record CSV file (used in the CSV note) |
+| `data.txt` | Sample text for quick tests |
+
+Files you create in one run (like `diary.txt`) are created inside the browser sandbox; they may be reset or overwritten across runs. Reading `story.txt` works immediately:
+
+<PyPlayground
+  title="Analyse story.txt"
+  code={`with open("story.txt", "r") as f:
+    lines = f.readlines()
+
+print("Lines      :", len(lines))
+print("Words      :", sum(len(line.split()) for line in lines))
+print("Characters :", sum(len(line) for line in lines))
+
+print("\\nLines starting with a vowel:")
+for line in lines:
+    if line[:1].lower() in "aeiou":
+        print("  ->", line.strip())
+
+print("\\nLine lengths:", [len(line) for line in lines])
+print("Longest line:", max(lines, key=len).strip())`}
+/>
+
+## FileNotFoundError handling
+
+```python
+try:
+    with open("missing.txt", "r") as f:
+        print(f.read())
+except FileNotFoundError:
+    print("File does not exist. Check the name and path.")
+```
+
+In exams, always use the exact filename given in the question (case-sensitive on Linux/macOS).
+
+## Common exam traps
+
+<PredictOutput
+  code={`# story.txt has 4 lines
+with open("story.txt", "r") as f:
+    data = f.readlines()
+    print(len(data), type(data).__name__)
+    print(repr(data[0][:15]))
+
+with open("story.txt", "r") as f:
+    print(repr(f.readline()[:15]))
+    print(f.tell())`}
+  expectedOutput="4 list
+'Once upon a tim'
+'Once upon a tim'
+73"
+  explanation="readlines() returns a list of 4 strings, each retaining its newline. Slicing the first 15 characters gives 'Once upon a tim' (15 characters). readline() reads the entire first line (including its newline); slicing displays only 15 characters, but the file pointer actually moves to the end of line 1 — 73 characters — so tell() returns 73."
+  commonMistake="Expecting readlines() to return one string, or forgetting each line includes the trailing newline."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Opening a file in `"w"` mode when you mean `"a"` — this erases all existing content.
+- Forgetting to close files or forgetting `with`.
+- Using `read()` twice: the second call returns `""` because the pointer is at the end. Use `seek(0)` or reopen.
+- Expecting `write()` or `writelines()` to add newline characters — you must add `\n`.
+- Forgetting that `readline()`/`readlines()` keep the trailing `\n`, causing extra blank lines in output.
+- Calling `write()` with an integer (e.g., `f.write(5)`) → `TypeError`; convert with `str()` or use an f-string.
+- Trying to write to a file opened in `"r"` mode → `io.UnsupportedOperation`.
+- Confusing `readlines()` (returns list) with `readline()` (returns one string).
+- Assuming relative paths work from any directory; use the filename specified in the question.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Mode table (`r`, `w`, `a`, `r+`, `w+`, `a+`) and their effects on existing files.
+- `read()`, `readline()`, `readlines()` return types and newline behaviour.
+- `write()` vs `writelines()`.
+- Write programs: count lines/words/characters, vowel lines, filter lines to another file, copy file, frequency count.
+- Output questions involving `tell()`/`seek()` and pointer position.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Differentiate between write() and writelines() with respect to file handling in Python.</summary>
+
+`write()` writes a single string to the file. `writelines()` accepts an iterable (such as a list) of strings and writes all of them consecutively; it does not add newline characters automatically. Both require a writable mode like `"w"` or `"a"`.
+</details>
+
+<details>
+<summary>2. A file 'story.txt' has 4 lines. What is the output? <code>f = open('story.txt', 'r'); data = f.readlines(); print(len(data), type(data).__name__); f.close()</code></summary>
+
+`4 list`. `readlines()` reads all lines and returns them as a list of strings, each retaining its trailing newline.
+</details>
+
+<details>
+<summary>3. Write a Python program that reads 'story.txt' and writes all lines containing the word 'Python' into a new file 'python_lines.txt'.</summary>
+
+```python
+with open("story.txt", "r") as src, open("python_lines.txt", "w") as dest:
+    for line in src:
+        if "Python" in line:
+            dest.write(line)
+
+with open("python_lines.txt", "r") as f:
+    print(f.read())
+```
+</details>
+
+<details>
+<summary>4. What will be the content of 'demo.txt' after this code? <code>open('demo.txt', 'w').write('A'); open('demo.txt', 'a').write('B'); open('demo.txt', 'w').write('C')</code></summary>
+
+After the first call the file contains `A`. Append adds `B` → `AB`. The final `"w"` truncates the file and writes `C`, so the file contains only `C`.
+</details>
+
+<details>
+<summary>5. Write a program to count the number of lines that start with the letter 'A' (case-insensitive) in a text file.</summary>
+
+```python
+count = 0
+with open("story.txt", "r") as f:
+    for line in f:
+        if line[:1].lower() == "a":
+            count += 1
+print("Lines starting with A/a:", count)
+```
+</details>
+
+<details>
+<summary>6. What is the difference between read() and read(n)?</summary>
+
+`read()` reads the entire remaining content of the file as one string. `read(n)` reads at most the next n characters (or bytes in binary mode) from the current pointer position and returns them as a string; it returns `""` when the end of file is reached.
+</details>
+
+## Check yourself
+
+- [ ] Can you explain all text-file modes and when to use each?
+- [ ] Do you know the return types of read, readline and readlines?
+- [ ] Can you write and append lines with correct newlines?
+- [ ] Have you memorised the five standard board file programs?
+- [ ] Can you predict pointer positions with tell()/seek()?
+- [ ] Do you know why `with open(...)` is preferred?

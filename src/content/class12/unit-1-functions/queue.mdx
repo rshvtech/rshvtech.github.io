@@ -1,0 +1,394 @@
+---
+title: Queue Data Structure
+class: 12
+unit: Unit 1 · Python Programming
+topic: Queue
+order: 8
+description: FIFO principle, linear queue operations, list and deque implementations, underflow/overflow, circular queues and applications.
+---
+
+A **queue** is a linear data structure that allows insertion at one end called the **rear (back)** and deletion at the other end called the **front**. It follows the **FIFO (First In, First Out)** principle: the element inserted first is removed first. Real-life examples include a line of people at a ticket counter, vehicles at a toll plaza, or print jobs waiting in a printer spooler.
+
+## FIFO principle
+
+```text
+   remove from front                    insert at rear
+        ◄──────  [ 10 | 20 | 30 | 40 ]  ◄──────
+                  front            rear
+```
+
+If we enqueue A, B, C, D and dequeue twice, the outputs are A and B — the **same** order as insertion.
+
+## Basic queue operations
+
+| Operation | Description |
+|---|---|
+| `enqueue(item)` | Insert an element at the **rear** |
+| `dequeue()` | Remove and return the element at the **front** (error if empty) |
+| `peek()` / `front()` | View the front element without removing it |
+| `is_empty()` | Check whether the queue is empty |
+| `size()` | Number of elements |
+| `display()` | Show elements from front to rear |
+
+### Queue underflow and overflow
+
+- **Underflow:** deleting from an **empty** queue.
+- **Overflow:** inserting into a **full** queue (fixed capacity / circular queue).
+
+## Implementing a linear queue using a Python list
+
+The straightforward approach: enqueue with `append()` (at the rear) and dequeue with `pop(0)` (from the front).
+
+```python
+queue = []
+
+def enqueue(item):
+    queue.append(item)
+    print("Enqueued:", item)
+
+def dequeue():
+    if not queue:
+        print("Queue underflow!")
+        return None
+    item = queue.pop(0)          # removes front element
+    print("Dequeued:", item)
+    return item
+
+def peek():
+    if queue:
+        print("Front element:", queue[0])
+    else:
+        print("Queue is empty")
+
+def display():
+    print("Queue (front -> rear):", queue)
+```
+
+> **Performance note:** `list.pop(0)` is O(n) because every remaining element shifts left. For efficient queues, Python provides `collections.deque`, whose `popleft()` and `append()` are both O(1).
+
+### Efficient implementation with collections.deque
+
+```python
+from collections import deque
+
+queue = deque()
+
+def enqueue(item):
+    queue.append(item)         # add at rear
+
+def dequeue():
+    if not queue:
+        return None
+    return queue.popleft()     # remove from front, O(1)
+
+enqueue("Aman")
+enqueue("Priya")
+enqueue("Rohan")
+print(dequeue())      # Aman
+print(list(queue))    # ['Priya', 'Rohan']
+```
+
+<PyPlayground
+  title="Queue operations demo"
+  code={`from collections import deque
+
+queue = deque()
+
+def enqueue(item):
+    queue.append(item)
+    print("Enqueued:", item)
+
+def dequeue():
+    if not queue:
+        print("Queue underflow!")
+        return None
+    item = queue.popleft()
+    print("Dequeued:", item)
+    return item
+
+for value in ["Aman", "Priya", "Rohan", "Sneha"]:
+    enqueue(value)
+
+print("Queue:", list(queue))
+dequeue()
+dequeue()
+print("Queue now:", list(queue))
+dequeue()
+dequeue()
+dequeue()
+print("Is empty?", len(queue) == 0)
+
+# Compare with a plain list implementation
+q = []
+for x in [1, 2, 3]:
+    q.append(x)
+print("List queue front/back:", q[0], q[-1], "| pop(0) ->", q.pop(0), "| left:", q)`}
+/>
+
+### Class-based queue implementation
+
+```python
+class Queue:
+    def __init__(self, capacity=5):
+        self.items = []
+        self.capacity = capacity
+
+    def is_empty(self):
+        return len(self.items) == 0
+
+    def is_full(self):
+        return len(self.items) >= self.capacity
+
+    def enqueue(self, item):
+        if self.is_full():
+            raise OverflowError("Queue overflow")
+        self.items.append(item)
+
+    def dequeue(self):
+        if self.is_empty():
+            raise IndexError("Queue underflow")
+        return self.items.pop(0)
+
+    def front(self):
+        return None if self.is_empty() else self.items[0]
+
+    def rear(self):
+        return None if self.is_empty() else self.items[-1]
+```
+
+## Linear vs circular queue
+
+The list/deque queue above is a **linear queue**: elements move only forward.
+
+| Basis | Linear Queue | Circular Queue |
+|---|---|---|
+| Structure | Simple array/list moving front→rear | Array where rear wraps around to index 0 after the last slot |
+| Space reuse | Slots before `front` are wasted after dequeues | Freed slots are reused by wrapping around |
+| Pointers | `front` and `rear` increase and eventually reach the end | `rear = (rear + 1) % MAX`, `front = (front + 1) % MAX` |
+| Full condition | `rear == MAX - 1` | `(rear + 1) % MAX == front` |
+| Empty condition | `front == -1` or `front > rear` | `front == -1` |
+| Use | Deque-based queue avoids the issue | Fixed-buffer systems (buffers, schedulers) |
+
+A simple **circular queue** using a fixed-size list:
+
+```python
+class CircularQueue:
+    def __init__(self, size):
+        self.size = size
+        self.arr = [None] * size
+        self.front = self.rear = -1
+
+    def is_empty(self):
+        return self.front == -1
+
+    def is_full(self):
+        return (self.rear + 1) % self.size == self.front
+
+    def enqueue(self, item):
+        if self.is_full():
+            print("Queue overflow")
+            return
+        if self.is_empty():
+            self.front = self.rear = 0
+        else:
+            self.rear = (self.rear + 1) % self.size
+        self.arr[self.rear] = item
+
+    def dequeue(self):
+        if self.is_empty():
+            print("Queue underflow")
+            return None
+        item = self.arr[self.front]
+        if self.front == self.rear:
+            self.front = self.rear = -1        # queue becomes empty
+        else:
+            self.front = (self.front + 1) % self.size
+        return item
+
+    def display(self):
+        if self.is_empty():
+            print("Queue is empty")
+            return
+        i = self.front
+        while True:
+            print(self.arr[i], end=" ")
+            if i == self.rear:
+                break
+            i = (i + 1) % self.size
+        print()
+```
+
+For CBSE exams, understanding the concept and conditions of a circular queue is usually enough; the list/deque implementation is the expected practical code.
+
+## Output prediction traps
+
+### Trap 1 — FIFO vs LIFO
+
+```python
+q = []
+for x in [1, 2, 3, 4]:
+    q.append(x)
+print(q.pop(0), q.pop(0), q)
+```
+
+Output: `1 2 [3, 4]`. Front removal takes the earliest inserted items.
+
+### Trap 2 — `pop()` without index is NOT dequeue
+
+```python
+q = ["A", "B", "C"]
+print(q.pop())       # C  ← stack behaviour (last item)
+print(q)             # ['A', 'B']
+```
+
+`q.pop()` removes from the **rear**, which violates FIFO. Use `pop(0)` for lists or `popleft()` for a deque.
+
+### Trap 3 — empty queue
+
+```python
+q = []
+if q:
+    print(q.pop(0))
+else:
+    print("Underflow")
+```
+
+Output: `Underflow`. Always check `if not q` before dequeue/peek.
+
+<PredictOutput
+  code={`from collections import deque
+
+q = deque([10, 20, 30])
+q.append(40)
+q.append(50)
+print(q.popleft(), list(q))
+print(q[0], q[-1], len(q))
+
+# Simulate a queue using two lists: push vs pop(0)
+queue = [1, 2, 3]
+queue.append(4)
+first = queue.pop(0)
+print(first, queue)`}
+  expectedOutput="10 [20, 30, 40, 50]
+20 50 4
+1 [2, 3, 4]"
+  explanation="A queue is FIFO: append adds 40 and 50 at the rear, popleft removes 10 from the front. q[0] is the new front 20 and q[-1] is the rear 50; length is 4. In the list implementation, pop(0) removes and returns the front element 1, leaving [2, 3, 4]."
+  commonMistake="Calling pop() instead of popleft() / pop(0), which removes 50 and breaks FIFO order."
+/>
+
+## Applications of queues
+
+1. **Print spooling** — documents are printed in the order submitted.
+2. **CPU/process scheduling** — ready processes wait in a queue (round-robin scheduling).
+3. **Keyboard buffer** — keystrokes are processed in the order typed.
+4. **Call centre / customer service** — first caller is served first.
+5. **Breadth-First Search (BFS)** of graphs and trees uses a queue.
+6. **Token systems, ticket counters and reservation systems**.
+7. **Message queues** in operating systems and web servers.
+8. **Network packet buffering** in routers and switches.
+
+## Deque — double-ended queue (bonus)
+
+A **deque** allows insertion and deletion at **both** ends:
+
+| Method | Action |
+|---|---|
+| `append(x)` / `appendleft(x)` | Add at right / left |
+| `pop()` / `popleft()` | Remove from right / left |
+| `extend(iterable)` / `extendleft(iterable)` | Add multiple at right / left |
+| `rotate(n)` | Rotate right by n (left if negative) |
+| `clear()` | Remove all elements |
+
+A deque can act as both a stack (`append` + `pop`) and a queue (`append` + `popleft`).
+
+<Callout type="warning" title="Common mistakes">
+
+- Using `pop()` to dequeue — that removes from the rear. Use `pop(0)` or `deque.popleft()`.
+- Forgetting to check underflow before `dequeue()` / peek.
+- Peeking with `q[-1]` instead of `q[0]` in a queue.
+- Confusing FIFO (queue) with LIFO (stack).
+- In circular queues, forgetting the modulo wrap or the special case when the last element is removed (`front == rear` → reset both to -1).
+- In circular queues, confusing full and empty conditions — check empty first.
+- Assuming list `pop(0)` is O(1) — it is O(n); know the deque alternative.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Define queue and explain FIFO with an example.
+- Write enqueue, dequeue, peek and display using a list or deque.
+- Predict outputs comparing stack (`pop()`) and queue (`pop(0)` / `popleft()`).
+- Explain underflow and overflow; circular queue conditions.
+- Applications: scheduling, print spooling, BFS, buffers.
+- Difference between stack, queue and deque.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. How is a queue different from a stack?</summary>
+
+A stack inserts and deletes at the same end (top) and follows LIFO — the most recently added element is removed first. A queue inserts at the rear and deletes at the front and follows FIFO — the earliest added element is removed first. Examples: stack = undo history; queue = printer job list.
+</details>
+
+<details>
+<summary>2. What is the output?</summary>
+
+```python
+from collections import deque
+q = deque([10, 20, 30])
+q.append(40)
+print(q.popleft(), list(q))
+```
+
+`10 [20, 30, 40]`. A queue is FIFO: append(40) adds at the rear and popleft() removes the front element 10, leaving [20, 30, 40].
+</details>
+
+<details>
+<summary>3. Why is deque preferred over a list for implementing a queue?</summary>
+
+`deque.append()` and `deque.popleft()` both take O(1) time, whereas `list.pop(0)` takes O(n) because all remaining elements must shift left. For large queues, deque is significantly faster and is designed for double-ended operations.
+</details>
+
+<details>
+<summary>4. What are the full and empty conditions of a circular queue of size MAX?</summary>
+
+Empty: `front == -1` (or after removal when front passes rear). Full: `(rear + 1) % MAX == front` in standard array implementations. Insertion sets `front = rear = 0` if the queue was empty, otherwise `rear = (rear + 1) % MAX`. Deletion advances `front = (front + 1) % MAX`; if `front == rear` before deletion, the queue becomes empty and both are reset to -1.
+</details>
+
+<details>
+<summary>5. Write a menu-driven queue program using a list.</summary>
+
+```python
+queue = []
+while True:
+    print("\n1.Enqueue 2.Dequeue 3.Peek 4.Display 5.Exit")
+    ch = input("Choice: ")
+    if ch == "1":
+        queue.append(input("Value: "))
+    elif ch == "2":
+        print("Underflow" if not queue else f"Dequeued: {queue.pop(0)}")
+    elif ch == "3":
+        print("Empty" if not queue else f"Front: {queue[0]}")
+    elif ch == "4":
+        print(queue)
+    elif ch == "5":
+        break
+```
+</details>
+
+<details>
+<summary>6. Give two real-life and two computing applications of queues.</summary>
+
+Real life: people waiting at a ticket counter; vehicles queued at a toll plaza. Computing: printer spooling (jobs printed in submission order); CPU scheduling / ready queue (processes served in order); also keyboard buffer and BFS traversal.
+</details>
+
+## Check yourself
+
+- [ ] Can you explain FIFO vs LIFO with a diagram?
+- [ ] Can you implement enqueue/dequeue with both a list and deque?
+- [ ] Do you know why `pop(0)` is O(n) and `popleft()` is O(1)?
+- [ ] Can you explain circular queue full/empty conditions?
+- [ ] Can you list at least five applications of queues?
+- [ ] Can you predict outputs where stack and queue operations are mixed?

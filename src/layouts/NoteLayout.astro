@@ -1,238 +1,472 @@
 ---
-import { pyqs } from 'astro:content';
 import { getCollection } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
 
 interface Props {
-  /** Title shown in the header. */
   title: string;
-  /** Optional unit this note belongs to (for sidebar highlighting). */
-  unit?: string;
-  /** Class (11 or 12). */
+  description?: string;
   class: 11 | 12;
+  unit?: string;
+  topic?: string;
+  slug: string;
+  headings?: Heading[];
 }
 
-const { title, unit, class: cls } = Astro.props;
+const {
+  title,
+  description,
+  class: cls,
+  unit = 'General',
+  topic,
+  slug,
+  headings = [],
+} = Astro.props;
 
-// Build the sidebar navigation from the actual MDX notes so it stays in sync
-// as hundreds of notes are added — no UI changes required.
-let allNotes = [];
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+
+let classNotes: any[] = [];
 try {
-  allNotes = await getCollection(['class11', 'class12']);
+  classNotes = await getCollection(cls === 11 ? 'class11' : 'class12');
 } catch {
-  allNotes = [];
+  classNotes = [];
 }
-const classNotes = allNotes
-  .filter((n) => n.data.class === cls)
-  .sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
-
-// Group by unit for the sidebar.
-const units = new Map<string, Array<{ slug: string; title: string }>>();
-for (const note of classNotes) {
-  const group = units.get(note.data.unit) ?? [];
-  group.push({ slug: note.slug, title: note.data.title });
-  units.set(note.data.unit, group);
-}
-
-// localStorage keys
-const PROGRESS_KEY = `pynotes:progress:${cls}`;
-const BOOKMARK_KEY = `pynotes:bookmarks`;
-
-function getProgress(slug: string): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
-    const set = raw ? new Set(JSON.parse(raw)) : new Set();
-    return set.has(slug);
-  } catch {
-    return false;
-  }
-}
-
-function toggleProgress(slug: string, checked: boolean) {
-  if (typeof window === 'undefined') return;
-  try {
-    const raw = localStorage.getItem(PROGRESS_KEY);
-    const set = raw ? new Set(JSON.parse(raw)) : new Set();
-    if (checked) set.add(slug);
-    else set.delete(slug);
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify([...set]));
-  } catch {
-    /* ignore */
-  }
-}
-
-function getBookmarks(): Set<string> {
-  if (typeof window === 'undefined') return new Set();
-  try {
-    const raw = localStorage.getItem(BOOKMARK_KEY);
-    return raw ? new Set(JSON.parse(raw)) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-function toggleBookmark(id: string, checked: boolean) {
-  if (typeof window === 'undefined') return;
-  try {
-    const raw = localStorage.getItem(BOOKMARK_KEY);
-    const set = raw ? new Set(JSON.parse(raw)) : new Set();
-    if (checked) set.add(id);
-    else set.delete(id);
-    localStorage.setItem(BOOKMARK_KEY, JSON.stringify([...set]));
-  } catch {
-    /* ignore */
-  }
-}
+const ordered = [...classNotes].sort(
+  (a, b) => (a.data.order ?? 999) - (b.data.order ?? 999),
+);
+const currentIndex = ordered.findIndex((n) => n.slug === slug);
+const prevNote = currentIndex > 0 ? ordered[currentIndex - 1] : null;
+const nextNote = currentIndex >= 0 && currentIndex < ordered.length - 1 ? ordered[currentIndex + 1] : null;
 ---
 
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · PyNotes</title>
-  </head>
-  <body class="antialiased bg-slate-950 text-slate-200">
-    <div class="flex h-screen overflow-hidden">
-      {/* ===================== Sidebar ===================== */}
-      <aside class="hidden md:flex md:w-72 flex-col border-r border-slate-800 bg-slate-900">
-        <div class="p-5 border-b border-slate-800">
-          <div class="flex items-center gap-2">
-            <span class="text-blue-500">P</span>
-            <span class="font-bold text-xl tracking-tight">PyNotes</span>
-          </div>
-          <p class="mt-1 text-xs text-slate-500">
-            CBSE Class {cls} Computer Science (083)
-          </p>
-        </div>
+<BaseLayout title={title} description={description} class={cls} unit={unit} kind="note">
+  <div class="fixed inset-x-0 top-0 z-[60] h-[3px] bg-transparent">
+    <div id="reading-progress" class="h-full w-0 bg-gradient-to-r from-blue-600 via-indigo-500 to-amber-400 transition-[width] duration-100"></div>
+  </div>
 
-        <nav class="flex-1 overflow-y-auto p-3 space-y-1">
-          {Array.from(units.entries()).map(([unitName, notes]) => (
-            <section key={unitName} class="mb-4">
-              <h3 className="px-2 mb-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-                {unitName}
-              </h3>
-              <ul class="space-y-0.5">
-                {notes.map((note) => {
-                  const done = getProgress(note.slug);
-                  const active = note.slug === Astro.url.pathname.split('/').pop();
-                  return (
-                    <li key={note.slug}>
-                        <a
-                          href={`/class${cls}/${note.slug}/`}
-                        class={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm transition ${
-                          active
-                            ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
-                            : done
-                            ? 'bg-slate-800/50 text-slate-300'
-                            : 'text-slate-500 hover:bg-slate-800 hover:text-slate-300'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={done}
-                          onChange={(e) => toggleProgress(note.slug, e.currentTarget.checked)}
-                          className="w-4 h-4 rounded border-slate-600 text-blue-600 focus:ring-blue-500"
-                          aria-label={`Mark ${note.title} as complete`}
-                        />
-                        <span>{note.title}</span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ))}
+  <div class="mx-auto max-w-[1320px] px-4 py-8 md:px-8 md:py-10">
+    <div class="grid gap-10 xl:grid-cols-[minmax(0,1fr)_248px]">
+      <div class="min-w-0 max-w-[760px]">
+        <!-- Breadcrumb -->
+        <nav class="mb-5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-faint" aria-label="Breadcrumb">
+          <a href="/" class="transition hover:text-ink">Home</a>
+          <span>/</span>
+          <a href={`/class${cls}/`} class="transition hover:text-ink">Class {cls}</a>
+          <span>/</span>
+          <span class="text-muted">{unit}</span>
         </nav>
 
-        <div class="p-3 border-t border-slate-800">
-          <div class="flex items-center justify-between text-xs text-slate-500">
-            <span>Progress</span>
-            <span id="progress-text" className="font-mono">0%</span>
+        <!-- Title block -->
+        <header class="mb-8">
+          <div class="mb-3.5 inline-flex items-center gap-2 rounded-full border border-brand/20 bg-brand/[0.07] px-3 py-1 text-[11px] font-semibold text-brand">
+            <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+            {unit}
           </div>
-          <div className="mt-1 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
-            <div
-              id="progress-bar"
-              className="h-full bg-blue-600"
-              style={{ width: '0%' }}
-            ></div>
-          </div>
-        </div>
-      </aside>
-
-      {/* ===================== Main content ===================== */}
-      <main class="flex-1 flex flex-col overflow-hidden">
-        <header class="sticky top-0 z-20 flex items-center justify-between border-b border-slate-800 bg-slate-900/95 backdrop-blur px-6 py-4">
-          <div>
-            <h1 className="text-xl font-bold text-slate-100">{title}</h1>
-            <p className="text-xs text-slate-500 mt-1">
-              Class {cls} · {unit ?? 'General'}
+          <h1 class="font-display text-[2rem] font-semibold leading-[1.12] tracking-tight text-ink md:text-[2.6rem]">
+            {title}
+          </h1>
+          {description && (
+            <p class="mt-4 text-[15px] leading-relaxed text-muted md:text-base">
+              {description}
             </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button className="rounded-md bg-slate-800 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700 transition">
-              Theme
-            </button>
+          )}
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-6">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] text-muted">
+              <span class="rounded-full border border-line bg-surface px-2.5 py-1 font-medium">Class {cls}</span>
+              {topic && (
+                <span class="rounded-full border border-line bg-surface px-2.5 py-1 font-medium">{topic}</span>
+              )}
+              <span class="rounded-full border border-line bg-surface px-2.5 py-1 font-medium">
+                ~<span id="read-time">5</span> min read
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="note-complete-btn"
+                class="note-complete-btn inline-flex h-9 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-muted transition hover:bg-raised hover:text-ink"
+                data-class={cls}
+                data-slug={slug}
+                aria-pressed="false"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5" /></svg>
+                <span id="note-complete-label">Mark complete</span>
+              </button>
+              <button
+                type="button"
+                id="note-bookmark-btn"
+                class="note-bookmark-btn inline-flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface text-muted transition hover:bg-raised hover:text-ink"
+                data-slug={slug}
+                aria-pressed="false"
+                title="Bookmark this note"
+                aria-label="Bookmark this note"
+              >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /></svg>
+              </button>
+            </div>
           </div>
         </header>
 
-        <div class="flex-1 overflow-y-auto p-6 md:p-10">
-          <div className="max-w-3xl mx-auto">
-            {/* TOC for this note (rendered from headings via JS after hydration) */}
-            <aside className="hidden md:block mb-6">
-              <h3 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">In this note</h3>
-              <nav id="toc" className="space-y-1 text-sm text-slate-500"></nav>
-            </aside>
+        <!-- Mobile / tablet table of contents -->
+        {tocHeadings.length > 0 && (
+          <details class="mb-8 rounded-2xl border border-line bg-surface p-1 xl:hidden">
+            <summary class="flex cursor-pointer list-none items-center justify-between rounded-xl px-3 py-2 text-xs font-semibold text-ink">
+              <span>On this page</span>
+              <span class="text-[10px] font-medium text-faint">{tocHeadings.length} sections</span>
+            </summary>
+            <nav class="space-y-0.5 border-t border-line px-2 pb-2 pt-1.5">
+              {tocHeadings.map((h) => (
+                <a
+                  href={`#${h.slug}`}
+                  class={`block rounded-lg px-2 py-1.5 text-[12.5px] text-muted transition hover:bg-raised hover:text-ink ${h.depth === 3 ? 'pl-5 text-[12px]' : 'font-medium'}`}
+                >
+                  {h.text}
+                </a>
+              ))}
+            </nav>
+          </details>
+        )}
 
-            <slot />
+        <!-- Note body -->
+        <article class="prose-note" data-pagefind-body>
+          <slot />
+        </article>
+
+        <!-- Prev / Next -->
+        <nav class="mt-14 border-t border-line pt-6" aria-label="Note navigation">
+          <div class="grid gap-3 sm:grid-cols-2">
+            {prevNote ? (
+              <a
+                href={`/class${cls}/${prevNote.slug}/`}
+                class="group rounded-2xl border border-line bg-surface p-4 shadow-soft transition hover:border-brand/30 hover:shadow-lift"
+              >
+                <div class="mb-1 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-faint">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+                  Previous
+                </div>
+                <div class="text-sm font-semibold text-ink transition group-hover:text-brand">{prevNote.data.title}</div>
+              </a>
+            ) : (
+              <a
+                href={`/class${cls}/`}
+                class="group rounded-2xl border border-dashed border-line p-4 transition hover:border-brand/30"
+              >
+                <div class="mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-faint">Start here</div>
+                <div class="text-sm font-semibold text-ink transition group-hover:text-brand">All Class {cls} notes</div>
+              </a>
+            )}
+            {nextNote ? (
+              <a
+                href={`/class${cls}/${nextNote.slug}/`}
+                class="group rounded-2xl border border-line bg-surface p-4 text-right shadow-soft transition hover:border-brand/30 hover:shadow-lift"
+              >
+                <div class="mb-1 flex items-center justify-end gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-faint">
+                  Next
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </div>
+                <div class="text-sm font-semibold text-ink transition group-hover:text-brand">{nextNote.data.title}</div>
+              </a>
+            ) : (
+              <a
+                href={`/practicals/`}
+                class="group rounded-2xl border border-line bg-surface p-4 text-right transition hover:border-brand/30"
+              >
+                <div class="mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-faint">Keep practising</div>
+                <div class="text-sm font-semibold text-ink transition group-hover:text-brand">Open the Practical Lab →</div>
+              </a>
+            )}
+          </div>
+          <div class="mt-4 flex items-center justify-between text-xs text-muted">
+            <a href={`/class${cls}/`} class="inline-flex items-center gap-1.5 transition hover:text-ink">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+              All Class {cls} notes
+            </a>
+            <a href="/pyqs/" class="transition hover:text-ink">Practise PYQs →</a>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Desktop TOC -->
+      <aside class="note-toc hidden xl:block" aria-label="Table of contents">
+        <div class="sticky top-24 space-y-3">
+          {tocHeadings.length > 0 && (
+            <div class="rounded-2xl border border-line bg-surface p-3.5 shadow-soft">
+              <div class="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">
+                On this page
+              </div>
+              <nav id="toc" class="max-h-[58vh] space-y-0.5 overflow-y-auto pr-1">
+                {tocHeadings.map((h) => (
+                  <a
+                    href={`#${h.slug}`}
+                    data-target={h.slug}
+                    class={`toc-link ${h.depth === 3 ? 'toc-link-sub' : ''}`}
+                  >
+                    {h.text}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          )}
+
+          <div class="rounded-2xl border border-line bg-surface p-4 shadow-soft">
+            <div class="text-[10px] font-semibold uppercase tracking-[0.14em] text-faint">Note details</div>
+            <dl class="mt-2.5 space-y-2 text-[11.5px]">
+              <div class="flex items-center justify-between gap-2">
+                <dt class="text-muted">Class</dt>
+                <dd class="font-medium text-ink">{cls}</dd>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <dt class="text-muted">Unit</dt>
+                <dd class="max-w-[130px] text-right font-medium text-ink">{unit}</dd>
+              </div>
+              {currentIndex >= 0 && (
+                <div class="flex items-center justify-between gap-2">
+                  <dt class="text-muted">Progress</dt>
+                  <dd class="font-medium text-ink">{currentIndex + 1} / {ordered.length}</dd>
+                </div>
+              )}
+            </dl>
+            <div class="mt-3 border-t border-line pt-3">
+              <a
+                href="/practicals/"
+                class="flex items-center justify-between rounded-xl bg-brand/[0.07] px-3 py-2 text-[11.5px] font-medium text-brand transition hover:bg-brand/[0.12]"
+              >
+                Try a practical
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+              </a>
+            </div>
           </div>
         </div>
-      </main>
+      </aside>
     </div>
+  </div>
+</BaseLayout>
 
-    <script>
-      // Progress tracking: update stats and persist checkbox state.
-      (() => {
-        const checkboxes = document.querySelectorAll('input[type="checkbox"][aria-label]');
-        const progressBar = document.getElementById('progress-bar');
-        const progressText = document.getElementById('progress-text');
+<style is:global>
+  .toc-link {
+    display: block;
+    border-left: 2px solid transparent;
+    border-radius: 0 6px 6px 0;
+    padding: 4px 8px 4px 10px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: rgb(var(--c-muted));
+    transition: color 0.15s, background 0.15s, border-color 0.15s;
+  }
+  .toc-link:hover {
+    color: rgb(var(--c-ink));
+  }
+  .toc-link.toc-link-sub {
+    padding-left: 22px;
+    font-size: 11.5px;
+  }
+  .toc-link.is-active {
+    border-left-color: rgb(var(--c-brand));
+    background: rgb(var(--c-brand) / 0.07);
+    color: rgb(var(--c-brand));
+    font-weight: 500;
+  }
+  .dark .toc-link.is-active {
+    color: #93c5fd;
+  }
+  .note-complete-btn[aria-pressed='true'] {
+    border-color: rgb(var(--c-success) / 0.35);
+    background: rgb(var(--c-success) / 0.1);
+    color: rgb(var(--c-success));
+  }
+  .note-bookmark-btn[aria-pressed='true'] {
+    border-color: rgb(var(--c-accent) / 0.35);
+    background: rgb(var(--c-accent) / 0.1);
+    color: rgb(var(--c-accent));
+  }
+  .note-bookmark-btn[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+</style>
 
-        function updateStats() {
-          const total = checkboxes.length;
-          let done = 0;
-          checkboxes.forEach((cb) => {
-            if (cb.checked) done += 1;
-          });
-          const pct = total ? Math.round((done / total) * 100) : 0;
-          if (progressBar) progressBar.style.width = pct + '%';
-          if (progressText) progressText.textContent = pct + '%';
+<script>
+  const article = document.querySelector<HTMLElement>('article.prose-note');
+  const progressBar = document.getElementById('reading-progress');
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
+  const headingEls = tocLinks
+    .map((a) => document.getElementById(a.dataset.target || ''))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  // ---------- Reading progress + scroll spy ----------
+  let rafPending = false;
+  const onScroll = () => {
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - window.innerHeight;
+      const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      if (progressBar) progressBar.style.width = pct + '%';
+
+      let activeId = headingEls[0]?.id ?? '';
+      for (const el of headingEls) {
+        if (el.getBoundingClientRect().top <= 140) activeId = el.id;
+        else break;
+      }
+      tocLinks.forEach((a) => {
+        a.classList.toggle('is-active', a.dataset.target === activeId);
+      });
+    });
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+
+  // ---------- Reading time ----------
+  if (article) {
+    const words = (article.textContent || '').trim().split(/\s+/).filter(Boolean).length;
+    const mins = Math.max(1, Math.round(words / 200));
+    const el = document.getElementById('read-time');
+    if (el) el.textContent = String(mins);
+  }
+
+  // ---------- Enhance code blocks ----------
+  if (article) {
+    article.querySelectorAll<HTMLPreElement>('pre.astro-code').forEach((pre) => {
+      if (pre.closest('.code-block')) return;
+      const lang = pre.getAttribute('data-language') || 'code';
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+
+      const head = document.createElement('div');
+      head.className = 'code-block-head';
+
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-2.5';
+      const dots = document.createElement('div');
+      dots.className = 'code-dots';
+      dots.innerHTML = '<span></span><span></span><span></span>';
+      const langEl = document.createElement('span');
+      langEl.className = 'code-lang';
+      langEl.textContent = lang;
+      left.appendChild(dots);
+      left.appendChild(langEl);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code-btn';
+      btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span>';
+      btn.addEventListener('click', async () => {
+        const codeEl = pre.querySelector('code');
+        const text = codeEl ? codeEl.textContent || '' : pre.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          const span = btn.querySelector('span');
+          if (span) span.textContent = 'Copied!';
+          btn.classList.add('is-copied');
+          setTimeout(() => {
+            if (span) span.textContent = 'Copy';
+            btn.classList.remove('is-copied');
+          }, 1600);
+        } catch {
+          /* clipboard unavailable */
         }
+      });
 
-        checkboxes.forEach((cb) => {
-          cb.addEventListener('change', () => updateStats());
-        });
+      head.appendChild(left);
+      head.appendChild(btn);
 
-        updateStats();
+      pre.parentNode?.insertBefore(wrap, pre);
+      wrap.appendChild(head);
+      wrap.appendChild(pre);
+    });
 
-        // Build TOC from h2/h3 headings in the main slot content.
-        const toc = document.getElementById('toc');
-        const headings = document.querySelectorAll('main h2, main h3');
-        if (toc && headings.length) {
-          toc.innerHTML = '';
-          headings.forEach((h) => {
-            const id = h.id || h.textContent?.toLowerCase().replace(/\s+/g, '-');
-            if (!h.id) h.id = id;
-            const link = document.createElement('a');
-            link.href = '#' + id;
-            link.textContent = h.textContent;
-            link.className =
-              h.tagName === 'H2'
-                ? 'block font-medium text-slate-300 hover:text-blue-400'
-                : 'ml-6 block text-sm text-slate-500 hover:text-blue-400';
-            toc.appendChild(link);
-          });
-        }
-      })();
-    </script>
-  </body>
-</html>
+    // ---------- Wrap markdown tables for horizontal scrolling ----------
+    article.querySelectorAll<HTMLTableElement>(':scope > table').forEach((table) => {
+      if (table.parentElement?.classList.contains('table-wrap')) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+      table.parentNode?.insertBefore(wrap, table);
+      wrap.appendChild(table);
+    });
+  }
+
+  // ---------- Note complete + bookmark ----------
+  const completeBtn = document.getElementById('note-complete-btn') as HTMLButtonElement | null;
+  const completeLabel = document.getElementById('note-complete-label');
+  const bookmarkBtn = document.getElementById('note-bookmark-btn') as HTMLButtonElement | null;
+
+  if (completeBtn) {
+    const cls = completeBtn.dataset.class || '11';
+    const slug = completeBtn.dataset.slug || '';
+    const KEY = `pynotes:progress:${cls}`;
+    const read = (): Set<string> => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch {
+        return new Set();
+      }
+    };
+    const save = (set: Set<string>) => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify([...set]));
+      } catch {
+        /* ignore */
+      }
+    };
+    const refresh = () => {
+      const done = read().has(slug);
+      completeBtn.setAttribute('aria-pressed', String(done));
+      if (completeLabel) completeLabel.textContent = done ? 'Completed' : 'Mark complete';
+      window.dispatchEvent(new CustomEvent('pynotes:progress-updated'));
+    };
+    completeBtn.addEventListener('click', () => {
+      const set = read();
+      if (set.has(slug)) set.delete(slug);
+      else set.add(slug);
+      save(set);
+      const done = set.has(slug);
+      completeBtn.setAttribute('aria-pressed', String(done));
+      if (completeLabel) completeLabel.textContent = done ? 'Completed' : 'Mark complete';
+      window.dispatchEvent(new CustomEvent('pynotes:progress-updated'));
+    });
+    window.addEventListener('pynotes:progress-updated', () => {
+      const done = read().has(slug);
+      completeBtn.setAttribute('aria-pressed', String(done));
+      if (completeLabel) completeLabel.textContent = done ? 'Completed' : 'Mark complete';
+    });
+    refresh();
+  }
+
+  if (bookmarkBtn) {
+    const slug = bookmarkBtn.dataset.slug || '';
+    const KEY = 'pynotes:bookmarks';
+    const read = (): string[] => {
+      try {
+        const raw = localStorage.getItem(KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    };
+    const sync = () => {
+      bookmarkBtn.setAttribute('aria-pressed', String(read().includes(slug)));
+    };
+    bookmarkBtn.addEventListener('click', () => {
+      const list = new Set(read());
+      if (list.has(slug)) list.delete(slug);
+      else list.add(slug);
+      try {
+        localStorage.setItem(KEY, JSON.stringify([...list]));
+      } catch {
+        /* ignore */
+      }
+      sync();
+    });
+    sync();
+  }
+</script>

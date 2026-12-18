@@ -17,30 +17,32 @@ const notes = defineCollection({
 // PYQ bank — strictly typed JSON
 const pyqs = defineCollection({
   type: 'data',
-  schema: z.object({
-    id: z.string(),
-    class: z.number().min(11).max(12),
-    year: z.number().int().min(2010).max(2100),
-    paperType: z.string(),
-    unit: z.string(),
-    topic: z.string(),
-    marks: z.number().int().positive(),
-    questionType: z.enum([
-      'output',
-      'error',
-      'write-code',
-      'sql',
-      'short',
-      'long',
-    ]),
-    difficulty: z.enum(['easy', 'medium', 'hard']),
-    question: z.string(),
-    code: z.string().optional(),
-    options: z.array(z.string()).optional().default([]),
-    answer: z.string(),
-    explanation: z.string(),
-    commonMistake: z.string().optional(),
-  }),
+  schema: z.array(
+    z.object({
+      id: z.string(),
+      class: z.number().min(11).max(12),
+      year: z.number().int().min(2010).max(2100),
+      paperType: z.string(),
+      unit: z.string(),
+      topic: z.string(),
+      marks: z.number().int().positive(),
+      questionType: z.enum([
+        'output',
+        'error',
+        'write-code',
+        'sql',
+        'short',
+        'long',
+      ]),
+      difficulty: z.enum(['easy', 'medium', 'hard']),
+      question: z.string(),
+      code: z.string().optional(),
+      options: z.array(z.string()).optional().default([]),
+      answer: z.string(),
+      explanation: z.string(),
+      commonMistake: z.string().optional(),
+    }),
+  ),
 });
 
 // Full board papers — year-wise

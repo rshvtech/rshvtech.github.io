@@ -1,0 +1,339 @@
+---
+title: Dictionaries
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Dictionaries
+order: 10
+description: Key-value mappings — accessing, adding, updating, deleting, looping, nested dictionaries, comprehensions and frequency-counting programs.
+---
+
+A **dictionary** is an unordered collection of **key–value pairs** written with curly braces `{ }`. Instead of accessing values by numeric index, you look them up by a **key**. Keys must be unique and immutable (strings, numbers, tuples); values can be any type. Dictionaries are mutable and, from Python 3.7 onward, preserve insertion order.
+
+## Creating a dictionary
+
+```python
+empty = {}
+student = {"name": "Aman", "class": 12, "marks": 88.5}
+marks = {"English": 88, "Maths": 92, "CS": 95}
+    # keys = subject names, values = marks
+mixed = {1: "one", "two": 2, (3, 4): "tuple key"}
+
+# dict() constructor
+person = dict(name="Priya", city="Delhi", age=17)
+pairs = dict([("a", 1), ("b", 2)])       # {'a': 1, 'b': 2}
+```
+
+> **Key rules:** keys must be unique (a duplicate key overwrites the old value) and hashable (str, int, float, tuple, bool allowed; list and dict not allowed). A dictionary with **two identical keys** keeps only the last value.
+
+```python
+d = {"a": 1, "a": 2}
+print(d)     # {'a': 2}
+```
+
+## Accessing values
+
+| Way | Behaviour if key missing |
+|---|---|
+| `d[key]` | Raises `KeyError` |
+| `d.get(key)` | Returns `None` |
+| `d.get(key, default)` | Returns the given default |
+| `key in d` | Returns `True` / `False` (no error) |
+
+```python
+student = {"name": "Aman", "marks": 88}
+print(student["name"])              # Aman
+print(student.get("city"))          # None
+print(student.get("city", "N/A"))   # N/A
+print("marks" in student)           # True
+```
+
+> **Exam tip:** `get()` never adds the key to the dictionary. `student.get("city", "N/A")` returns `"N/A"` but `student` still has only two keys.
+
+## Adding and updating items
+
+```python
+student = {"name": "Aman", "marks": 88}
+student["marks"] = 92            # update existing key
+student["class"] = 12            # add new key
+student.update({"marks": 95, "city": "Jaipur"})   # multiple updates
+student.setdefault("section", "A")               # add only if absent
+print(student)
+# {'name': 'Aman', 'marks': 95, 'class': 12, 'city': 'Jaipur', 'section': 'A'}
+```
+
+## Removing items
+
+| Method | Description |
+|---|---|
+| `del d[key]` | Delete key; raises `KeyError` if missing |
+| `d.pop(key)` | Remove and **return** the value; error if missing |
+| `d.pop(key, default)` | Remove if present, else return default (no error) |
+| `d.popitem()` | Remove and return the last inserted `(key, value)` pair |
+| `d.clear()` | Remove all items → `{}` |
+
+```python
+marks = {"English": 88, "Maths": 92, "CS": 95}
+removed = marks.pop("Maths")
+print(removed, marks)         # 92 {'English': 88, 'CS': 95}
+print(marks.pop("Hindi", 0))  # 0
+```
+
+## Useful dictionary methods
+
+| Method | Returns | Example on `d = {"a": 1, "b": 2}` |
+|---|---|---|
+| `keys()` | View of keys | `dict_keys(['a', 'b'])` |
+| `values()` | View of values | `dict_values([1, 2])` |
+| `items()` | View of `(key, value)` tuples | `dict_items([('a', 1), ('b', 2)])` |
+| `get(key, default)` | Value or default | `d.get('c', 0)` → `0` |
+| `update(other)` | Update with another dict / pairs | modifies in place |
+| `setdefault(key, default)` | Existing value or inserts default | |
+| `copy()` | Shallow copy | `d2 = d.copy()` |
+| `len(d)` | Number of key-value pairs | `2` |
+| `key in d` | Membership (checks keys by default) | `'a' in d` → `True` |
+
+To get a real **list** from a view, wrap it: `list(d.keys())`, `list(d.values())`, `list(d.items())`.
+
+## Traversing a dictionary
+
+```python
+marks = {"English": 88, "Maths": 92, "CS": 95}
+
+# 1. Iterate over keys (default)
+for subject in marks:
+    print(subject, "->", marks[subject])
+
+# 2. Iterate over keys explicitly
+for subject in marks.keys():
+    print(subject)
+
+# 3. Iterate over values
+for mark in marks.values():
+    print(mark)
+
+# 4. Iterate over items (best for both key and value)
+for subject, mark in marks.items():
+    print(f"{subject:<10} {mark}")
+
+# 5. Using enumerate for numbering
+for i, (subject, mark) in enumerate(marks.items(), start=1):
+    print(i, subject, mark)
+```
+
+## Nested dictionaries
+
+Dictionaries can store other dictionaries — ideal for records keyed by roll number:
+
+<PyPlayground
+  title="Nested student directory"
+  code={`students = {
+    "101": {"name": "Aman", "class": 12, "marks": 85},
+    "102": {"name": "Priya", "class": 12, "marks": 92},
+    "103": {"name": "Rohan", "class": 11, "marks": 78},
+}
+
+for roll, info in students.items():
+    print(f"{roll} -> {info['name']} (Class {info['class']}, {info['marks']} marks)")
+
+print()
+print("Class 12 students:", [v["name"] for v in students.values() if v["class"] == 12])
+
+students["103"]["marks"] = 82          # update nested value
+students["104"] = {"name": "Sneha", "class": 12, "marks": 88}
+print("After update:", students["103"])
+print("Total records:", len(students))
+print("Keys:", list(students.keys()))
+print("Topper:", max(students.values(), key=lambda s: s["marks"])["name"])`}
+/>
+
+## Common dictionary patterns
+
+### Character frequency counter
+
+```python
+text = "python programming"
+freq = {}
+for ch in text:
+    if ch != " ":
+        freq[ch] = freq.get(ch, 0) + 1
+print(freq)
+# {'p': 2, 'y': 1, 't': 1, 'h': 1, 'o': 2, 'n': 2, ...}
+
+# Most frequent character
+best = max(freq, key=freq.get)
+print(best, freq[best])
+```
+
+Alternative with `setdefault`: `freq[ch] = freq.setdefault(ch, 0) + 1`. Or use `collections.Counter(text)`.
+
+### Word frequency
+
+```python
+sentence = "Python is easy and Python is powerful"
+words = sentence.lower().split()
+counts = {}
+for w in words:
+    counts[w] = counts.get(w, 0) + 1
+for w in sorted(counts):
+    print(w, ":", counts[w])
+```
+
+### Mapping names to marks and finding the topper
+
+```python
+marks = {"Aman": 85, "Priya": 92, "Rohan": 78}
+topper = max(marks, key=marks.get)       # key with max value
+print(topper, marks[topper])             # Priya 92
+print(sorted(marks.items(), key=lambda kv: kv[1], reverse=True))
+```
+
+### Merging two dictionaries
+
+```python
+a = {"x": 1, "y": 2}
+b = {"y": 20, "z": 3}
+merged = a | b          # Python 3.9+: values from b win on conflict
+print(merged)           # {'x': 1, 'y': 20, 'z': 3}
+
+c = a.copy()
+c.update(b)             # works in all versions
+```
+
+### Dictionary comprehensions
+
+```python
+squares = {x: x * x for x in range(1, 6)}
+# {1: 1, 2: 4, 3: 9, 4: 16, 5: 25}
+
+evens = {x: x for x in range(10) if x % 2 == 0}
+# {0: 0, 2: 2, 4: 4, 6: 6, 8: 8}
+
+lengths = {w: len(w) for w in ["Python", "is", "fun"]}
+# {'Python': 6, 'is': 2, 'fun': 3}
+```
+
+## Aliasing and copying dictionaries
+
+```python
+d1 = {"a": 1}
+d2 = d1             # alias
+d2["b"] = 2
+print(d1)           # {'a': 1, 'b': 2} — changed too!
+
+d3 = d1.copy()      # shallow copy
+d3["c"] = 3
+print(d1)           # {'a': 1, 'b': 2} — unchanged
+```
+
+## Quick operation table
+
+| Operation | Syntax | Result (`d = {"a": 1}`) |
+|---|---|---|
+| Access | `d["a"]` | `1` |
+| Safe access | `d.get("z", 0)` | `0` |
+| Add/update | `d["b"] = 2` | `{'a': 1, 'b': 2}` |
+| Delete | `del d["a"]` | `{'b': 2}` |
+| Membership | `"a" in d` | `True` after access check |
+| Length | `len(d)` | number of pairs |
+| Iterate | `for k, v in d.items()` | each pair |
+
+<PredictOutput
+  code={`d = {"a": 1, "b": 2}
+d["a"] = d.get("c", 3) + d["a"]
+print(d, "c" in d)
+d.update({"b": 20, "c": 30})
+print(d)
+print(list(d.keys()), list(d.values()))`}
+  expectedOutput="{'a': 4, 'b': 2} False
+{'a': 4, 'b': 20, 'c': 30}
+['a', 'b', 'c'] [4, 20, 30]"
+  explanation="d.get('c', 3) returns the default 3 because 'c' is absent; d['a'] becomes 3 + 1 = 4. get() does not insert 'c', so 'c' in d is False. update() modifies existing key 'b' and adds 'c'. Dictionaries preserve insertion order, so keys print in order a, b, c."
+  commonMistake="Thinking get('c', 3) inserts 'c': 3 into the dictionary."
+/>
+
+<PredictOutput
+  code={`marks = {"Aman": 85, "Priya": 92}
+marks["Rohan"] = 78
+for name in marks:
+    marks[name] += 5
+print(marks)
+print(max(marks, key=marks.get), marks.get("Sneha", 0))`}
+  expectedOutput="{'Aman': 90, 'Priya': 97, 'Rohan': 83}
+Priya 0"
+  explanation="Iterating a dictionary yields keys; marks[name] += 5 updates each value. max() with key=marks.get returns the key with the largest value, Priya. get() with default 0 does not add Sneha."
+  commonMistake="Using max(marks.values()) and expecting the name, or modifying keys while iterating."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Accessing a missing key with `d[key]` → `KeyError`; use `d.get(key, default)`.
+- Using a list or dictionary as a key → `TypeError: unhashable type`.
+- Adding or deleting keys while iterating over the dictionary → `RuntimeError`. Iterate over `list(d.keys())` if you must modify.
+- Thinking `d.get(k, default)` inserts the key — it does not.
+- `keys()`, `values()` and `items()` return dynamic **views**, not lists; convert with `list()` if you need an indexable list.
+- Forgetting that duplicate keys keep only the last assigned value.
+- Using `dict1 = dict2` thinking it copies — both names share one dictionary. Use `.copy()`.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Access with `[]` vs `get()` and the `KeyError` difference.
+- Iterating with `keys()`, `values()` and `items()` — predict the outputs.
+- Frequency counting using `freq[ch] = freq.get(ch, 0) + 1` is a favourite program.
+- Nested dictionaries: update and access inner keys.
+- Dictionary is mutable and ordered (insertion order), keys unique and immutable.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Predict the output: `d = {1: "A", 2: "B"}; print(d.get(3, "C"), d, len(d))`</summary>
+
+`C {1: 'A', 2: 'B'} 2` — `get(3, "C")` returns the default without adding key 3, so length stays 2.
+</details>
+
+<details>
+<summary>2. Write a program to count the frequency of each word in a sentence (case-insensitive).</summary>
+
+```python
+sentence = "The quick brown fox jumps over the lazy dog the end"
+freq = {}
+for word in sentence.lower().split():
+    freq[word] = freq.get(word, 0) + 1
+for word, count in sorted(freq.items()):
+    print(f"{word:<6}: {count}")
+```
+</details>
+
+<details>
+<summary>3. Write a program to find the student with the second highest marks from a dictionary of name → marks.</summary>
+
+```python
+marks = {"Aman": 85, "Priya": 92, "Rohan": 78, "Sneha": 88}
+ranked = sorted(marks.items(), key=lambda kv: kv[1], reverse=True)
+print("Topper:", ranked[0])
+print("Second highest:", ranked[1])
+```
+</details>
+
+<details>
+<summary>4. What is the output? `d = {"a": 1, "b": 2}; print(d.pop("a"), d.pop("z", 0), d)`</summary>
+
+`1 0 {'b': 2}` — `pop("a")` removes `'a'` and returns 1; `pop("z", 0)` returns the default 0 because `'z'` is absent; `d` now contains only `'b'`.
+</details>
+
+<details>
+<summary>5. Differentiate between a list and a dictionary.</summary>
+
+A list is an ordered sequence accessed by numeric index and stores only values. A dictionary stores key–value pairs, accessed by key, with unique immutable keys. Both are mutable and ordered (dictionary preserves insertion order in Python 3.7+), but lookup by key in a dictionary is on average O(1) versus O(n) search in a list.
+</details>
+
+## Check yourself
+
+- [ ] Can you create, access, update and delete dictionary items?
+- [ ] Do you know `get()`, `keys()`, `values()`, `items()`, `pop()`, `update()`?
+- [ ] Can you iterate over a dictionary in all common ways?
+- [ ] Can you write the character/word frequency program from memory?
+- [ ] Do you know the rules for dictionary keys?

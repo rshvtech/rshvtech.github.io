@@ -1,32 +1,17 @@
 'use client';
 
-/**
- * DryRunTable renders a step-by-step variable trace for a small snippet.
- *
- * `steps` is an array of snapshots; each snapshot maps variable names to their
- * values at that point in execution, plus an optional line description.
- *
- * Example:
- *   <DryRunTable
- *     code="i = 0\nwhile i < 3:\n    i += 1"
- *     steps={[
- *       { line: 'i = 0', vars: { i: 0 } },
- *       { line: 'while i < 3', vars: { i: 0 } },
- *       { line: 'i += 1', vars: { i: 1 } },
- *       ...
- *     ]}
- *   />
- */
+import { ListTree } from 'lucide-react';
+
 interface TraceStep {
   line: string;
   vars: Record<string, string | number | boolean | null>;
-  changed?: string[]; // variable names that changed in this step
+  changed?: string[];
 }
 
 export interface DryRunTableProps {
   code: string;
   steps: TraceStep[];
-  highlightedLine?: number; // 0-based index of the currently executing step
+  highlightedLine?: number;
 }
 
 export const DryRunTable: React.FC<DryRunTableProps> = ({
@@ -34,7 +19,6 @@ export const DryRunTable: React.FC<DryRunTableProps> = ({
   steps,
   highlightedLine,
 }: DryRunTableProps) => {
-  // Collect every variable name that ever appears, in order of first appearance.
   const allVars = new Set<string>();
   steps.forEach((step) => {
     Object.keys(step.vars).forEach((v) => allVars.add(v));
@@ -42,26 +26,34 @@ export const DryRunTable: React.FC<DryRunTableProps> = ({
   const varList = Array.from(allVars);
 
   return (
-    <div className="rounded-xl border border-slate-700 bg-slate-900/50 p-5 dark:border-slate-700">
-      <div className="flex items-center gap-2 mb-3 text-xs font-semibold text-slate-300 uppercase tracking-wider">
-        <span className="flex items-center gap-1">Dry-Run Trace Table</span>
+    <div className="not-prose my-7 overflow-hidden rounded-2xl border border-line bg-surface shadow-soft">
+      <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
+        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/15 text-violet-500 dark:text-violet-300">
+          <ListTree className="h-3.5 w-3.5" />
+        </span>
+        <div>
+          <div className="text-sm font-semibold text-ink">Dry-run trace table</div>
+          <div className="text-[11px] text-muted">Track every variable, step by step</div>
+        </div>
       </div>
 
-      <div className="rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs text-slate-400 whitespace-pre-wrap mb-4">
-        {code}
+      <div className="bg-[#0b1020] px-4 py-3">
+        <pre className="overflow-x-auto font-mono text-[12px] leading-relaxed text-slate-200">
+          <code>{code}</code>
+        </pre>
       </div>
 
       <div className="overflow-auto">
-        <table className="w-full text-left border-collapse text-xs">
+        <table className="w-full border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-slate-700">
-              <th className="sticky top-0 z-10 bg-slate-900/80 px-3 py-2 text-slate-400 font-mono">
-                Step / Line
+            <tr className="border-b border-line bg-raised">
+              <th className="whitespace-nowrap px-4 py-2.5 font-mono text-[11px] font-semibold text-muted">
+                Step / line
               </th>
               {varList.map((v) => (
                 <th
                   key={v}
-                  className="sticky top-0 z-10 bg-slate-900/80 px-2 py-2 text-center text-slate-400 font-mono"
+                  className="whitespace-nowrap px-3 py-2.5 text-center font-mono text-[11px] font-semibold text-muted"
                 >
                   {v}
                 </th>
@@ -75,14 +67,13 @@ export const DryRunTable: React.FC<DryRunTableProps> = ({
               return (
                 <tr
                   key={i}
-                  className={`border-b border-slate-700/40 transition ${
-                    isActive
-                      ? 'bg-blue-900/30 ring-1 ring-blue-500'
-                      : ''
+                  className={`border-b border-line/60 transition last:border-0 ${
+                    isActive ? 'bg-brand/10' : ''
                   }`}
                 >
-                  <td className="px-3 py-2 font-mono text-slate-300">
-                    <span className="mr-2 text-slate-500">{i + 1}.</span>{step.line}
+                  <td className="whitespace-nowrap px-4 py-2 font-mono text-ink">
+                    <span className="mr-2 text-faint">{i + 1}.</span>
+                    {step.line}
                   </td>
                   {varList.map((v) => {
                     const value = step.vars[v];
@@ -91,16 +82,20 @@ export const DryRunTable: React.FC<DryRunTableProps> = ({
                     return (
                       <td
                         key={v}
-                        className={`px-2 py-2 text-center font-mono ${
-                          isActive ? 'font-medium' : ''
-                        } ${isChanged ? 'text-blue-400' : 'text-slate-300'}`}
+                        className={`px-3 py-2 text-center font-mono ${
+                          isChanged ? 'font-semibold text-brand' : 'text-muted'
+                        }`}
                       >
                         {isUndefined ? (
-                          <span className="text-slate-500 italic">—</span>
+                          <span className="italic text-faint">—</span>
+                        ) : typeof value === 'boolean' ? (
+                          value ? (
+                            'True'
+                          ) : (
+                            'False'
+                          )
                         ) : (
-                          typeof value === 'boolean'
-                            ? value ? 'True' : 'False'
-                            : String(value)
+                          String(value)
                         )}
                       </td>
                     );
@@ -113,10 +108,9 @@ export const DryRunTable: React.FC<DryRunTableProps> = ({
       </div>
 
       {steps.length > 0 && (
-        <p className="mt-3 text-[11px] text-slate-500 font-mono">
-          Cells highlighted in blue changed value in that step. Blue row =
-          currently executing line.
-        </p>
+        <div className="border-t border-line px-4 py-2.5 text-[11px] text-muted">
+          Blue values changed in that step{highlightedLine !== undefined ? ' · highlighted row = active step' : ''}.
+        </div>
       )}
     </div>
   );

@@ -1,33 +1,335 @@
 ---
-import Layout from '../layouts/NoteLayout.astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { practicalStats } from '../data/practicals';
+
+let c11: any[] = [];
+let c12: any[] = [];
+let pyqCount = 0;
+try {
+  [c11, c12] = await Promise.all([getCollection('class11'), getCollection('class12')]);
+  const pyqs = await getCollection('pyqs');
+  pyqCount = pyqs.flatMap((f) => f.data as any[]).length;
+} catch {
+  /* empty */
+}
+const totalNotes = c11.length + c12.length;
+
+const class11Units = [...new Set(c11.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999)).map((n) => n.data.unit))];
+const class12Units = [...new Set(c12.sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999)).map((n) => n.data.unit))];
+
+const features = [
+  {
+    title: 'Notes that actually teach',
+    desc: 'Every topic opens with intuition, then syntax tables, worked examples, dry-run traces, common mistakes and exam-focus boxes.',
+    icon: 'book',
+    accent: 'from-blue-500 to-indigo-600',
+  },
+  {
+    title: 'Python that runs right here',
+    desc: 'Edit and run every example in your browser with a real Python engine (Pyodide). No installs, no setup, infinite-loop safe.',
+    icon: 'terminal',
+    accent: 'from-violet-500 to-fuchsia-600',
+  },
+  {
+    title: 'Complete Practical Lab',
+    desc: `${practicalStats.python} Python programs and ${practicalStats.sql} SQL practicals with aims, expected outputs, explanations and viva questions.`,
+    icon: 'flask',
+    accent: 'from-emerald-500 to-teal-600',
+  },
+  {
+    title: 'Board-style PYQ bank',
+    desc: 'Filter previous-year style questions by class, unit, marks, difficulty and type — reveal a model answer and spot the common trap.',
+    icon: 'list',
+    accent: 'from-amber-500 to-orange-600',
+  },
+  {
+    title: 'SQL sandbox built in',
+    desc: 'Learn DBMS and SQL by running real queries on seeded tables with live result grids — no MySQL installation required.',
+    icon: 'database',
+    accent: 'from-cyan-500 to-sky-600',
+  },
+  {
+    title: 'Progress that sticks',
+    desc: 'Tick off notes as you finish them; your progress, bookmarks and theme are saved on your device automatically.',
+    icon: 'check',
+    accent: 'from-rose-500 to-pink-600',
+  },
+];
 ---
 
-<Layout title="PyNotes" unit="Home" class={11}>
-  <div class="max-w-3xl mx-auto">
-    <h1 class="text-3xl font-bold text-slate-100 mb-2">PyNotes</h1>
-    <p class="text-slate-400 mb-8">
-      Interactive CBSE Class 11 &amp; 12 Computer Science (083) — learn by doing.
-      Every concept includes runnable Python code, “predict the output” exercises,
-      dry-run trace tables, and past 10-year board questions (PYQs).
-    </p>
+<BaseLayout title="PyNotes" kind="home" class={11} description="Interactive CBSE Class 11 & 12 Computer Science notes with runnable Python, practicals, PYQs, SQL sandbox and progress tracking.">
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="hero-glow pointer-events-none absolute inset-0"></div>
+    <div class="grid-bg pointer-events-none absolute inset-0 opacity-60"></div>
 
-    <div class="grid md:grid-cols-2 gap-6 mb-10">
-      <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
-        <h2 class="text-lg font-semibold text-slate-100 mb-3">Class 11</h2>
-        <p class="text-sm text-slate-400 mb-4">Units: Programming, Computational Thinking, etc.</p>
-        <a href="/class11/" class="text-sm text-blue-400 hover:underline">Browse Class 11 notes →</a>
+    <div class="relative mx-auto max-w-6xl px-4 pb-16 pt-12 md:px-8 md:pb-24 md:pt-20">
+      <div class="grid items-center gap-12 lg:grid-cols-[1.08fr_0.92fr]">
+        <div class="animate-fade-up">
+          <div class="mb-5 inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3 py-1.5 text-[11.5px] font-medium text-muted shadow-soft backdrop-blur">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+            </span>
+            Aligned to the 2026–27 CBSE syllabus (Subject Code 083)
+          </div>
+
+          <h1 class="font-display text-[2.65rem] font-semibold leading-[1.06] tracking-tight text-ink sm:text-6xl lg:text-[4.1rem]">
+            Master Python.
+            <span class="text-gradient block">Own the board exam.</span>
+          </h1>
+
+          <p class="mt-6 max-w-xl text-[15px] leading-relaxed text-muted sm:text-[17px]">
+            Deep, beautifully organised notes for CBSE Class 11 &amp; 12 Computer Science — distilled from the CBSE textbook, Sumita Arora, Preeti Arora and Halvorsen. Every concept comes with runnable code, dry runs, practicals and board-style questions.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="/class11/"
+              class="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:brightness-110"
+            >
+              Start Class 11
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+            <a
+              href="/class12/"
+              class="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-5 text-sm font-semibold text-ink shadow-soft transition hover:-translate-y-0.5 hover:bg-raised"
+            >
+              Explore Class 12
+            </a>
+            <a
+              href="/practicals/"
+              class="inline-flex h-11 items-center gap-1.5 px-2 text-sm font-semibold text-brand transition hover:gap-2.5"
+            >
+              Open Practical Lab
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </a>
+          </div>
+
+          <div class="mt-10 grid max-w-lg grid-cols-3 gap-3">
+            <div class="rounded-xl border border-line bg-surface/70 px-3 py-3 backdrop-blur">
+              <div class="font-display text-2xl font-semibold text-ink">{totalNotes}<span class="text-brand">+</span></div>
+              <div class="mt-0.5 text-[10.5px] font-medium uppercase tracking-wide text-faint">In-depth notes</div>
+            </div>
+            <div class="rounded-xl border border-line bg-surface/70 px-3 py-3 backdrop-blur">
+              <div class="font-display text-2xl font-semibold text-ink">{practicalStats.total}</div>
+              <div class="mt-0.5 text-[10.5px] font-medium uppercase tracking-wide text-faint">Lab programs</div>
+            </div>
+            <div class="rounded-xl border border-line bg-surface/70 px-3 py-3 backdrop-blur">
+              <div class="font-display text-2xl font-semibold text-ink">{pyqCount}</div>
+              <div class="mt-0.5 text-[10.5px] font-medium uppercase tracking-wide text-faint">Board-style PYQs</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Code window visual -->
+        <div class="relative mx-auto w-full max-w-[500px] animate-fade-up">
+          <div class="absolute -left-4 -top-4 hidden rotate-[-4deg] items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[11px] font-semibold text-ink shadow-lift sm:flex">
+            <span class="flex h-5 w-5 items-center justify-center rounded-md bg-emerald-500/15 text-emerald-500">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h8l-1 8 11-13h-8z" /></svg>
+            </span>
+            Runs in your browser
+          </div>
+          <div class="absolute -bottom-4 -right-2 z-10 hidden rotate-[3deg] items-center gap-1.5 rounded-xl border border-line bg-surface px-3 py-2 text-[11px] font-semibold text-ink shadow-lift sm:flex">
+            <span class="flex h-5 w-5 items-center justify-center rounded-md bg-amber-500/15 text-amber-600">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5" /></svg>
+            </span>
+            PYQ-aligned notes
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-slate-800 bg-[#0b1020] shadow-2xl shadow-slate-950/25">
+            <div class="flex items-center justify-between border-b border-white/5 px-4 py-3">
+              <div class="flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-[#f87171]"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-[#fbbf24]"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-[#34d399]"></span>
+              </div>
+              <span class="font-mono text-[10.5px] text-slate-400">fibonacci.py</span>
+              <span class="rounded-md bg-blue-500/15 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-blue-300">Python 3</span>
+            </div>
+            <pre class="overflow-x-auto p-4 font-mono text-[12px] leading-[1.85] text-slate-200"><code><span class="text-slate-500"># Generate the first n Fibonacci numbers</span>
+<span class="text-violet-300">def</span> <span class="text-sky-300">fibonacci</span><span class="text-slate-300">(</span><span class="text-amber-200">n</span><span class="text-slate-300">):</span>
+    <span class="text-amber-200">a</span><span class="text-slate-300">,</span> <span class="text-amber-200">b</span> <span class="text-slate-300">=</span> <span class="text-emerald-300">0</span><span class="text-slate-300">,</span> <span class="text-emerald-300">1</span>
+    <span class="text-violet-300">for</span> <span class="text-amber-200">_</span> <span class="text-violet-300">in</span> <span class="text-sky-300">range</span><span class="text-slate-300">(</span><span class="text-amber-200">n</span><span class="text-slate-300">):</span>
+        <span class="text-violet-300">yield</span> <span class="text-amber-200">a</span>
+        <span class="text-amber-200">a</span><span class="text-slate-300">,</span> <span class="text-amber-200">b</span> <span class="text-slate-300">=</span> <span class="text-amber-200">b</span><span class="text-slate-300">,</span> <span class="text-amber-200">a</span> <span class="text-slate-300">+</span> <span class="text-amber-200">b</span>
+
+<span class="text-sky-300">print</span><span class="text-slate-300">(</span><span class="text-sky-300">list</span><span class="text-slate-300">(</span><span class="text-sky-300">fibonacci</span><span class="text-slate-300">(</span><span class="text-emerald-300">8</span><span class="text-slate-300">)))</span>
+</code></pre>
+            <div class="border-t border-white/5 bg-[#070b14] px-4 py-3">
+              <div class="mb-1 flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span> Output
+              </div>
+              <div class="font-mono text-[12px] text-emerald-300">[0, 1, 1, 2, 3, 5, 8, 13]</div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
-        <h2 class="text-lg font-semibold text-slate-100 mb-3">Class 12</h2>
-        <p class="text-sm text-slate-400 mb-4">Units: Functions, File Handling, Data Structures, SQL, Boolean Algebra.</p>
-        <a href="/class12/" class="text-sm text-blue-400 hover:underline">Browse Class 12 notes →</a>
+    </div>
+  </section>
+
+  <!-- Class cards -->
+  <section class="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-20">
+    <div class="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div>
+        <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">Pick your track</div>
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl">Two years, one clean path.</h2>
+      </div>
+      <p class="max-w-md text-sm leading-relaxed text-muted">
+        Start wherever you are. Each class is organised unit-by-unit in the exact order of the CBSE curriculum.
+      </p>
+    </div>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      <a href="/class11/" class="group relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-soft transition hover:-translate-y-1 hover:border-brand/30 hover:shadow-lift md:p-8">
+        <div class="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-blue-500/10 blur-2xl transition group-hover:bg-blue-500/20"></div>
+        <div class="relative">
+          <div class="mb-5 flex items-center justify-between">
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-600/20">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>
+            </span>
+            <span class="rounded-full border border-line bg-bg px-2.5 py-1 text-[10.5px] font-medium text-muted">{c11.length} notes · {class11Units.length} units</span>
+          </div>
+          <h3 class="font-display text-2xl font-semibold tracking-tight text-ink">Class 11</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">Build strong foundations — computer systems, Python fundamentals, data structures and digital citizenship.</p>
+          <ul class="mt-5 space-y-2">
+            {class11Units.map((u) => (
+              <li class="flex items-center gap-2 text-[12.5px] text-muted">
+                <span class="h-1.5 w-1.5 rounded-full bg-brand/60"></span>{u}
+              </li>
+            ))}
+          </ul>
+          <div class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-brand transition group-hover:gap-2.5">
+            Browse Class 11 notes
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </div>
+        </div>
+      </a>
+
+      <a href="/class12/" class="group relative overflow-hidden rounded-3xl border border-line bg-surface p-6 shadow-soft transition hover:-translate-y-1 hover:border-violet-500/30 hover:shadow-lift md:p-8">
+        <div class="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-violet-500/10 blur-2xl transition group-hover:bg-violet-500/20"></div>
+        <div class="relative">
+          <div class="mb-5 flex items-center justify-between">
+            <span class="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-white shadow-lg shadow-violet-600/20">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5M2 12l10 5 10-5" /></svg>
+            </span>
+            <span class="rounded-full border border-line bg-bg px-2.5 py-1 text-[10.5px] font-medium text-muted">{c12.length} notes · {class12Units.length} units</span>
+          </div>
+          <h3 class="font-display text-2xl font-semibold tracking-tight text-ink">Class 12</h3>
+          <p class="mt-1.5 text-sm leading-relaxed text-muted">Go deeper — functions, file handling, stacks &amp; queues, computer networks, databases with SQL and societal impacts.</p>
+          <ul class="mt-5 space-y-2">
+            {class12Units.map((u) => (
+              <li class="flex items-center gap-2 text-[12.5px] text-muted">
+                <span class="h-1.5 w-1.5 rounded-full bg-violet-500/60"></span>{u}
+              </li>
+            ))}
+          </ul>
+          <div class="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-violet-600 transition group-hover:gap-2.5 dark:text-violet-300">
+            Browse Class 12 notes
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Feature grid -->
+  <section class="border-y border-line bg-surface/50">
+    <div class="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-20">
+      <div class="mx-auto mb-10 max-w-2xl text-center">
+        <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">More than a textbook</div>
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl">Everything you need to actually understand.</h2>
+        <p class="mt-3 text-sm leading-relaxed text-muted">Read a concept, run the code, trace the variables, attempt a board question, and finish a practical — all in one place.</p>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {features.map((f) => (
+          <div class="group rounded-2xl border border-line bg-surface p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift">
+            <span class={`mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br ${f.accent} text-white shadow-sm`}>
+              {f.icon === 'book' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" /><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" /></svg>}
+              {f.icon === 'terminal' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8" /></svg>}
+              {f.icon === 'flask' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3" /><path d="M7.5 15h9" /></svg>}
+              {f.icon === 'list' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>}
+              {f.icon === 'database' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5M3 12c0 1.7 4 3 9 3s9-1.3 9-3" /></svg>}
+              {f.icon === 'check' && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><path d="M22 4L12 14.01l-3-3" /></svg>}
+            </span>
+            <h3 class="text-[15px] font-semibold text-ink">{f.title}</h3>
+            <p class="mt-1.5 text-[13px] leading-relaxed text-muted">{f.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Study loop -->
+  <section class="mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-20">
+    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+      <div>
+        <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-brand">The PyNotes loop</div>
+        <h2 class="font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl">Read → Run → Practise → Retain.</h2>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Passive reading is not enough for programming. Every note is designed around active recall: you predict outputs before revealing answers, trace loops by hand, then verify in the browser playground.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <span class="soft-chip">Dry-run tables</span>
+          <span class="soft-chip">Predict-the-output</span>
+          <span class="soft-chip">Common mistakes</span>
+          <span class="soft-chip">Exam-focus boxes</span>
+          <span class="soft-chip">Solved board questions</span>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        {[
+          { n: '01', t: 'Read the concept', d: 'Clear intuition, definition boxes, syntax tables and side-by-side comparisons.', href: '/class11/unit-2-python/python-fundamentals/' },
+          { n: '02', t: 'Run and experiment', d: 'Edit any code example and execute real Python right on the page — no setup.', href: '/class11/unit-2-python/flow-of-control/' },
+          { n: '03', t: 'Finish the practical', d: 'Open the Lab, run a program, check the expected output and prepare viva answers.', href: '/practicals/' },
+          { n: '04', t: 'Test with board questions', d: 'Filter PYQs by marks and topic, hide answers, then verify and read the explanation.', href: '/pyqs/' },
+        ].map((s) => (
+          <a href={s.href} class="group flex items-start gap-4 rounded-2xl border border-line bg-surface p-4 shadow-soft transition hover:border-brand/30 hover:shadow-lift">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand/10 font-mono text-xs font-bold text-brand">{s.n}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-semibold text-ink group-hover:text-brand">{s.t}</div>
+              <div class="mt-0.5 text-[12.5px] leading-relaxed text-muted">{s.d}</div>
+            </div>
+            <svg class="mt-1 h-4 w-4 shrink-0 text-faint transition group-hover:translate-x-0.5 group-hover:text-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Sources + CTA -->
+  <section class="mx-auto max-w-6xl px-4 pb-20 md:px-8">
+    <div class="mb-10 rounded-2xl border border-line bg-surface px-5 py-4 text-center shadow-soft">
+      <div class="text-[10.5px] font-semibold uppercase tracking-[0.16em] text-faint">Built from trusted CBSE references</div>
+      <div class="mt-2.5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[12.5px] font-medium text-muted">
+        <span>CBSE Computer Science with Python · Class XI &amp; XII</span>
+        <span class="hidden h-1 w-1 rounded-full bg-line sm:block"></span>
+        <span>Sumita Arora · Computer Science with Python</span>
+        <span class="hidden h-1 w-1 rounded-full bg-line sm:block"></span>
+        <span>Preeti Arora · CBSE Class XI</span>
+        <span class="hidden h-1 w-1 rounded-full bg-line sm:block"></span>
+        <span>Hans-Petter Halvorsen · Python Programming</span>
       </div>
     </div>
 
-    <div class="rounded-xl border border-slate-800 bg-slate-900 p-6">
-      <h2 class="text-lg font-semibold text-slate-100 mb-3">PYQ Explorer</h2>
-      <p class="text-sm text-slate-400 mb-4">Filter past board questions by year, unit, topic, and marks.</p>
-      <a href="/pyqs/" class="text-sm text-blue-400 hover:underline">Open PYQ Explorer →</a>
+    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 px-6 py-10 text-white shadow-2xl md:px-12 md:py-14">
+      <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-500/25 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl"></div>
+      <div class="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+        <div>
+          <h2 class="font-display text-2xl font-semibold tracking-tight md:text-3xl">Ready to make Python click?</h2>
+          <p class="mt-2 max-w-lg text-sm leading-relaxed text-blue-100/80">
+            Open your first note, run your first program and tick it off. Your entire Class 11 &amp; 12 revision lives in one calm, fast workspace.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <a href="/class11/" class="inline-flex h-11 items-center rounded-xl bg-white px-5 text-sm font-semibold text-slate-900 transition hover:bg-blue-50">Class 11 notes</a>
+          <a href="/class12/" class="inline-flex h-11 items-center rounded-xl border border-white/20 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20">Class 12 notes</a>
+        </div>
+      </div>
     </div>
-  </div>
-</Layout>
+  </section>
+</BaseLayout>

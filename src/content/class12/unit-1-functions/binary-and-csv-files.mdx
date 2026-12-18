@@ -1,0 +1,457 @@
+---
+title: Binary Files & CSV Files
+class: 12
+unit: Unit 1 · Python Programming
+topic: Binary & CSV Files
+order: 6
+description: Binary files with the pickle module and CSV files with the csv module — reading, writing, searching, updating and board-style programs.
+---
+
+Text files store human-readable characters. **Binary files** store raw bytes — ideal for Python objects like lists and dictionaries via the `pickle` module. **CSV (Comma Separated Values)** files store tabular data as plain text and are handled with Python's `csv` module. Both are explicitly listed in the CBSE Class 12 syllabus, and practicals frequently require storing and searching records.
+
+## Binary files
+
+A **binary file** stores data exactly as it is represented in memory — no character encoding or newline translation. Common binary modes:
+
+| Mode | Meaning |
+|---|---|
+| `"rb"` | Read binary (file must exist) |
+| `"wb"` | Write binary (creates/truncates) |
+| `"ab"` | Append binary |
+| `"rb+"` / `"wb+"` | Read and write binary |
+
+Binary files are used for images, audio, video and **serialised Python objects**. Sometimes binary files store fixed-length records using `struct`, but the CBSE syllabus focuses on `pickle`.
+
+### The pickle module
+
+**Pickling** (serialisation) converts a Python object into a byte stream; **unpickling** (deserialisation) reconstructs the object from the byte stream.
+
+| Function | Purpose |
+|---|---|
+| `pickle.dump(object, file)` | Write (pickle) an object to a binary file opened in `"wb"`/`"ab"` |
+| `pickle.load(file)` | Read (unpickle) the next object from a binary file opened in `"rb"` |
+| `pickle.dumps(object)` | Return the pickled object as `bytes` (in-memory) |
+| `pickle.loads(data)` | Reconstruct an object from `bytes` |
+
+> **Rules:** Always open pickle files in **binary mode** (`"wb"`, `"rb"`, `"ab"`). `pickle.load()` raises `EOFError` when there are no more objects to read. Never unpickle data from an untrusted source — it can execute arbitrary code.
+
+### Writing objects: pickle.dump()
+
+```python
+import pickle
+
+students = [
+    {"roll": 1, "name": "Aman Sharma", "marks": 85},
+    {"roll": 2, "name": "Priya Verma", "marks": 92},
+    {"roll": 3, "name": "Rohan Mehta", "marks": 78},
+]
+
+with open("students.dat", "wb") as f:
+    pickle.dump(students, f)
+```
+
+You can pickle any picklable object: numbers, strings, lists, tuples, dictionaries, sets and combinations such as a list of dictionaries.
+
+### Reading objects: pickle.load()
+
+```python
+import pickle
+
+with open("students.dat", "rb") as f:
+    data = pickle.load(f)
+
+print(data)       # the exact list of dictionaries that was stored
+```
+
+### Storing and reading multiple objects
+
+If you call `pickle.dump()` several times into the same file, you must call `pickle.load()` the same number of times — or read in a loop until `EOFError`:
+
+```python
+import pickle
+
+records = [
+    {"roll": 1, "name": "Aman", "marks": 85},
+    {"roll": 2, "name": "Priya", "marks": 92},
+    {"roll": 3, "name": "Rohan", "marks": 78},
+]
+
+with open("records.dat", "wb") as f:
+    for r in records:
+        pickle.dump(r, f)            # each record appended as a separate pickle
+
+with open("records.dat", "rb") as f:
+    while True:
+        try:
+            r = pickle.load(f)
+            print(r)
+        except EOFError:
+            break
+```
+
+### Searching and updating records
+
+```python
+import pickle
+
+# Search by roll number
+with open("students.dat", "rb") as f:
+    students = pickle.load(f)
+
+target = 2
+found = next((s for s in students if s["roll"] == target), None)
+print("Found:", found)
+
+# Update marks and rewrite the file
+for s in students:
+    if s["roll"] == target:
+        s["marks"] = 95
+
+with open("students.dat", "wb") as f:
+    pickle.dump(students, f)
+```
+
+> **Note:** There is no in-place editing of a pickle file. Read the data into memory, modify the Python objects, then rewrite the file (or overwrite using the same length with `seek`, which is advanced and rarely required).
+
+<PyPlayground
+  title="Pickle student records"
+  code={`import pickle
+
+students = [
+    {"roll": 1, "name": "Aman Sharma", "marks": 85},
+    {"roll": 2, "name": "Priya Verma", "marks": 92},
+    {"roll": 3, "name": "Rohan Mehta", "marks": 78},
+]
+
+# Write to a binary file
+with open("students.dat", "wb") as f:
+    pickle.dump(students, f)
+print("Records written:", len(students))
+
+# Read back
+with open("students.dat", "rb") as f:
+    data = pickle.load(f)
+
+print("Records read   :", len(data))
+for s in data:
+    print(f"  {s['roll']}. {s['name']} - {s['marks']}")
+
+# Search by roll number
+target = 2
+found = next((s for s in data if s["roll"] == target), None)
+print(f"Search roll {target}:", found if found else "Not found")
+
+# Toppers: marks >= 80
+print("Toppers:", [s["name"] for s in data if s["marks"] >= 80])`}
+/>
+
+### Binary output prediction
+
+<PredictOutput
+  code={`import pickle
+
+data = [{"a": 1}, {"b": 2}]
+with open("temp.dat", "wb") as f:
+    pickle.dump(data, f)
+
+with open("temp.dat", "rb") as f:
+    obj = pickle.load(f)
+print(type(obj).__name__, len(obj))
+print(obj[0]["a"] + obj[1]["b"])
+print(pickle.loads(pickle.dumps((3, 4))))`}
+  expectedOutput="list 2
+3
+(3, 4)"
+  explanation="pickle preserves the exact type and structure: a list of two dictionaries. Indexing and key access work normally. dumps() returns bytes and loads() reconstructs the original tuple (3, 4)."
+  commonMistake="Thinking pickle.load() returns a string or bytes that must be parsed manually — it returns the original Python object."
+/>
+
+## CSV files
+
+**CSV (Comma Separated Values)** is a simple text format for tabular data: each line is a row, and fields are separated by commas (or another delimiter). The first row often holds column headers.
+
+Example `students.csv`:
+
+```csv
+roll_no,name,class,marks
+1,Aman Sharma,12,85
+2,Priya Verma,12,92
+3,Rohan Mehta,11,78
+4,Sneha Reddy,12,88
+5,Karan Singh,11,74
+```
+
+### The csv module
+
+| Function/Class | Purpose |
+|---|---|
+| `csv.reader(file)` | Returns an iterator yielding each row as a **list of strings** |
+| `csv.writer(file)` | Returns a writer; `writerow(row)` writes one row, `writerows(rows)` writes many |
+| `csv.DictReader(file)` | Uses the header row; yields each row as a **dictionary** (keys = column names) |
+| `csv.DictWriter(file, fieldnames=...)` | Writes dictionaries as rows; call `writeheader()` first |
+
+> **Always open CSV files with `newline=""`** (especially when writing) so the `csv` module handles line endings correctly and avoids blank lines on Windows. Fields read by `csv` are always **strings** — convert numbers with `int()` or `float()`.
+
+### Reading with csv.reader()
+
+```python
+import csv
+
+with open("students.csv", "r", newline="") as f:
+    reader = csv.reader(f)
+    header = next(reader)        # first row is the header
+    print("Header:", header)
+    for row in reader:
+        print(row)               # each row is a list of strings
+```
+
+### Reading with csv.DictReader()
+
+`DictReader` treats the first row as field names and yields each record as an ordered dictionary:
+
+```python
+import csv
+
+with open("students.csv", "r", newline="") as f:
+    reader = csv.DictReader(f)
+    print("Columns:", reader.fieldnames)
+    for row in reader:
+        print(row["name"], "scored", row["marks"])
+```
+
+### Writing with csv.writer()
+
+```python
+import csv
+
+rows = [
+    ["roll_no", "name", "class", "marks"],
+    [1, "Aman Sharma", 12, 85],
+    [2, "Priya Verma", 12, 92],
+]
+
+with open("out.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerows(rows)
+```
+
+`writerow(row)` writes one row; `writerows(iterable_of_rows)` writes multiple rows. Numbers are converted to text automatically.
+
+### Writing with csv.DictWriter()
+
+```python
+import csv
+
+fieldnames = ["roll_no", "name", "class", "marks"]
+rows = [
+    {"roll_no": 1, "name": "Aman Sharma", "class": 12, "marks": 85},
+    {"roll_no": 2, "name": "Priya Verma", "class": 12, "marks": 92},
+]
+
+with open("out.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=fieldnames)
+    writer.writeheader()
+    writer.writerows(rows)
+```
+
+### Opening CSV in append mode
+
+```python
+with open("students.csv", "a", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow([6, "Isha Nair", 12, 81])
+```
+
+### Filter, search and count
+
+```python
+import csv
+
+# 1. Filter students scoring 80 or more
+with open("students.csv", "r", newline="") as f:
+    for row in csv.DictReader(f):
+        if int(row["marks"]) >= 80:
+            print(row["name"], row["marks"])
+
+# 2. Search by roll number
+target = "3"
+with open("students.csv", "r", newline="") as f:
+    found = next((row for row in csv.DictReader(f) if row["roll_no"] == target), None)
+print("Found:", found)
+
+# 3. Class-wise average
+from collections import defaultdict
+totals = defaultdict(list)
+with open("students.csv", "r", newline="") as f:
+    for row in csv.DictReader(f):
+        totals[row["class"]].append(int(row["marks"]))
+for cls in sorted(totals):
+    marks = totals[cls]
+    print(f"Class {cls}: average = {sum(marks) / len(marks):.2f}")
+```
+
+<PyPlayground
+  title="CSV filtering with DictReader"
+  code={`import csv
+
+toppers = []
+
+with open("students.csv", "r", newline="") as f:
+    reader = csv.DictReader(f)
+    print("Columns:", reader.fieldnames)
+    for row in reader:
+        marks = int(row["marks"])
+        if marks >= 80:
+            toppers.append((row["name"], row["class"], marks))
+            print(f"  {row['name']:<12} Class {row['class']}  {marks}")
+
+# Write the filtered result to a new CSV file
+with open("toppers.csv", "w", newline="") as f:
+    writer = csv.writer(f)
+    writer.writerow(["Name", "Class", "Marks"])
+    for row in toppers:
+        writer.writerow(row)
+
+print("Toppers written to toppers.csv:", len(toppers))
+
+# Read the new file back
+with open("toppers.csv", "r", newline="") as f:
+    for row in csv.reader(f):
+        print(row)`}
+/>
+
+### CSV vs text vs binary files
+
+| Basis | Text file | Binary file | CSV file |
+|---|---|---|---|
+| Data stored | Characters | Raw bytes | Comma-separated text rows |
+| Human readable? | Yes | No | Yes |
+| Typical use | Notes, logs | Objects, images (pickle) | Tables, records |
+| Python tools | `open`, read/write | `open` in binary mode + `pickle`/`struct` | `csv` module |
+| Newline handling | Manual `\n` | None (bytes) | `newline=""` with `csv` |
+| Field types on read | Strings | Original Python objects (pickle) | Strings (must convert) |
+
+<PredictOutput
+  code={`import csv
+
+with open("students.csv", "r", newline="") as f:
+    reader = csv.reader(f)
+    rows = list(reader)
+
+print(rows[0])
+print(rows[1][1], len(rows) - 1)
+print(type(rows[1][3]).__name__)
+print(len("Aman Sharma"))`}
+  expectedOutput="['roll_no', 'name', 'class', 'marks']
+Aman Sharma 5
+str
+11"
+  explanation="csv.reader returns the header as the first list and each record as a list of strings. There are 5 data rows after the header. row[3] is the string '85', not an int. len('Aman Sharma') is 11, including the space."
+  commonMistake="Assuming numeric CSV fields become int automatically — they remain str until converted."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Opening pickle files in text mode (`"r"`/`"w"`) — always use `"rb"`, `"wb"`, `"ab"`.
+- Forgetting to handle `EOFError` when loading multiple pickled objects in a loop.
+- Trying to edit a record directly inside a pickle file — read, modify, rewrite.
+- Opening CSV files without `newline=""` (can cause blank rows on write).
+- Forgetting that `csv` returns all fields as strings — compare `int(row["marks"])`, not `row["marks"] > 80`.
+- Using `csv.reader` field names as dictionary keys when the header differs in case/spelling; `DictReader` uses the header exactly.
+- Forgetting `writer.writeheader()` with `DictWriter`, causing the first data row to be treated incorrectly.
+- Appending to a CSV without checking whether the file already has a header.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Why binary mode is required for pickle; `pickle.dump()` and `pickle.load()`.
+- Reading multiple objects with a `while True` / `EOFError` loop.
+- CSV functions: `reader`, `writer`, `writerow`, `writerows`, `DictReader`, `DictWriter`.
+- Programs: search/update/delete records in a binary file; filter CSV rows into a new CSV; compute averages from CSV.
+- Output prediction on CSV rows and pickle types.
+- Differences between text, binary and CSV files.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Why are binary files opened in 'rb' or 'wb' mode while using the pickle module?</summary>
+
+`pickle` writes Python objects as a serialised byte stream. Binary modes prevent character encoding and newline translation, ensuring bytes are written and read exactly as stored. Text mode would corrupt raw bytes and raise `TypeError` with pickle.
+</details>
+
+<details>
+<summary>2. What does csv.reader() return? How is it different from csv.writer()?</summary>
+
+`csv.reader()` returns an iterator that yields each row of a CSV file as a list of strings. `csv.writer()` returns a writer object whose `writerow()`/`writerows()` methods write lists of values as comma-separated records into a CSV file. For named columns, `csv.DictReader` yields dictionaries keyed by the header row.
+</details>
+
+<details>
+<summary>3. Write a program to count the number of students scoring above 75 from 'students.csv' and print their names.</summary>
+
+```python
+import csv
+
+count = 0
+with open("students.csv", "r", newline="") as f:
+    for row in csv.DictReader(f):
+        if int(row["marks"]) > 75:
+            print(row["name"], row["marks"])
+            count += 1
+print("Total:", count)
+```
+</details>
+
+<details>
+<summary>4. Write a program that stores a list of tuples (name, marks) in 'marks.dat' using pickle and then reads and displays it.</summary>
+
+```python
+import pickle
+
+data = [("Aman", 85), ("Priya", 92), ("Rohan", 78)]
+
+with open("marks.dat", "wb") as f:
+    pickle.dump(data, f)
+
+with open("marks.dat", "rb") as f:
+    loaded = pickle.load(f)
+
+for name, marks in loaded:
+    print(name, marks)
+```
+</details>
+
+<details>
+<summary>5. What is the output?</summary>
+
+```python
+import pickle
+with open("x.dat", "wb") as f:
+    pickle.dump([1, 2, 3], f)
+    pickle.dump({"a": 4}, f)
+
+with open("x.dat", "rb") as f:
+    a = pickle.load(f)
+    b = pickle.load(f)
+print(a, b, type(b).__name__)
+```
+
+`[1, 2, 3] {'a': 4} dict`. Two separate `dump()` calls wrote two pickled objects; two matching `load()` calls read them back in the same order, preserving their types.
+</details>
+
+<details>
+<summary>6. A CSV file may contain commas inside a quoted name, e.g., "Sharma, Aman". How does the csv module handle it?</summary>
+
+The `csv` module understands quoting rules: a field containing commas or quotes is enclosed in double quotes, and `csv.reader` returns it as a single field value `Sharma, Aman` rather than splitting at the internal comma. Writing through `csv.writer` automatically adds quotes when needed.
+</details>
+
+## Check yourself
+
+- [ ] Do you know why pickle needs binary mode?
+- [ ] Can you write, read and search records in a pickle file?
+- [ ] Can you handle EOFError when reading multiple pickled objects?
+- [ ] Do you know `csv.reader`, `DictReader`, `csv.writer` and `DictWriter`?
+- [ ] Do you remember to open CSV with `newline=""` and convert numeric strings?
+- [ ] Can you compare text, binary and CSV files?

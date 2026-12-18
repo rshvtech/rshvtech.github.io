@@ -1,0 +1,352 @@
+---
+title: Python Fundamentals
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Python Fundamentals
+order: 4
+description: Python features, modes of execution, tokens, variables, data types, operators, input/output and indentation.
+---
+
+Python is a **high-level, interpreted, general-purpose programming language** designed by Guido van Rossum and released in 1991. Its clean, readable syntax makes it an ideal first language and a powerful tool for data science, automation, web development and more.
+
+## Features of Python
+
+| Feature | Meaning |
+|---|---|
+| **Easy to learn and read** | English-like syntax, minimal punctuation |
+| **Interpreted** | Executes line by line; no separate compile step visible to the user |
+| **Interactive** | Statements can be tried immediately at the `>>>` prompt |
+| **Platform independent** | Same Python code runs on Windows, macOS and Linux |
+| **Dynamically typed** | Variable types are decided at runtime; no type declarations needed |
+| **Object-oriented** | Supports classes, objects, inheritance and polymorphism |
+| **Rich standard library** | Built-in modules for math, random, string, csv, sqlite, etc. |
+| **Free and open source** | Freely usable and distributable |
+| **Extensible** | Can be combined with C/C++ and external libraries |
+
+### Interactive mode vs script mode
+
+- **Interactive mode** — open the Python shell (`>>>`), type a statement and press Enter to see the result immediately. Best for quick experiments.
+- **Script mode** — write code in a file such as `program.py` and run it with `python program.py`. Best for complete programs.
+
+## Python tokens
+
+The smallest meaningful units of a Python program are called **tokens**. There are five kinds:
+
+| Token | Description | Examples |
+|---|---|---|
+| **Keywords** | Reserved words with fixed meaning | `if`, `else`, `for`, `while`, `def`, `return`, `import`, `True`, `False`, `None`, `and`, `or`, `not`, `in`, `is` |
+| **Identifiers** | Names given to variables, functions, classes, modules | `marks`, `total_1`, `StudentName`, `_count` |
+| **Literals / Constants** | Fixed values written directly in code | `10`, `3.14`, `"Hello"`, `True`, `None` |
+| **Operators** | Symbols that perform operations | `+`, `-`, `*`, `/`, `//`, `%`, `**`, `==`, `!=`, `and`, `not` |
+| **Punctuators / Delimiters** | Symbols that organise code | `( )`, `[ ]`, `{ }`, `:`, `,`, `.`, `=`, `#` |
+
+### Rules for identifiers
+
+1. May contain letters (`a–z`, `A–Z`), digits (`0–9`) and underscore (`_`).
+2. Must **start** with a letter or underscore — never a digit.
+3. Cannot be a **keyword**.
+4. Case-sensitive: `Name`, `name` and `NAME` are three different identifiers.
+5. Cannot contain spaces or punctuation.
+
+> **Tip:** Use descriptive names (`total_marks`, not `t`). Python follows the `snake_case` convention for variables and functions and `PascalCase` for classes.
+
+### Naming conventions
+
+| Item | Convention | Example |
+|---|---|---|
+| Variable | snake_case | `student_marks` |
+| Constant | UPPER_CASE | `MAX_MARKS = 100` |
+| Function | snake_case | `calculate_average()` |
+| Class | PascalCase | `StudentRecord` |
+| Module / file | lowercase | `math`, `my_program.py` |
+
+## Variables and assignment
+
+A **variable** is a name that refers to a value stored in memory. Python creates the variable automatically when it is assigned a value — no declaration is needed.
+
+```python
+name = "Aarav"
+age = 16
+marks = 88.5
+is_pass = True
+```
+
+Multiple assignment styles:
+
+```python
+a = b = c = 0            # all three refer to 0
+x, y, z = 1, 2, 3        # tuple unpacking
+p, q = q, p              # swap values
+```
+
+**Dynamic typing:** a variable can point to values of different types at different times:
+
+```python
+x = 10
+print(type(x))     # <class 'int'>
+x = "ten"
+print(type(x))     # <class 'str'>
+```
+
+The *type* belongs to the **value**, not the variable name.
+
+## Comments and indentation
+
+- **Comments** start with `#` and are ignored by the interpreter. Use them to explain *why*, not *what*.
+- **Indentation** (spaces at the start of a line) defines blocks in Python — there are no braces `{}`. Standard practice is **4 spaces** per level.
+- Do not mix tabs and spaces; Python raises `IndentationError` or `TabError`.
+
+```python
+# This function checks pass/fail
+def result(marks):
+    if marks >= 33:
+        return "Pass"      # 4 spaces inside if
+    else:
+        return "Fail"
+
+print(result(40))
+```
+
+## Basic data types
+
+| Type | Keyword | Examples | Mutable? |
+|---|---|---|---|
+| Integer | `int` | `10`, `-45`, `0`, `1_000_000` | No |
+| Float | `float` | `3.14`, `-0.5`, `2.0e3` | No |
+| Complex | `complex` | `3 + 4j`, `2j` | No |
+| Boolean | `bool` | `True`, `False` | No |
+| String | `str` | `"hello"`, `'a'`, `"""multi-line"""` | No |
+| List | `list` | `[1, 2, 3]` | Yes |
+| Tuple | `tuple` | `(1, 2, 3)` | No |
+| Dictionary | `dict` | `{"a": 1}` | Yes |
+| Set | `set` | `{1, 2, 3}` | Yes |
+| None | `NoneType` | `None` | No |
+
+Use `type(value)` to inspect a value's type and `isinstance(value, int)` to test it:
+
+<PyPlayground
+  title="Explore types and variables"
+  code={`name = "Aarav"
+age = 16
+marks = 88.5
+passed = True
+subjects = ["CS", "Maths", "Physics"]
+
+for value in [name, age, marks, passed, subjects, None]:
+    print(repr(value), "->", type(value).__name__)
+
+print("Integer division :", age // 5)
+print("Float division   :", age / 5)
+print("String repeat    :", "Ha" * 3)`}
+/>
+
+## Operators and expressions
+
+An **expression** combines values, variables and operators to produce a new value.
+
+### Arithmetic operators
+
+| Operator | Meaning | Example (`a=18, b=5`) | Result |
+|---|---|---|---|
+| `+` | Addition | `a + b` | `23` |
+| `-` | Subtraction | `a - b` | `13` |
+| `*` | Multiplication | `a * b` | `90` |
+| `/` | True division (float) | `a / b` | `3.6` |
+| `//` | Floor division | `a // b` | `3` |
+| `%` | Modulus (remainder) | `a % b` | `3` |
+| `**` | Exponentiation | `a ** b` | `1889568` |
+
+### Relational (comparison) operators
+
+`==`, `!=`, `>`, `<`, `>=`, `<=` — always return a `bool` (`True` or `False`).
+
+> **Watch out:** `=` is assignment; `==` is comparison. `a = 5` stores 5; `a == 5` tests equality.
+
+### Logical operators
+
+| Operator | Result is True when… | Example |
+|---|---|---|
+| `and` | **both** operands are True | `marks >= 33 and attendance >= 75` |
+| `or` | **at least one** operand is True | `day == "Sat" or day == "Sun"` |
+| `not` | reverses the truth value | `not is_pass` |
+
+### Membership and identity
+
+- `in` / `not in` test membership: `"Py" in "Python"` → `True`, `5 in [1, 2, 3]` → `False`.
+- `is` / `is not` test whether two names refer to the **same object** in memory.
+
+### Assignment operators
+
+`=`, `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `**=` — shortcuts that update a variable:
+
+```python
+count = 5
+count += 3      # same as count = count + 3
+print(count)    # 8
+```
+
+### Bitwise operators (brief)
+
+`&` (AND), `|` (OR), `^` (XOR), `~` (NOT), `<<` (left shift), `>>` (right shift) operate on the binary representation of integers. See the Number Systems & Boolean Logic note for details.
+
+### Operator precedence
+
+From **highest to lowest**:
+
+| Priority | Operators | Associativity |
+|---|---|---|
+| 1 | `**` | Right to left |
+| 2 | `+x`, `-x`, `~x` (unary) | Right to left |
+| 3 | `*`, `/`, `//`, `%` | Left to right |
+| 4 | `+`, `-` | Left to right |
+| 5 | `<<`, `>>` | Left to right |
+| 6 | `&` | Left to right |
+| 7 | `^` | Left to right |
+| 8 | `|` | Left to right |
+| 9 | `in`, `not in`, `is`, `is not`, `<`, `<=`, `>`, `>=`, `==`, `!=` | Comparisons/chaining |
+| 10 | `not` | Right to left |
+| 11 | `and` | Left to right |
+| 12 | `or` | Left to right |
+
+When in doubt, use **parentheses** — they make intention clear and override precedence.
+
+<PredictOutput
+  code={`a, b, c = 2, 3, 4
+result = a + b * c ** 2 // 8 - 1
+print(result)
+print(not (a > b) and c == 4)
+print(10 / 4, 10 // 4, 10 % 4)`}
+  expectedOutput="7
+True
+2.5 2 2"
+  explanation="** runs first: c ** 2 = 16. Then * and // evaluate left to right: 3 * 16 = 48, 48 // 8 = 6. Finally 2 + 6 − 1 = 7. a > b is 2 > 3 → False, not False → True, and c == 4 is True, so True and True → True. 10 / 4 is 2.5, 10 // 4 is 2 and 10 % 4 is 2."
+  commonMistake="Evaluating left to right without respecting ** > * > // > + −."
+/>
+
+## Input and output
+
+### input()
+
+`input(prompt)` reads a line from the keyboard and **always returns a string**. Convert it to a number when needed:
+
+```python
+name = input("Enter your name: ")
+age = int(input("Enter your age: "))
+height = float(input("Enter your height in metres: "))
+```
+
+### print()
+
+`print()` can take multiple values, change the separator and the line ending:
+
+```python
+print("Hello", "World")                  # Hello World
+print("A", "B", "C", sep="-")            # A-B-C
+print("Loading", end="...")              # no newline
+print("done")                            # Loading...done
+```
+
+### Formatted output
+
+| Method | Example | Output |
+|---|---|---|
+| f-string (recommended) | `f"{name} scored {marks:.1f}%"` | `Aarav scored 88.5%` |
+| `format()` | `"{} scored {:.1f}%".format(name, marks)` | `Aarav scored 88.5%` |
+| `%` formatting | `"%s scored %.1f%%" % (name, marks)` | `Aarav scored 88.5%` |
+| Column alignment | `f"{'Name':<10}{marks:>5}"` | name left, number right |
+
+Format specifiers: `:.2f` (2 decimal places), `:<10` (left-aligned width 10), `:>5` (right-aligned width 5), `:^10` (centred), `:,` (thousands separator), `:05d` (zero-padded integer).
+
+<PyPlayground
+  title="Input, conversion and formatting"
+  stdin={`Aarav
+88.5`}
+  code={`name = input("Name: ")
+marks = float(input("Marks: "))
+
+print()
+print(f"Student : {name}")
+print(f"Marks   : {marks:.2f}")
+print(f"Rounded : {round(marks)}")
+print(f"Percent : {marks:.1f}%")`}
+/>
+
+## Common built-in functions to know
+
+| Function | Purpose | Example |
+|---|---|---|
+| `int(x)`, `float(x)`, `str(x)` | Type conversion | `int("45")` → `45` |
+| `abs(x)` | Absolute value | `abs(-7)` → `7` |
+| `round(x, n)` | Round to n decimals | `round(3.14159, 2)` → `3.14` |
+| `pow(a, b)` | a raised to b | `pow(2, 10)` → `1024` |
+| `max()`, `min()` | Largest/smallest value | `max(4, 9, 2)` → `9` |
+| `len(seq)` | Number of items | `len("Python")` → `6` |
+| `type(x)` | Type of value | `type(10)` → `int` |
+| `input()` | Read user input | `input("Name: ")` |
+| `print()` | Display output | `print("Hi")` |
+
+## Errors you will meet
+
+| Error type | Cause | Example |
+|---|---|---|
+| `SyntaxError` | Invalid Python syntax | `for i in range(5) print(i)` |
+| `IndentationError` | Wrong indentation | missing spaces after `if ...:` |
+| `NameError` | Using an undefined variable | `print(marks)` before assigning it |
+| `TypeError` | Wrong type in an operation | `"5" + 5` |
+| `ValueError` | Right type, bad value | `int("abc")` |
+| `ZeroDivisionError` | Dividing by zero | `10 / 0` |
+
+<Callout type="warning" title="Common mistakes">
+
+- Forgetting to convert `input()` with `int()` or `float()` before arithmetic.
+- Using `=` instead of `==` in conditions.
+- Starting an identifier with a digit (`2marks = 50`) → `SyntaxError`.
+- Using Python keywords as variable names (`class = 12`). Use `class_` or `cls` instead.
+- Assuming `/` gives an integer — it always returns a float (`8 / 2` → `4.0`).
+- Mixing tabs and spaces for indentation.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Define **tokens** and list their five types with examples.
+- Explain **dynamic typing** and **mutable vs immutable** types.
+- Know the precedence table, especially `**` right-to-left and `//`, `%` with negative numbers.
+- Convert input with `int()`/`float()` — this is the most common 1-mark error question.
+- Practice `print()` with `sep`, `end` and f-string format specifiers.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Identify the error and rewrite: <code>name = input("Name: "); print(name + 5)</code></summary>
+
+Error: `TypeError` — `input()` returns a string and `name + 5` cannot concatenate a string with an integer. Correct: `print(name + str(5))` or, if a number is intended, `age = int(input("Age: ")); print(age + 5)`.
+</details>
+
+<details>
+<summary>2. What is the output? <code>print(2 ** 3 ** 2, -5 // 2, -5 % 2)</code></summary>
+
+`2 ** (3 ** 2) = 2 ** 9 = 512` (right-associative). `-5 // 2 = -3` (floor rounds toward negative infinity). `-5 % 2 = 1` (remainder has the sign of the divisor in Python). Output: `512 -3 1`.
+</details>
+
+<details>
+<summary>3. Differentiate between an expression and a statement.</summary>
+
+An expression produces a value (e.g., `a + b`, `10 > 5`). A statement is an instruction that performs an action and need not produce a value (e.g., `x = 5`, `print(x)`, `import math`). Every expression can be used inside a statement.
+</details>
+
+<details>
+<summary>4. Explain the difference between interactive mode and script mode.</summary>
+
+In interactive mode, Python statements are typed at the `>>>` prompt and executed immediately one at a time — useful for testing. In script mode, a complete program is saved in a `.py` file and executed as a whole — needed for reusable programs. Script mode supports multi-line blocks naturally and persists code.
+</details>
+
+## Check yourself
+
+- [ ] Can you list five features of Python and three token types?
+- [ ] Do you know all identifier naming rules?
+- [ ] Can you evaluate expressions using the precedence table?
+- [ ] Can you read input, convert it and print a formatted result?
+- [ ] Can you name the common error types and their causes?

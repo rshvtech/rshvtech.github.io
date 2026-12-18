@@ -1,0 +1,251 @@
+---
+title: Python Revision Tour
+class: 12
+unit: Unit 1 · Python Programming
+topic: Python Revision
+order: 1
+description: A fast, exam-focused revision of Class 11 Python — tokens, data types, operators, control flow, strings, lists, tuples, dictionaries and functions.
+---
+
+Class 12 assumes complete fluency with Class 11 Python. Board papers repeatedly begin with output-prediction and error-finding questions built only from these fundamentals. This note is a compact revision tour — use it as a checklist and revisit the Class 11 notes for deeper explanations.
+
+## Tokens and basics
+
+| Token | Examples | Notes |
+|---|---|---|
+| Keywords | `if`, `else`, `for`, `while`, `def`, `return`, `import`, `True`, `False`, `None`, `and`, `or`, `not`, `in`, `is`, `del`, `pass`, `break`, `continue`, `try`, `except`, `finally`, `raise`, `class`, `lambda`, `global`, `yield` | Reserved; cannot be identifiers |
+| Identifiers | `total`, `_count`, `student2`, `MAX_MARKS` | Start with letter/`_`; case-sensitive |
+| Literals | `10`, `3.14`, `0b101`, `"hi"`, `True`, `None` | Values written directly |
+| Operators | `+ - * / // % ** == != < > \<= >= and or not in is & \| ^ ~ << >> = +=` | Arithmetic, relational, logical, membership, identity, bitwise, assignment |
+| Punctuators | `( ) [ ] { } : , . # =` | Structure and grouping |
+
+**Indentation** defines blocks — use 4 spaces consistently. **Comments** start with `#`. Python is **interpreted**, **dynamically typed** and **case-sensitive**.
+
+### Data types recap
+
+| Category | Types | Mutable? |
+|---|---|---|
+| Numbers | `int`, `float`, `complex` | No |
+| Boolean | `bool` (`True`, `False`) | No |
+| Text | `str` | No |
+| Sequence | `list` (mutable), `tuple` (immutable), `range` | Mixed |
+| Mapping | `dict` | Yes |
+| Set | `set` (mutable), `frozenset` (immutable) | Mixed |
+| None | `NoneType` | No |
+
+```python
+x = 10          # int
+y = 3.5         # float
+s = "Python"    # str
+L = [1, 2, 3]   # list
+T = (1, 2, 3)   # tuple
+D = {"a": 1}    # dict
+S = {1, 2, 3}   # set
+print(type(x), type(y), type(L))
+```
+
+## Operators and expression traps
+
+| Expression | Value | Why |
+|---|---|---|
+| `7 / 2` | `3.5` | true division always float |
+| `7 // 2` | `3` | floor division |
+| `-7 // 2` | `-4` | floor toward −∞ |
+| `-7 % 2` | `1` | remainder sign of divisor |
+| `2 ** 3 ** 2` | `512` | `**` is right-associative |
+| `10 + 2 * 3` | `16` | `*` before `+` |
+| `not 5 > 2` | `False` | `>` before `not` |
+| `"5" + 5` | `TypeError` | cannot add str and int |
+| `"5" * 2` | `"55"` | string repetition |
+| `True + True` | `2` | bool subclasses int |
+| `5 == 5.0` | `True` | equal numeric values |
+| `5 is 5.0` | `False` | different objects/types |
+
+> **Watch out:** `==` compares values while `is` compares identity (same object). `print(250 is 250)` may vary across implementations; never use `is` for numeric equality — use it only for `None`, `True`, `False`.
+
+## Input, output and formatting
+
+```python
+name = input("Name: ")             # always returns str
+age = int(input("Age: "))          # convert explicitly
+marks = float(input("Marks: "))
+
+print("Hello", name, sep=", ", end="!\n")
+print(f"{name} is {age} years old and scored {marks:.2f}%")
+print("{:<10}{:>5}".format("CS", 95))
+```
+
+## Control flow essentials
+
+```python
+# if-elif-else
+if marks >= 90:
+    grade = "A+"
+elif marks >= 75:
+    grade = "A"
+else:
+    grade = "B"
+
+# while with else
+i = 1
+while i <= 3:
+    print(i)
+    i += 1
+else:
+    print("done normally")
+
+# for with range and break/continue
+for i in range(1, 10, 2):
+    if i == 5:
+        continue
+    if i == 9:
+        break
+    print(i, end=" ")
+```
+
+**Key facts:** loop `else` runs only when the loop finishes **without** `break`. `range(start, stop, step)` excludes `stop`. `while` with no update → infinite loop. `pass` is a no-op placeholder.
+
+## Strings — must-know operations
+
+```python
+s = "Computer Science"
+print(s[0], s[-1])            # C e
+print(s[3:8])                 # puter
+print(s[::-1])                # ecneicS retupmoC
+print(s.upper(), s.lower())   # COMPUTER SCIENCE computer science
+print(s.split())              # ['Computer', 'Science']
+print("-".join(["a", "b"]))   # a-b
+print("Sci" in s)             # True
+print(s.find("Sci"), s.find("xyz"))   # 9 -1
+print(s.count("e"))           # 2
+print(s.replace("Computer", "Data"))  # Data Science
+```
+
+Strings are **immutable**: `s[0] = "X"` raises `TypeError`. All methods return new strings.
+
+## Lists — must-know operations
+
+```python
+L = [10, 20, 30, 40]
+L.append(50)            # [10, 20, 30, 40, 50]
+L.extend([60, 70])      # adds each item
+L.insert(1, 15)         # insert at index 1
+L.remove(20)            # removes first occurrence by value
+val = L.pop()           # removes and returns last item
+L[1:3] = [99]           # slice assignment changes length
+L.sort()                # in place, returns None
+L.reverse()             # in place
+copy = L[:]             # shallow copy
+print(L + [80], [1, 2] * 2, 30 in L)
+```
+
+**Aliasing trap:** `b = a` shares the same list; `b = a[:]` or `a.copy()` creates an independent list. `sort()`/`reverse()` mutate in place and return `None`; `sorted()`/`reversed()` return new objects.
+
+### List comprehensions
+
+```python
+squares = [x * x for x in range(1, 6)]          # [1, 4, 9, 16, 25]
+evens = [x for x in range(10) if x % 2 == 0]    # [0, 2, 4, 6, 8]
+words = [w.upper() for w in ["a", "b"]]          # ['A', 'B']
+```
+
+## Tuples and dictionaries
+
+```python
+T = (1, 2, 3, 2)
+print(T[1:3], T.count(2), T.index(3))   # (2, 3) 2 2
+single = (5,)                            # trailing comma needed
+a, b, c = (10, 20, 30)                   # unpacking
+first, *rest = (1, 2, 3, 4)              # first=1, rest=[2, 3, 4]
+
+D = {"Aman": 85, "Priya": 92}
+D["Rohan"] = 78                          # add
+D["Aman"] = 90                           # update
+print(D.get("Sneha", 0))                 # 0 without inserting
+print("Aman" in D, len(D))               # True 3
+print(list(D.keys()), list(D.values()))
+for name, marks in D.items():
+    print(name, marks)
+print(D.pop("Rohan"), D)
+```
+
+Dictionaries are mutable, ordered by insertion, with unique immutable (hashable) keys. `[]` raises `KeyError` on a missing key; `get()` returns a default. Lists and dictionaries cannot be dictionary keys.
+
+## Sets (brief)
+
+```python
+A = {1, 2, 3}
+B = {3, 4, 5}
+print(A | B)      # union {1, 2, 3, 4, 5}
+print(A & B)      # intersection {3}
+print(A - B)      # difference {1, 2}
+print(A ^ B)      # symmetric difference {1, 2, 4, 5}
+print(list(set([1, 2, 2, 3])))   # duplicates removed
+```
+
+Sets are unordered, mutable, disallow duplicates and have no indexing.
+
+## Functions — first look
+
+```python
+def greet(name, greeting="Hello"):
+    """Return a greeting string."""
+    return f"{greeting}, {name}!"
+
+print(greet("Aman"))                 # Hello, Aman!
+print(greet("Priya", "Hi"))          # Hi, Priya!
+print(greet(greeting="Hey", name="Rohan"))   # Hey, Rohan!
+```
+
+Details on argument types, scope, recursion and mutability are covered in the next three notes.
+
+<PredictOutput
+  code={`a = [1, 2, 3]
+b = a
+b += [4]
+c = a[:]
+c += [5]
+print(a, b, c)
+
+d = {"x": 1}
+d["y"] = d.get("z", 10) + d["x"]
+print(d, "z" in d)
+
+T = (10, 20, 30, 40)
+x, *y, z = T
+print(x, y, z)`}
+  expectedOutput="[1, 2, 3, 4] [1, 2, 3, 4] [1, 2, 3, 4, 5]
+{'x': 1, 'y': 11} False
+10 [20, 30] 40"
+  explanation="b and a alias the same list; += extends it in place, so both show [1,2,3,4]. c is a shallow copy made before the append to c, so it has its own [1,2,3,4,5]. get('z', 10) returns 10 without inserting 'z'. Extended unpacking gives x=10, y=[20,30], z=40."
+  commonMistake="Thinking b = a copies the list, or that get() inserts the default key."
+/>
+
+<Callout type="warning" title="Common mistakes to revise">
+
+- Using `=` instead of `==` in conditions; confusing `/` and `//` for negative numbers.
+- Forgetting `int()` / `float()` around `input()`.
+- Assuming `range(1, 10)` includes 10; forgetting loop `else` does not run after `break`.
+- Writing `s[0] = "X"` on a string, or `T[0] = 1` on a tuple.
+- Using `L = L.sort()` → `L` becomes `None`.
+- Using a list as a dictionary key or reading a missing key with `D[k]`.
+- Dividing by zero, or indexing out of range → runtime exceptions (see Exception Handling).
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Output-prediction questions from slicing, aliasing, comprehensions and dictionary methods.
+- Float arithmetic: `/`, `//`, `%`, `**` associativity and precedence.
+- Difference between mutable and immutable types; `sort()` vs `sorted()`; `append()` vs `extend()`.
+- Be able to dry-run loops with nested conditions, `break` and `continue`.
+
+</Callout>
+
+## Check yourself
+
+- [ ] Can you evaluate any expression using precedence and type rules?
+- [ ] Can you predict outputs for string/list/tuple slicing and methods?
+- [ ] Do you remember aliasing rules for lists and dictionaries?
+- [ ] Can you write comprehensions and iterate dictionaries with `items()`?
+- [ ] Can you spot the classic errors (input conversion, `=` vs `==`, mutability)?

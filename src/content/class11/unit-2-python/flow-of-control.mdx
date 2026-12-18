@@ -1,0 +1,360 @@
+---
+title: Flow of Control
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Flow of Control
+order: 6
+description: Selection with if-elif-else, repetition with for and while, range(), jump statements and loop patterns.
+---
+
+By default Python executes statements from top to bottom. **Flow of control** statements let a program make decisions, repeat work and jump out of loops. Every non-trivial program is built from these three ideas: **sequence**, **selection** and **iteration**.
+
+## Selection: if statements
+
+### Single if
+
+```python
+marks = 82
+if marks >= 33:
+    print("Pass")
+```
+
+The body of an `if` is indented. Python uses indentation to group statements — there are no braces.
+
+### if-else
+
+```python
+n = 17
+if n % 2 == 0:
+    print("Even")
+else:
+    print("Odd")
+```
+
+### if-elif-else ladder
+
+Use when there are multiple mutually exclusive cases:
+
+```python
+marks = 85
+if marks >= 90:
+    grade = "A+"
+elif marks >= 80:
+    grade = "A"
+elif marks >= 70:
+    grade = "B"
+elif marks >= 60:
+    grade = "C"
+elif marks >= 33:
+    grade = "D"
+else:
+    grade = "F"
+print("Grade:", grade)
+```
+
+> **Order matters!** Conditions are checked top to bottom and only the **first True** branch runs. Placing `marks >= 33` first would make every mark ≥ 33 an "A+".
+
+### Nested if
+
+An `if` inside another `if` is a nested decision:
+
+```python
+age = 20
+citizen = True
+if age >= 18:
+    if citizen:
+        print("Eligible to vote")
+    else:
+        print("Not a citizen")
+else:
+    print("Underage")
+```
+
+### Conditional (ternary) expression
+
+A compact one-line `if-else` that returns a value:
+
+```python
+marks = 40
+result = "Pass" if marks >= 33 else "Fail"
+print(result)
+```
+
+## Iteration: while loop
+
+A `while` loop repeats a block **as long as** its condition is True. It is ideal when the number of repetitions is not known in advance.
+
+```python
+n = 10
+total = 0
+i = 1
+while i <= n:
+    total += i
+    i += 1
+print(total)   # 55
+```
+
+Every `while` loop needs three things:
+
+1. **Initialisation** before the loop (`i = 1`)
+2. **Condition** that eventually becomes False (`i <= n`)
+3. **Update** inside the loop (`i += 1`)
+
+Forgetting the update causes an **infinite loop**.
+
+### while loop with else
+
+The `else` block runs **only when the loop ends normally** (condition becomes False), not when exited via `break`:
+
+```python
+n = 29
+i = 2
+while i * i <= n:
+    if n % i == 0:
+        print(n, "is not prime")
+        break
+    i += 1
+else:
+    print(n, "is prime")     # runs because no break occurred
+```
+
+## Iteration: for loop
+
+A `for` loop iterates over the items of any iterable — a string, range, list, tuple, dictionary, set or file.
+
+```python
+for ch in "Python":
+    print(ch, end=" ")      # P y t h o n
+
+for x in [10, 20, 30]:
+    print(x)                # 10 20 30
+```
+
+### range()
+
+`range()` generates a sequence of integers without storing them in memory:
+
+| Call | Values generated |
+|---|---|
+| `range(5)` | `0, 1, 2, 3, 4` |
+| `range(2, 6)` | `2, 3, 4, 5` |
+| `range(1, 10, 2)` | `1, 3, 5, 7, 9` |
+| `range(10, 2, -2)` | `10, 8, 6, 4` |
+| `range(5, 1)` | empty (no error) |
+
+**Rule:** start is inclusive, stop is exclusive, step default is 1. A negative step counts downward.
+
+```python
+for i in range(10, 0, -1):
+    print(i, end=" ")      # 10 9 8 7 6 5 4 3 2 1
+```
+
+### for loop with else
+
+Just like `while`, the `else` of a `for` loop runs only if the loop completes without a `break`:
+
+```python
+for i in range(2, 10):
+    if i == 5:
+        break
+else:
+    print("will NOT print")
+
+for i in range(2, 10):
+    if i == 99:
+        break
+else:
+    print("prints because no break")   # this runs
+```
+
+## Jump statements: break, continue, pass
+
+| Statement | Effect |
+|---|---|
+| `break` | Immediately exits the nearest enclosing loop; skips the loop's `else` |
+| `continue` | Skips the rest of the current iteration and jumps to the next iteration |
+| `pass` | Does nothing — a placeholder where a statement is syntactically required |
+
+```python
+for i in range(1, 8):
+    if i == 3:
+        continue            # skip 3
+    if i == 6:
+        break               # stop at 6
+    print(i, end=" ")       # 1 2 4 5
+```
+
+**Important:** `break` and `continue` work only inside loops. `pass` can be used anywhere (function body, class body, `if` block).
+
+## Loop patterns and nested loops
+
+Nested loops are used for patterns, tables and 2-D data:
+
+<PyPlayground
+  title="Patterns, tables and prime numbers"
+  code={`# 1. Star pyramid
+rows = 5
+for i in range(1, rows + 1):
+    print(" " * (rows - i) + "*" * (2 * i - 1))
+
+print()
+
+# 2. Number pattern
+for i in range(1, 6):
+    for j in range(1, i + 1):
+        print(j, end=" ")
+    print()
+
+print()
+
+# 3. Primes from 2 to 40 using for-else
+for n in range(2, 41):
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            break
+    else:
+        print(n, end=" ")
+print()`}
+/>
+
+## Dry run: while loop
+
+<DryRunTable
+  code={`n = 4
+total = 0
+i = 1
+while i <= n:
+    total += i
+    i += 1
+print(total)`}
+  steps={[
+    { line: "n = 4", vars: { n: 4, total: null, i: null }, changed: ["n"] },
+    { line: "total = 0, i = 1", vars: { n: 4, total: 0, i: 1 }, changed: ["total", "i"] },
+    { line: "while i <= 4 → True (i=1)", vars: { n: 4, total: 1, i: 2 }, changed: ["total", "i"] },
+    { line: "while i <= 4 → True (i=2)", vars: { n: 4, total: 3, i: 3 }, changed: ["total", "i"] },
+    { line: "while i <= 4 → True (i=3)", vars: { n: 4, total: 6, i: 4 }, changed: ["total", "i"] },
+    { line: "while i <= 4 → True (i=4)", vars: { n: 4, total: 10, i: 5 }, changed: ["total", "i"] },
+    { line: "while i <= 4 → False, exit loop", vars: { n: 4, total: 10, i: 5 } },
+    { line: "print(total) → 10", vars: { n: 4, total: 10, i: 5 } },
+  ]}
+/>
+
+## Tough output prediction
+
+<PredictOutput
+  code={`for i in range(1, 6):
+    if i % 2 == 0:
+        continue
+    if i == 5:
+        break
+    print(i, end=" ")
+else:
+    print("Done")`}
+  expectedOutput="1 3"
+  explanation="i = 1 prints 1. i = 2 is skipped by continue. i = 3 prints 3. i = 4 is skipped. i = 5 hits break before printing. Since break exits the loop, the else block is skipped, so 'Done' is not printed."
+  commonMistake="Printing 'Done' — loop else runs only for normal termination, not break."
+/>
+
+<PredictOutput
+  code={`i = 0
+while i < 5:
+    i += 1
+    if i == 2:
+        continue
+    if i == 4:
+        break
+    print(i, end=" ")
+print("end", i)`}
+  expectedOutput="1 3 end 4"
+  explanation="i becomes 1 (print 1), 2 (continue skips print), 3 (print 3), 4 (break before print). After the loop, i is 4 so 'end 4' prints."
+  commonMistake="Forgetting that the increment happens before continue, or thinking i is 3 after break."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Missing the colon (`:`) after `if`, `elif`, `else`, `for`, `while`, `def`.
+- Inconsistent indentation — causes `IndentationError` or wrong logic.
+- Using `=` instead of `==` in the condition (`if x = 5:` is a `SyntaxError`).
+- Forgetting to update the loop variable in `while` → infinite loop.
+- Assuming `range(1, 10)` includes 10 — the stop value is excluded.
+- Using `continue` in a `while` loop without updating the variable before it → infinite loop.
+- Expecting the loop's `else` to run after `break` — it does not.
+- Modifying a list while iterating over it — iterate over a copy (`for x in lst[:]`).
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Predict outputs of loops with `break`, `continue` and loop `else` — very common 2–3 mark questions.
+- Dry-run `while` loops and trace variable values step by step.
+- Know `range()` with positive and negative steps.
+- Write nested-loop patterns (stars, numbers, Floyd's triangle) and multiplication tables.
+- Remember: `else` with loop ≠ `else` with `if`.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is the output? <code>for i in range(5, 0, -1): print(i * i, end=" ")</code></summary>
+
+`25 16 9 4 1` — the loop runs for i = 5, 4, 3, 2, 1 and prints each square separated by a space.
+</details>
+
+<details>
+<summary>2. Write a program to print the sum of all even numbers from 1 to 100.</summary>
+
+```python
+total = 0
+for i in range(2, 101, 2):
+    total += i
+print("Sum of even numbers 1..100 =", total)   # 2550
+```
+Alternatively use `while` with a condition `i % 2 == 0`.
+</details>
+
+<details>
+<summary>3. Predict the output:</summary>
+
+```python
+x = 5
+while x:
+    print(x, end=" ")
+    x -= 1
+else:
+    print("Liftoff")
+```
+
+`5 4 3 2 1 Liftoff` — the loop runs for x = 5, 4, 3, 2, 1. When x becomes 0 the condition `while x` is falsy, the loop ends normally and the else block prints Liftoff.
+</details>
+
+<details>
+<summary>4. Write a program to check whether a number is prime using for-else.</summary>
+
+```python
+n = int(input("Enter a number: "))
+if n < 2:
+    print("Not prime")
+else:
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            print("Not prime")
+            break
+    else:
+        print("Prime")
+```
+</details>
+
+<details>
+<summary>5. What is the difference between break and continue?</summary>
+
+`break` terminates the loop immediately and control goes to the statement after the loop. `continue` skips the remaining statements of the current iteration and starts the next iteration of the same loop. `break` also skips the loop's `else` block, while `continue` does not.
+</details>
+
+## Check yourself
+
+- [ ] Can you write if-elif-else ladders with correct condition ordering?
+- [ ] Can you predict the iteration count of `range()` loops?
+- [ ] Can you trace a `while` loop with `continue` and `break`?
+- [ ] Do you know when a loop's `else` executes?
+- [ ] Can you generate star and number patterns with nested loops?

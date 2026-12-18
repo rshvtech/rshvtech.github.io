@@ -1,0 +1,284 @@
+---
+title: Tuples
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Tuples
+order: 9
+description: Creating and using immutable tuples — indexing, packing, unpacking, methods, nested tuples and tuple vs list.
+---
+
+A **tuple** is an ordered, **immutable** sequence of elements. Tuples are written with parentheses `( )` and comma-separated values. Like lists, tuples can hold mixed data types and support indexing and slicing — but once created, their elements **cannot be changed**. This immutability makes tuples useful for fixed records, dictionary keys and multiple return values.
+
+## Creating tuples
+
+```python
+empty = ()
+single = (5,)                       # MUST have a trailing comma
+numbers = (10, 20, 30, 40)
+mixed = (1, "Python", 3.14, True)
+nested = ((1, 2), (3, 4))
+from_list = tuple([1, 2, 3])        # (1, 2, 3)
+from_range = tuple(range(1, 6))     # (1, 2, 3, 4, 5)
+no_parens = 10, 20, 30              # parentheses are optional
+```
+
+> **Why `(5,)` and not `(5)`?** Parentheses only group an expression. `(5)` evaluates to the integer `5`; the **comma** is what makes a tuple. `type((5))` is `int`, `type((5,))` is `tuple`.
+
+### Tuple vs list
+
+| Basis | Tuple | List |
+|---|---|---|
+| Syntax | `(1, 2, 3)` | `[1, 2, 3]` |
+| Mutability | Immutable | Mutable |
+| Methods | Only `count()`, `index()` | Many (`append`, `extend`, `sort`, …) |
+| Memory / speed | Lighter and slightly faster | Heavier |
+| Use case | Fixed records, dictionary keys, function returns | Collections that change |
+| Hashable? | Yes, if all elements are hashable | No (cannot be a dictionary key) |
+
+## Indexing and slicing
+
+Tuples use exactly the same indexing rules as lists and strings:
+
+```text
+T = ("Aman", 12, "A", 88.5)
+       0     1    2    3
+      -4    -3   -2   -1
+```
+
+| Expression | Result |
+|---|---|
+| `T[0]` | `"Aman"` |
+| `T[-1]` | `88.5` |
+| `T[1:3]` | `(12, "A")` |
+| `T[::-1]` | `(88.5, "A", 12, "Aman")` |
+| `len(T)` | `4` |
+
+### Immutability proof
+
+```python
+T = (10, 20, 30)
+T[0] = 99       # TypeError: 'tuple' object does not support item assignment
+T.append(40)    # AttributeError: 'tuple' object has no attribute 'append'
+```
+
+You cannot add, delete or reassign tuple items. However, if a tuple contains a **mutable object** such as a list, that inner list *can* be modified:
+
+```python
+T = (1, [2, 3])
+T[1].append(4)
+print(T)        # (1, [2, 3, 4]) — the tuple's reference didn't change
+```
+
+## Tuple operators
+
+| Operation | Example | Result |
+|---|---|---|
+| Concatenation | `(1, 2) + (3, 4)` | `(1, 2, 3, 4)` |
+| Repetition | `("Hi",) * 3` | `("Hi", "Hi", "Hi")` |
+| Membership | `"A" in T` | `True` |
+| Iteration | `for x in T:` | visits each item |
+| Comparison | `(1, 2) < (1, 3)` | `True` (lexicographic) |
+| Unpacking | `a, b = (1, 2)` | `a=1, b=2` |
+
+## Tuple methods
+
+| Method | Description | Example |
+|---|---|---|
+| `count(x)` | Number of times x appears | `T.count(20)` |
+| `index(x)` | First index of x; `ValueError` if absent | `T.index(30)` |
+
+Because tuples are immutable, they do not have `append()`, `remove()`, `sort()` or `pop()`. To sort a tuple, use the built-in `sorted()` which returns a **list**: `sorted((3, 1, 2))` → `[1, 2, 3]`.
+
+## Packing and unpacking
+
+**Packing** collects multiple values into one tuple. **Unpacking** distributes tuple elements into separate variables:
+
+```python
+# Packing
+student = ("Aman Sharma", 12, "A", 88.5)
+
+# Unpacking
+name, cls, section, marks = student
+print(name, cls, section, marks)
+
+# Swap in one line
+a, b = 10, 20
+a, b = b, a
+print(a, b)          # 20 10
+```
+
+The number of variables on the left must match the number of items:
+
+```python
+a, b = (1, 2, 3)     # ValueError: too many values to unpack
+```
+
+### Extended unpacking with `*`
+
+```python
+first, *middle, last = (1, 2, 3, 4, 5)
+print(first)    # 1
+print(middle)   # [2, 3, 4]  (always a list)
+print(last)     # 5
+```
+
+### Ignoring values with `_`
+
+```python
+name, _, marks = ("Aman", 12, 88.5)
+print(name, marks)   # Aman 88.5
+```
+
+## Returning multiple values from functions
+
+A Python function actually returns **one object** — a tuple. Multiple return values are packed into a tuple automatically:
+
+```python
+def stats(nums):
+    return sum(nums), len(nums), sum(nums) / len(nums)
+
+total, count, avg = stats([10, 20, 30, 40])
+print(total, count, avg)    # 100 4 25.0
+```
+
+## Tuples as dictionary keys
+
+Because tuples are immutable (hashable), they can be dictionary keys; lists cannot:
+
+```python
+distances = {
+    ("Delhi", "Agra"): 233,
+    ("Mumbai", "Pune"): 148,
+}
+print(distances[("Delhi", "Agra")])    # 233
+
+# d = {[1, 2]: "x"}   # TypeError: unhashable type: 'list'
+```
+
+## Nested tuples and conversions
+
+```python
+matrix = ((1, 2, 3), (4, 5, 6), (7, 8, 9))
+print(matrix[1][1])            # 5
+
+print(list((1, 2, 3)))         # [1, 2, 3]
+print(tuple([1, 2, 3]))        # (1, 2, 3)
+print(tuple("abc"))            # ('a', 'b', 'c')
+print(list(zip([1, 2], ["a", "b"])))   # [(1, 'a'), (2, 'b')]
+```
+
+<PyPlayground
+  title="Tuple playground"
+  code={`student = ("Aman Sharma", 12, "A", 88.5)
+name, cls, section, marks = student
+
+print("Tuple        :", student)
+print("Unpacked     :", name, "|", cls, "|", section, "|", marks)
+print("Slice [1:3]  :", student[1:3])
+print("First, last  :", student[0], student[-1])
+print("Length       :", len(student))
+
+days = ("Mon", "Tue", "Wed", "Tue", "Thu", "Tue")
+print("Count Tue    :", days.count("Tue"))
+print("Index Thu    :", days.index("Thu"))
+print("Sorted list  :", sorted(days))
+print("Concatenated :", (1, 2) + (3, 4))
+print("Repeated     :", ("Hi",) * 3)
+
+# Tuple of tuples — marks table
+records = (("Aman", 85), ("Priya", 92), ("Rohan", 78))
+for n, m in records:
+    print(f"  {n:<6} {m}")
+
+print("Topper:", max(records, key=lambda r: r[1]))`}
+/>
+
+<PredictOutput
+  code={`t = (10, 20, 30)
+a, *b = t
+print(a, b, len(t))
+t2 = t + (40,)
+print(t2, t2[-2:])
+lst = [1, 2, 3]
+lst2 = tuple(lst)
+lst.append(4)
+print(lst2, len(lst))`}
+  expectedOutput="10 [20, 30] 3
+(10, 20, 30, 40) (30, 40)
+(1, 2, 3) 4"
+  explanation="Extended unpacking puts the first item in a and the rest in a list b. Concatenation creates a new tuple t2; the original t is unchanged. tuple(lst) makes an immutable snapshot, so appending 4 to lst does not affect lst2."
+  commonMistake="Expecting a, *b to fail, or thinking tuple(lst) reflects later changes to lst."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Writing `(5)` for a single-element tuple — it is an `int`. Use `(5,)`.
+- Trying to modify a tuple: `T[0] = x`, `T.append(x)`, `del T[0]` all fail with errors.
+- Using `sorted(T)` and expecting a tuple — it returns a **list**.
+- Using `tuple.sort()` — tuples have no `sort()` method.
+- Unpacking the wrong number of variables → `ValueError`.
+- Assuming a tuple is always deep-immutable — a list inside a tuple can still be mutated.
+- Using a list as a dictionary key → `TypeError: unhashable type: 'list'`.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Why tuples are immutable and when to prefer them over lists.
+- Single-element tuple syntax `(5,)` — a classic 1-mark question.
+- Tuple unpacking, swapping and functions returning tuples.
+- Output questions mixing slicing, concatenation and unpacking.
+- Distinguish tuple from list across syntax, mutability, methods and use cases.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Predict the output: <code>t = (1, 2, 3, 2, 1); print(t.index(2), t.count(1), len(t))</code></summary>
+
+`1 2 5` — `index(2)` returns the first position of 2 (index 1), `count(1)` counts two occurrences, and `len(t)` is 5.
+</details>
+
+<details>
+<summary>2. What is the output? <code>t = (1, [2, 3]); t[1].append(4); print(t)</code></summary>
+
+`(1, [2, 3, 4])`. The tuple itself cannot be reassigned, but it holds a reference to a mutable list; mutating that list does not change the tuple's references, so it is allowed.
+</details>
+
+<details>
+<summary>3. Write a function that takes a list of numbers and returns the minimum, maximum and average as a tuple.</summary>
+
+```python
+def summary(nums):
+    return min(nums), max(nums), sum(nums) / len(nums)
+
+low, high, avg = summary([12, 45, 7, 34])
+print(low, high, avg)     # 7 45 24.5
+```
+</details>
+
+<details>
+<summary>4. Why can tuples be used as dictionary keys but lists cannot?</summary>
+
+Dictionary keys must be hashable (immutable). A tuple's hash is computed from its elements; if those elements are immutable, its hash never changes. A list is mutable, so its contents (and hash) could change, so Python makes lists unhashable and rejects them as keys.
+</details>
+
+<details>
+<summary>5. Convert the list <code>[(1, "a"), (2, "b")]</code> into two separate tuples of keys and values.</summary>
+
+```python
+pairs = [(1, "a"), (2, "b")]
+nums = tuple(p[0] for p in pairs)    # (1, 2)
+letters = tuple(p[1] for p in pairs) # ('a', 'b')
+print(nums, letters)
+```
+</details>
+
+## Check yourself
+
+- [ ] Can you create a one-element tuple correctly?
+- [ ] Can you explain tuple immutability and its exception with nested mutable objects?
+- [ ] Can you pack and unpack tuples, including with `*`?
+- [ ] Do you know why tuples can be dictionary keys?
+- [ ] Can you compare tuples and lists in a table?

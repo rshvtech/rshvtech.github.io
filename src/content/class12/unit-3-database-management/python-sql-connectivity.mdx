@@ -1,0 +1,502 @@
+---
+title: Python–SQL Connectivity
+class: 12
+unit: Unit 3 · Database Management
+topic: Python–SQL Connectivity
+order: 15
+description: Connecting Python programs to databases with mysql-connector-python and sqlite3 — connections, cursors, execute, fetch methods, commit, parameterised queries and complete programs.
+---
+
+A Python program can read and modify a database using a **database connector** (driver). CBSE Class 12 specifies connecting Python with **MySQL** using the `mysql.connector` module (and many labs use the built-in `sqlite3` module). The pattern is always the same:
+
+1. **Import** the connector module.
+2. **Establish a connection** to the database.
+3. **Create a cursor** object.
+4. **Execute** SQL queries through the cursor.
+5. **Fetch** results (for `SELECT`) or **commit** changes (for `INSERT`/`UPDATE`/`DELETE`).
+6. **Close** the cursor and connection.
+
+## Interface at a glance
+
+| Concept | MySQL (`mysql.connector`) | SQLite (`sqlite3`) |
+|---|---|---|
+| Install | `pip install mysql-connector-python` | Built into Python |
+| Import | `import mysql.connector` | `import sqlite3` |
+| Connect | `mysql.connector.connect(host=..., user=..., password=..., database=...)` | `sqlite3.connect("school.db")` |
+| Cursor | `conn.cursor()` | `conn.cursor()` |
+| Placeholder | `%s` | `?` |
+| Commit | `conn.commit()` | `conn.commit()` |
+| Close | `cursor.close()`, `conn.close()` | same |
+
+## Connecting to MySQL
+
+```python
+import mysql.connector
+
+conn = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="your_password",
+    database="school"
+)
+
+if conn.is_connected():
+    print("Connected successfully!")
+
+cursor = conn.cursor()
+cursor.execute("SELECT * FROM students")
+
+for row in cursor.fetchall():
+    print(row)
+
+cursor.close()
+conn.close()
+```
+
+**Common connect parameters:** `host` (default `localhost`), `port` (default `3306`), `user`, `password`, `database`. You can connect without a database and run `CREATE DATABASE` first.
+
+## The cursor and execute()
+
+A **cursor** is a control structure that lets you execute SQL statements and traverse the result rows. `cursor.execute(query)` sends the query to the DBMS; `cursor.execute(query, params)` safely substitutes parameters.
+
+For `SELECT`, the result set is held **inside the cursor**. You can move through it only forward using the fetch methods (or iterate over the cursor).
+
+### Fetch methods
+
+| Method | Returns | Behaviour |
+|---|---|---|
+| `fetchone()` | One tuple (or `None`) | Next single row; advances cursor by one |
+| `fetchmany(size)` | List of tuples | Up to `size` next rows (default = `arraysize`) |
+| `fetchall()` | List of tuples | All remaining rows |
+| `for row in cursor:` | Each tuple | Iterates rows one at a time |
+
+```python
+cursor.execute("SELECT roll_no, name, marks FROM students ORDER BY roll_no")
+
+first = cursor.fetchone()         # (1, 'Aman Sharma', 85)
+next_two = cursor.fetchmany(2)    # [(2, 'Priya Verma', 92), (3, 'Rohan Mehta', 78)]
+rest = cursor.fetchall()          # remaining rows
+print(first, next_two, rest)
+```
+
+> **Each fetch advances the cursor.** Once `fetchall()` has consumed all rows, calling `fetchone()` returns `None` and `fetchall()` returns `[]`. Re-run `execute()` to regenerate the result set.
+
+### Checking rows affected
+
+After DML statements, `cursor.rowcount` gives the number of rows inserted, updated or deleted:
+
+```python
+cursor.execute("UPDATE students SET marks = marks + 5 WHERE class = 12")
+print(cursor.rowcount, "rows updated")
+conn.commit()
+```
+
+## DML with commit()
+
+Changes made by `INSERT`, `UPDATE` and `DELETE` are part of a **transaction**. They become permanent only after `conn.commit()`. Without commit, the DBMS may roll back the changes when the connection closes.
+
+```python
+# INSERT
+cursor.execute(
+    "INSERT INTO students (roll_no, name, class, marks) VALUES (%s, %s, %s, %s)",
+    (6, "Isha Nair", 12, 81),
+)
+print("Inserted rows:", cursor.rowcount)
+conn.commit()
+
+# UPDATE
+cursor.execute("UPDATE students SET marks = %s WHERE roll_no = %s", (84, 6))
+conn.commit()
+
+# DELETE
+cursor.execute("DELETE FROM students WHERE roll_no = %s", (6,))
+conn.commit()
+```
+
+### Parameterised queries (prepared statements)
+
+Pass values as a separate tuple/list rather than formatting them into the SQL string:
+
+```python
+roll = int(input("Enter roll number: "))
+cursor.execute("SELECT * FROM students WHERE roll_no = %s", (roll,))
+print(cursor.fetchone())
+```
+
+**Why parameterised queries?**
+
+- Prevent **SQL injection** (the value is never parsed as SQL syntax).
+- Handle quotes, dates and types automatically.
+- Make code readable and reusable.
+
+> **Single-value tuple needs a comma:** `(roll,)` is a 1-tuple; `(roll)` is just an int. For multiple values use `(name, cls, marks)`.
+
+**Never do this:**
+
+```python
+# DANGEROUS — SQL injection risk
+query = "SELECT * FROM students WHERE name = '" + name + "'"
+cursor.execute(query)
+```
+
+## Error handling and cleanup
+
+Always close cursor and connection, even if an exception occurs. Use `try ... except ... finally` (or context managers).
+
+```python
+import mysql.connector
+from mysql.connector import Error
+
+conn = cursor = None
+try:
+    conn = mysql.connector.connect(
+        host="localhost", user="root", password="pass", database="school"
+    )
+    cursor = conn.cursor()
+    cursor.execute("SELECT name, marks FROM students WHERE marks >= %s", (80,))
+    for name, marks in cursor.fetchall():
+        print(f"{name:<15} {marks}")
+except Error as e:
+    print("Database error:", e)
+finally:
+    if cursor is not None:
+        cursor.close()
+    if conn is not None and conn.is_connected():
+        conn.close()
+```
+
+Common connection errors: wrong host/user/password, database not existing (`mysql.connector.Error`), missing driver (`ModuleNotFoundError: No module named 'mysql'`). Common SQL errors raise `ProgrammingError`/`DatabaseError` (mysql) or `sqlite3.Error`.
+
+## SQLite in Python (built-in)
+
+SQLite needs no server; the whole database is a single file (or `:memory:`). This is ideal for learning and offline practice.
+
+```python
+import sqlite3
+
+conn = sqlite3.connect("school.db")     # creates the file if absent
+cursor = conn.cursor()
+
+cursor.execute("""
+    CREATE TABLE IF NOT EXISTS students (
+        roll_no INTEGER PRIMARY KEY,
+        name TEXT NOT NULL,
+        class INTEGER,
+        marks INTEGER
+    )
+""")
+
+cursor.execute(
+    "INSERT OR REPLACE INTO students VALUES (?, ?, ?, ?)",
+    (1, "Aman Sharma", 12, 85),
+)
+conn.commit()
+
+cursor.execute("SELECT name, marks FROM students ORDER BY marks DESC")
+for name, marks in cursor.fetchall():
+    print(name, marks)
+
+cursor.close()
+conn.close()
+```
+
+**Key differences for writing placeholders:** MySQL uses `%s`; SQLite uses `?` (or named placeholders like `:name`). For SQLite, DDL statements (CREATE) are transactional in Python until commit in older versions, but calling `commit()` after any changes is safe and recommended.
+
+<PyPlayground
+  title="SQLite from Python (in-memory database)"
+  code={`import sqlite3
+
+conn = sqlite3.connect(":memory:")     # in-memory database for this run
+cursor = conn.cursor()
+
+cursor.execute("""
+CREATE TABLE students (
+    roll_no INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    class INTEGER,
+    marks INTEGER
+)
+""")
+
+data = [
+    (1, "Aman Sharma", 12, 85),
+    (2, "Priya Verma", 12, 92),
+    (3, "Rohan Mehta", 11, 78),
+    (4, "Sneha Reddy", 12, 88),
+    (5, "Karan Singh", 11, 74),
+]
+cursor.executemany("INSERT INTO students VALUES (?, ?, ?, ?)", data)
+conn.commit()
+print("Rows inserted:", cursor.rowcount)
+
+# SELECT with parameterised WHERE
+cursor.execute("SELECT roll_no, name, marks FROM students WHERE marks >= ? ORDER BY marks DESC", (80,))
+print("High scorers:")
+for roll, name, marks in cursor:
+    print(f"  {roll}. {name:<12} {marks}")
+
+# fetchone / fetchmany / fetchall
+cursor.execute("SELECT name, marks FROM students ORDER BY roll_no")
+print("fetchone :", cursor.fetchone())
+print("fetchmany:", cursor.fetchmany(2))
+print("fetchall :", cursor.fetchall())
+
+# Aggregate inside SQL
+cursor.execute("SELECT class, AVG(marks) FROM students GROUP BY class")
+print("Class averages:", cursor.fetchall())
+
+# UPDATE and DELETE
+cursor.execute("UPDATE students SET marks = marks + 5 WHERE class = 12")
+print("Updated rows:", cursor.rowcount)
+cursor.execute("DELETE FROM students WHERE roll_no = ?", (5,))
+print("Deleted rows:", cursor.rowcount)
+conn.commit()
+
+cursor.execute("SELECT roll_no, name, class, marks FROM students")
+print("Final table:", cursor.fetchall())
+
+cursor.close()
+conn.close()
+print("Connection closed.")`}
+/>
+
+> **In this browser demo**, SQLite runs inside the Python sandbox in memory. When you press Run again, a fresh database is created, so changes do not persist across runs. On a real computer, `sqlite3.connect("school.db")` saves changes to the file `school.db`.
+
+## Complete menu-style program (MySQL)
+
+```python
+import mysql.connector
+
+def get_connection():
+    return mysql.connector.connect(
+        host="localhost", user="root", password="pass", database="school"
+    )
+
+def show_students(cursor):
+    cursor.execute("SELECT roll_no, name, class, marks FROM students")
+    rows = cursor.fetchall()
+    print("\nRoll  Name            Class  Marks")
+    for roll, name, cls, marks in rows:
+        print(f"{roll:<5} {name:<15} {cls:<6} {marks}")
+
+conn = get_connection()
+cursor = conn.cursor()
+
+while True:
+    print("\n1. Add student  2. View all  3. Update marks  4. Delete student  5. Exit")
+    choice = input("Enter choice: ")
+    if choice == "1":
+        roll = int(input("Roll no: "))
+        name = input("Name: ")
+        cls = int(input("Class: "))
+        marks = int(input("Marks: "))
+        try:
+            cursor.execute(
+                "INSERT INTO students VALUES (%s, %s, %s, %s)",
+                (roll, name, cls, marks),
+            )
+            conn.commit()
+            print("Student added.")
+        except mysql.connector.Error as e:
+            conn.rollback()
+            print("Failed:", e)
+    elif choice == "2":
+        show_students(cursor)
+    elif choice == "3":
+        roll = int(input("Roll no: "))
+        marks = int(input("New marks: "))
+        cursor.execute(
+            "UPDATE students SET marks = %s WHERE roll_no = %s", (marks, roll)
+        )
+        conn.commit()
+        print(cursor.rowcount, "record(s) updated.")
+    elif choice == "4":
+        roll = int(input("Roll no: "))
+        cursor.execute("DELETE FROM students WHERE roll_no = %s", (roll,))
+        conn.commit()
+        print(cursor.rowcount, "record(s) deleted.")
+    elif choice == "5":
+        break
+    else:
+        print("Invalid choice.")
+
+cursor.close()
+conn.close()
+```
+
+## Exam patterns and traps
+
+<PredictOutput
+  code={`import sqlite3
+
+conn = sqlite3.connect(":memory:")
+cur = conn.cursor()
+cur.execute("CREATE TABLE t (id INTEGER PRIMARY KEY, val INTEGER)")
+cur.execute("INSERT INTO t VALUES (1, 10)")
+cur.execute("INSERT INTO t VALUES (2, 20)")
+cur.execute("INSERT INTO t VALUES (3, 30)")
+conn.commit()
+cur.execute("SELECT val FROM t ORDER BY id")
+print(cur.fetchone())
+print(cur.fetchmany(2))
+print(cur.fetchone())
+print(cur.fetchall())`}
+  expectedOutput={`(10,)
+[(20,), (30,)]
+None
+[]`}
+  explanation="fetchone() returns the first row as a tuple (10,). fetchmany(2) returns the next two rows as a list of tuples. All rows are now consumed, so the next fetchone() returns None and fetchall() returns an empty list."
+  commonMistake="Expecting fetchone() to return an int instead of a one-element tuple, or forgetting that fetch operations consume rows."
+/>
+
+<PredictOutput
+  code={`import sqlite3
+conn = sqlite3.connect(":memory:")
+cur = conn.cursor()
+cur.execute("CREATE TABLE marks (name TEXT, score INTEGER)")
+cur.execute("INSERT INTO marks VALUES ('A', 70)")
+cur.execute("INSERT INTO marks VALUES ('B', 90)")
+conn.commit()
+cur.execute("SELECT name FROM marks WHERE score > ?", (80,))
+print(cur.fetchall())
+cur.execute("UPDATE marks SET score = score + 10 WHERE name = ?", ("A",))
+print(cur.rowcount)
+conn.commit()
+cur.execute("SELECT score FROM marks ORDER BY name")
+print(cur.fetchall())
+cur.close()
+conn.close()`}
+  expectedOutput={`[('B',)]
+1
+[(80,), (90,)]`}
+  explanation="The parameterised WHERE keeps only B (90 > 80). The UPDATE changes A's score from 70 to 80 and rowcount is 1. After commit, selecting scores ordered by name returns A's 80 then B's 90."
+  commonMistake="Using Python string concatenation with user input, or forgetting commit() — though in-memory sqlite may still show changes within the same connection before close, real MySQL requires commit()."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Forgetting `conn.commit()` after `INSERT`/`UPDATE`/`DELETE` — changes are lost when the connection closes.
+- Using `%s` placeholders with `sqlite3` (should be `?`) or `?` with MySQL (should be `%s`).
+- Passing a single value without a tuple: `cursor.execute(q, roll)` instead of `(roll,)`.
+- Calling `fetchall()` twice on the same `SELECT` and expecting rows again — the cursor is exhausted; run `execute()` again.
+- Not closing the cursor and connection, leaking resources; use `try/finally` or `with`.
+- Forgetting the database name/user/password in `mysql.connector.connect()` or not installing `mysql-connector-python`.
+- Formatting user input directly into SQL strings, allowing SQL injection.
+- Expecting `cursor.fetchone()` to return a scalar — it always returns a tuple (or `None`).
+- Confusing `cursor.rowcount` with selected row count: for `SELECT`, rowcount may be unreliable; it is mainly for DML.
+- Using `cursor.execute()` to run multiple SQL statements separated by `;` — most drivers require one statement per call (use `executescript` in sqlite3 for multiple statements).
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Write the steps/flow to connect Python with MySQL: import → connect → cursor → execute → fetch/commit → close.
+- Name the module and functions: `mysql.connector.connect()`, `cursor()`, `execute()`, `fetchone()`, `fetchmany()`, `fetchall()`, `commit()`, `close()`.
+- Predict outputs of cursor code, especially fetch sequences and parameterised queries.
+- Write programs to insert/update/delete/search student records from user input.
+- Difference between `fetchone()`, `fetchmany(n)` and `fetchall()`; between `commit()` and `rollback()`.
+- Express the reason for using parameterised queries (prevent SQL injection).
+- Error handling with `try`/`except`/`finally` and closing connections.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is a cursor? Why is it needed in Python database connectivity?</summary>
+
+A cursor is an object obtained from a connection (`conn.cursor()`) that lets you execute SQL statements and traverse the result set. It acts as a pointer over the returned rows, supporting `execute()`, `fetchone()`, `fetchmany()`, `fetchall()` and `rowcount`. Without a cursor you cannot run queries or read results through the connector.
+</details>
+
+<details>
+<summary>2. Write a Python program using mysql.connector to display all records from table <code>students(roll_no, name, class, marks)</code>.</summary>
+
+```python
+import mysql.connector
+
+conn = mysql.connector.connect(
+    host="localhost", user="root", password="pass", database="school"
+)
+cursor = conn.cursor()
+cursor.execute("SELECT roll_no, name, class, marks FROM students")
+for row in cursor.fetchall():
+    print(row)
+cursor.close()
+conn.close()
+```
+</details>
+
+<details>
+<summary>3. Differentiate between <code>fetchone()</code>, <code>fetchmany()</code> and <code>fetchall()</code>.</summary>
+
+`fetchone()` returns the next single row as a tuple, or `None` if no rows remain. `fetchmany(n)` returns a list of up to the next n rows (default size = cursor.arraysize). `fetchall()` returns a list of all remaining rows. Each call advances the cursor, so rows already fetched are not returned again.
+</details>
+
+<details>
+<summary>4. What does the following output? <code>cur.execute("SELECT name FROM students"); cur.fetchone(); print(cur.fetchall())</code> where there are 4 students.</summary>
+
+`fetchone()` consumes the first row silently. `fetchall()` then returns the remaining **3 rows** as a list of one-element tuples. If there were only 1 row, `fetchall()` would return `[]`.
+</details>
+
+<details>
+<summary>5. Write a Python program to insert a new student from user input into MySQL table `students`.</summary>
+
+```python
+import mysql.connector
+
+conn = mysql.connector.connect(host="localhost", user="root", password="pass", database="school")
+cur = conn.cursor()
+roll = int(input("Roll: "))
+name = input("Name: ")
+cls = int(input("Class: "))
+marks = int(input("Marks: "))
+try:
+    cur.execute("INSERT INTO students VALUES (%s, %s, %s, %s)", (roll, name, cls, marks))
+    conn.commit()
+    print("Inserted", cur.rowcount, "row")
+except mysql.connector.Error as e:
+    conn.rollback()
+    print("Error:", e)
+finally:
+    cur.close()
+    conn.close()
+```
+</details>
+
+<details>
+<summary>6. Why should we use <code>%s</code> placeholders instead of string concatenation for user input?</summary>
+
+Placeholders keep user input as data, never as executable SQL, preventing **SQL injection** (e.g., input like `' OR '1'='1` would break a concatenated query). They also handle quotes and special characters automatically and correctly format types, making the code safer and cleaner.
+</details>
+
+<details>
+<summary>7. What is the difference between commit() and rollback()?</summary>
+
+`commit()` permanently saves all changes of the current transaction to the database. `rollback()` undoes all uncommitted changes since the last commit (or transaction start), restoring the previous state — useful when an error occurs.
+</details>
+
+<details>
+<summary>8. Write a program to update the marks of a student with roll number 3 to 90 in SQLite (`school.db`).</summary>
+
+```python
+import sqlite3
+
+conn = sqlite3.connect("school.db")
+cur = conn.cursor()
+cur.execute("UPDATE students SET marks = ? WHERE roll_no = ?", (90, 3))
+conn.commit()
+print(cur.rowcount, "row updated")
+cur.close()
+conn.close()
+```
+</details>
+
+## Check yourself
+
+- [ ] Can you write the six steps of database connectivity from memory?
+- [ ] Do you know the connection parameters for `mysql.connector.connect()`?
+- [ ] Can you explain `execute`, `fetchone`, `fetchmany`, `fetchall`, `rowcount`, `commit`, `rollback`?
+- [ ] Can you write INSERT, UPDATE, DELETE and SELECT programs with parameterised queries?
+- [ ] Do you know the placeholder difference (`%s` vs `?`) and why SQL injection is dangerous?
+- [ ] Can you predict outputs of cursor fetch sequences?
+- [ ] Do you close connections safely with `try`/`except`/`finally`?

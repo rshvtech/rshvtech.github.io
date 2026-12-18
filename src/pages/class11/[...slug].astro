@@ -1,9 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
-import Layout from '../../layouts/NoteLayout.astro';
+import NoteLayout from '../../layouts/NoteLayout.astro';
+import { mdxComponents } from '../../components/mdx-components';
 
 export async function getStaticPaths() {
-  let notes = [];
+  let notes: any[] = [];
   try {
     notes = await getCollection('class11');
   } catch {
@@ -16,11 +17,17 @@ export async function getStaticPaths() {
 }
 
 const { note } = Astro.props;
-const { Content } = await note.render();
+const { Content, headings } = await note.render();
 ---
 
-<Layout title={note.data.title} unit={note.data.unit} class={11}>
-  <article class="prose prose-invert max-w-none" data-pagefind-body>
-    <Content />
-  </article>
-</Layout>
+<NoteLayout
+  title={note.data.title}
+  description={note.data.description}
+  class={11}
+  unit={note.data.unit}
+  topic={note.data.topic}
+  slug={note.slug}
+  headings={headings}
+>
+  <Content components={mdxComponents} />
+</NoteLayout>

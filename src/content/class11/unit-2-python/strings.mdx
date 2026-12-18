@@ -1,0 +1,384 @@
+---
+title: Strings
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Strings
+order: 7
+description: Creating strings, indexing, slicing, immutability, string operators, methods, traversal and solved string problems.
+---
+
+A **string** is an ordered sequence of characters used to store text. In Python, strings are enclosed in single quotes (`'hello'`), double quotes (`"hello"`) or triple quotes (`'''...'''` / `"""..."""`) for multi-line text. Strings are **immutable** — once created, the characters inside a string object cannot be changed.
+
+## Creating strings
+
+```python
+s1 = 'Python'
+s2 = "Computer Science"
+s3 = '''This is a
+multi-line string'''
+s4 = str(123)          # "123"
+s5 = ''                # empty string
+```
+
+### Escape sequences
+
+| Escape sequence | Meaning | Example output |
+|---|---|---|
+| `\n` | New line | `print("a\nb")` → two lines |
+| `\t` | Horizontal tab | `print("a\tb")` → `a    b` |
+| `\\` | Backslash | `print("C:\\new")` → `C:\new` |
+| `\'` / `\"` | Quote | `print("It\'s")` → `It's` |
+| `\r` | Carriage return | moves to start of line |
+| `\0` | Null character | |
+
+Raw strings treat backslashes literally: `r"C:\new\test"`.
+
+## Indexing and slicing
+
+Every character has a position called an **index**. Python uses two indexing systems:
+
+```text
+String :   P   y   t   h   o   n
+Positive:  0   1   2   3   4   5
+Negative: -6  -5  -4  -3  -2  -1
+```
+
+- `s[0]` → `'P'`
+- `s[5]` → `'n'`
+- `s[-1]` → `'n'` (last character)
+- `s[-2]` → `'o'`
+
+Accessing an index outside `-len(s)` to `len(s)-1` raises `IndexError`.
+
+### Slicing syntax
+
+```text
+s[start : stop : step]
+```
+
+- `start` is **inclusive**, `stop` is **exclusive**, `step` defaults to 1.
+- Omitting `start` begins at index 0; omitting `stop` goes to the end.
+- A negative step reverses direction.
+
+| Slice (s = "Python") | Result | Reason |
+|---|---|---|
+| `s[1:4]` | `yth` | indices 1, 2, 3 |
+| `s[:3]` | `Pyt` | from start to index 2 |
+| `s[3:]` | `hon` | index 3 to end |
+| `s[:]` | `Python` | full copy |
+| `s[-3:]` | `hon` | last three characters |
+| `s[:-3]` | `Pyt` | all but last three |
+| `s[::2]` | `Pto` | every second character |
+| `s[::-1]` | `nohtyP` | reversed string |
+| `s[5:1:-1]` | `noht` | reverse from index 5 down to 2 |
+
+Out-of-range slice bounds do **not** raise errors — Python simply returns what is available: `s[2:100]` → `"thon"`.
+
+<PyPlayground
+  title="Indexing and slicing explorer"
+  code={`s = "Python"
+print("s      :", s)
+print("s[0]   :", s[0], "| s[-1] :", s[-1])
+print("s[1:4] :", s[1:4])
+print("s[:3]  :", s[:3])
+print("s[3:]  :", s[3:])
+print("s[-3:] :", s[-3:])
+print("s[::2] :", s[::2])
+print("s[::-1]:", s[::-1])
+print("len(s) :", len(s))`}
+/>
+
+## String operators
+
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `+` | Concatenation | `"Py" + "thon"` | `"Python"` |
+| `*` | Repetition | `"ab" * 3` | `"ababab"` |
+| `in` | Membership | `"th" in "Python"` | `True` |
+| `not in` | Non-membership | `"z" not in "Python"` | `True` |
+| `==`, `!=` | Equality | `"abc" == "abc"` | `True` |
+| `<`, `>` | Lexicographic comparison (ASCII/Unicode) | `"apple" < "banana"` | `True` |
+
+```python
+print("A" < "a")          # True (uppercase letters have smaller ASCII codes)
+print("abc" < "abd")      # True
+print("ab" < "abc")       # True (shorter prefix is smaller)
+```
+
+### Immutability in action
+
+```python
+s = "hello"
+s[0] = "H"          # TypeError: 'str' object does not support item assignment
+s = "H" + s[1:]     # works: creates a new string "Hello"
+```
+
+All string methods **return a new string**; they never modify the original.
+
+## Traversing a string
+
+Two ways to visit every character:
+
+```python
+s = "code"
+for ch in s:              # direct iteration
+    print(ch, end="-")    # c-o-d-e-
+
+for i in range(len(s)):   # index-based iteration
+    print(i, s[i])
+```
+
+Use index-based traversal when you need both the position and the character (e.g., finding the first vowel).
+
+## String methods reference
+
+| Method | Purpose | Example |
+|---|---|---|
+| `upper()` | All uppercase | `"Py".upper()` → `"PY"` |
+| `lower()` | All lowercase | `"Py".lower()` → `"py"` |
+| `title()` | Capitalise first letter of each word | `"hello world".title()` → `"Hello World"` |
+| `capitalize()` | Capitalise first character only | `"hello world".capitalize()` → `"Hello world"` |
+| `swapcase()` | Swap case of each character | `"Py".swapcase()` → `"pY"` |
+| `strip()` | Remove leading/trailing whitespace | `"  hi  ".strip()` → `"hi"` |
+| `lstrip()` / `rstrip()` | Remove left / right whitespace | |
+| `split()` | Split into list of words (default: whitespace) | `"a b c".split()` → `['a','b','c']` |
+| `split(sep)` | Split using separator | `"a,b,c".split(",")` → `['a','b','c']` |
+| `join(iterable)` | Join strings with separator | `"-".join(["a","b"])` → `"a-b"` |
+| `replace(old, new)` | Replace all occurrences | `"mice".replace("i", "o")` → `"moce"` |
+| `find(sub)` | First index or `-1` | `"banana".find("na")` → `2` |
+| `rfind(sub)` | Last index or `-1` | `"banana".rfind("na")` → `4` |
+| `index(sub)` | First index or `ValueError` | `"banana".index("na")` → `2` |
+| `count(sub)` | Number of non-overlapping occurrences | `"banana".count("na")` → `2` |
+| `startswith(prefix)` | Check prefix | `"Python".startswith("Py")` → `True` |
+| `endswith(suffix)` | Check suffix | `"file.py".endswith(".py")` → `True` |
+| `isalpha()` | All characters letters? | `"abc".isalpha()` → `True` |
+| `isdigit()` | All characters digits? | `"123".isdigit()` → `True` |
+| `isalnum()` | Letters or digits only? | `"abc123".isalnum()` → `True` |
+| `isspace()` | All whitespace? | `"  \t".isspace()` → `True` |
+| `islower()` / `isupper()` | Case check (needs at least one cased letter) | `"abc".islower()` → `True` |
+| `zfill(width)` | Pad with zeros on the left | `"7".zfill(3)` → `"007"` |
+| `center(w, ch)` | Centre in width w using fill char | `"hi".center(6, "*")` → `"**hi**"` |
+| `ljust()` / `rjust()` | Left/right justify in width | |
+
+> **Important:** `find()` returns `-1` if not found, while `index()` raises `ValueError`. Both work for substrings. `split()` with no argument splits on any whitespace and collapses multiple spaces; `split(" ")` preserves empty strings.
+
+<PyPlayground
+  title="String methods showcase"
+  code={`text = "  Python Programming  "
+clean = text.strip()
+
+print("Original :", repr(text))
+print("Stripped :", repr(clean))
+print("Upper    :", clean.upper())
+print("Title    :", "hello world".title())
+print("Swapcase :", "PyThOn".swapcase())
+print("Split    :", clean.split())
+print("Join     :", "-".join(clean.split()))
+print("Replace  :", clean.replace("Python", "CBSE"))
+print("Find 'gra':", clean.find("gra"))
+print("Count 'm' :", clean.count("m"))
+print("Starts   :", clean.startswith("Python"))
+print("Zfill    :", "7".zfill(3))
+print("Alnum    :", "abc123".isalnum(), "|", "abc 123".isalnum())`}
+/>
+
+## Worked string programs
+
+### Palindrome check
+
+```python
+word = "Madam"
+clean = word.lower()
+if clean == clean[::-1]:
+    print(word, "is a palindrome")
+else:
+    print(word, "is not a palindrome")
+```
+
+For a sentence, strip spaces and punctuation first: `clean = "".join(ch.lower() for ch in sentence if ch.isalnum())`.
+
+### Count vowels, consonants, digits and spaces
+
+```python
+s = "Python 3 is fun to learn!"
+vowels = consonants = digits = spaces = 0
+for ch in s:
+    if ch.isalpha():
+        if ch.lower() in "aeiou":
+            vowels += 1
+        else:
+            consonants += 1
+    elif ch.isdigit():
+        digits += 1
+    elif ch.isspace():
+        spaces += 1
+print(vowels, consonants, digits, spaces)   # 6 12 1 5
+```
+
+### Reverse words in a sentence
+
+```python
+sentence = "Python is fun"
+words = sentence.split()
+print(" ".join(words[::-1]))       # fun is Python
+print(" ".join(w[::-1] for w in words))   # nohtyP si nuf
+```
+
+### Character frequency
+
+```python
+text = "banana"
+freq = {}
+for ch in text:
+    freq[ch] = freq.get(ch, 0) + 1
+print(freq)       # {'b': 1, 'a': 3, 'n': 2}
+```
+
+<PyPlayground
+  title="String analysis in action"
+  code={`sentence = "Python 3 is fun to learn!"
+
+vowels = consonants = digits = spaces = others = 0
+for ch in sentence:
+    if ch.isalpha():
+        if ch.lower() in "aeiou":
+            vowels += 1
+        else:
+            consonants += 1
+    elif ch.isdigit():
+        digits += 1
+    elif ch.isspace():
+        spaces += 1
+    else:
+        others += 1
+
+print("Vowels    :", vowels)
+print("Consonants:", consonants)
+print("Digits    :", digits)
+print("Spaces    :", spaces)
+print("Others    :", others)
+
+# Palindrome (ignoring case and spaces)
+word = "Never odd or even"
+clean = word.replace(" ", "").lower()
+print(word, "->", "Palindrome" if clean == clean[::-1] else "Not palindrome")`}
+/>
+
+## String formatting
+
+| Method | Example | Output |
+|---|---|---|
+| f-string | `f"{name} is {age}"` | `Aarav is 16` |
+| Format spec | `f"{3.14159:.2f}"` | `3.14` |
+| Alignment | `f"{'Hi':<5}\|"` | `Hi   \|` |
+| Center | `f"{'Hi':*^6}"` | `**Hi**` |
+| Percent | `"%s has %d marks" % ("Aman", 88)` | `Aman has 88 marks` |
+| `.format()` | `"{} {}".format("Hello", "World")` | `Hello World` |
+
+`%` formatting placeholders: `%s` string, `%d` integer, `%f` float, `%.2f` float with 2 decimals, `%%` literal percent sign.
+
+## Predict the output
+
+<PredictOutput
+  code={`s = "Computer Science"
+print(s[3:8])
+print(s[-7:-1])
+print(s[::-1][:6])
+print(s.find("Sci"), s.find("xyz"))
+print("sci" in s, "Sci" in s)`}
+  expectedOutput="puter
+Scienc
+ecneic
+9 -1
+False True"
+  explanation="s[3:8] takes indices 3..7 → 'puter'. s[-7:-1] has indices 9..14 → 'Scienc'. Reversing s gives 'ecneicS retupmoC'; taking [:6] gives 'ecneic'. 'Sci' starts at index 9, 'xyz' is absent so find returns -1. Membership is case-sensitive."
+  commonMistake="Including the stop index, or forgetting that string search/membership is case-sensitive."
+/>
+
+<PredictOutput
+  code={`a = "Python"
+b = a
+a = a + "!"
+print(a, b)
+print(a[0], a[-6])
+print(len(a), a.count("!"))`}
+  expectedOutput="Python! Python
+P y
+7 1"
+  explanation="Strings are immutable: a + '!' creates a new string 'Python!' bound to a, while b still refers to 'Python'. In the new 7-character string, a[0] is 'P' and a[-6] counts back six places from the end to 'y'. len counts characters, count counts occurrences."
+  commonMistake="Thinking b also becomes 'Python!' — that would only happen for a mutable object."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Trying to change a string in place: `s[0] = 'H'` raises `TypeError`. Build a new string instead.
+- Assuming slicing changes the original string — it returns a new string.
+- Forgetting that boundaries are inclusive–exclusive (`[start:stop)`).
+- Using `find()` and expecting an exception; it returns `-1`. `index()` raises `ValueError`.
+- Using `split(" ")` instead of `split()` on text with multiple spaces — it creates empty strings.
+- Comparing a character with `"aeiou"` using `in` on the wrong side: use `if ch in "aeiou"`.
+- Using `+` with a non-string (`"Age: " + 16`) → `TypeError`; convert with `str(16)` or use an f-string.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Slicing with positive and negative indices, including step and reverse (`[::-1]`).
+- Output of string methods — especially `split()`, `join()`, `find()`, `replace()`, `strip()`, `count()`.
+- Write programs: palindrome, vowels/consonants/digits count, frequency, reverse words, string pattern.
+- Remember strings are **immutable** and iterable.
+- Know the difference between `find()` and `index()`.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Predict the output: <code>s = "abcdef"; print(s[1:5:2], s[-2:], s[:2], s[10:])</code></summary>
+
+`s[1:5:2]`: indices 1, 3 → `'bd'`. `s[-2:]`: last two → `'ef'`. `s[:2]` → `'ab'`. `s[10:]` is out of range → `''` (empty string, no error). Output: `bd ef ab `.
+</details>
+
+<details>
+<summary>2. Write a program to count the frequency of a given character in a string without using count().</summary>
+
+```python
+s = "mississippi"
+ch = "s"
+total = 0
+for c in s:
+    if c == ch:
+        total += 1
+print(ch, "occurs", total, "times")
+```
+</details>
+
+<details>
+<summary>3. Write a program to print the words of a sentence in reverse order.</summary>
+
+```python
+s = "I love Python programming"
+words = s.split()
+print(" ".join(words[::-1]))     # programming Python love I
+```
+</details>
+
+<details>
+<summary>4. Differentiate between <code>find()</code> and <code>index()</code>.</summary>
+
+Both return the index of the first occurrence of a substring. If the substring is not found, `find()` returns `-1`, whereas `index()` raises a `ValueError`. Example: `"hello".find("z")` → `-1`; `"hello".index("z")` → ValueError.
+</details>
+
+<details>
+<summary>5. What does <code>"  hello  ".strip().upper()</code> return?</summary>
+
+`"HELLO"` — `strip()` removes leading/trailing spaces and `upper()` converts to uppercase. Method calls are chained left to right, with each call returning a new string.
+</details>
+
+## Check yourself
+
+- [ ] Can you slice a string with start, stop and step, including negative values?
+- [ ] Can you list and use at least 12 string methods?
+- [ ] Can you write palindrome, frequency and vowel-count programs from memory?
+- [ ] Do you know why `s[0] = 'x'` fails?
+- [ ] Can you name the escape sequences `\n`, `\t`, `\\`?

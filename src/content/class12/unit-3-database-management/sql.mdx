@@ -1,0 +1,546 @@
+---
+title: Structured Query Language (SQL)
+class: 12
+unit: Unit 3 · Database Management
+topic: SQL
+order: 14
+description: Complete SQL for CBSE Class 12 — DDL/DML commands, constraints, SELECT with WHERE/ordering/aggregates/grouping/joins, functions, subqueries, updates and deletions.
+---
+
+**SQL (Structured Query Language)** is the standard language for creating, manipulating and querying relational databases. It is declarative: you describe **what** data you want and the DBMS decides how to fetch it. CBSE Class 12 tests SQL syntax, query output prediction, and writing queries against given tables (often `Student`, `Teachers`, `Scores`).
+
+> SQL keywords are case-insensitive (`select` = `SELECT`), but uppercase keywords and readable formatting are conventional in exams.
+
+## SQL command categories
+
+| Category | Commands | Purpose |
+|---|---|---|
+| **DDL** — Data Definition Language | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` | Define and change database/table structure |
+| **DML** — Data Manipulation Language | `INSERT`, `UPDATE`, `DELETE` | Change the data in tables |
+| **DQL** — Data Query Language | `SELECT` | Retrieve data |
+| **TCL** — Transaction Control | `COMMIT`, `ROLLBACK`, `SAVEPOINT` | Control transactions |
+| **DCL** — Data Control | `GRANT`, `REVOKE` | Manage access rights |
+
+**DDL vs DML:** DDL changes the schema (structure), DML changes the instance (rows). `TRUNCATE` removes all rows but keeps the table structure (DDL); `DELETE` removes rows with optional `WHERE` (DML).
+
+## Common SQL data types
+
+| Type | Description |
+|---|---|
+| `CHAR(n)` | Fixed-length string of exactly n characters (padded with spaces) |
+| `VARCHAR(n)` | Variable-length string up to n characters |
+| `TEXT` | Long text/string |
+| `INT` / `INTEGER` | Whole numbers |
+| `DECIMAL(p, s)` / `NUMERIC(p, s)` | Exact number with p total digits and s after the decimal point (e.g., `DECIMAL(5,2)` allows 999.99) |
+| `FLOAT` / `DOUBLE` | Approximate floating-point numbers |
+| `DATE` | Date in `YYYY-MM-DD` format |
+| `BOOLEAN` | True/false |
+
+## DDL: creating and modifying tables
+
+```sql
+CREATE DATABASE school;
+
+CREATE TABLE students (
+  roll_no INTEGER PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  class INTEGER DEFAULT 11,
+  marks INTEGER CHECK (marks BETWEEN 0 AND 100)
+);
+```
+
+### Constraints
+
+| Constraint | Meaning |
+|---|---|
+| `PRIMARY KEY` | Uniquely identifies each row; NOT NULL + UNIQUE |
+| `FOREIGN KEY ... REFERENCES` | Links to primary key of another table; enforces referential integrity |
+| `UNIQUE` | No duplicate values allowed (NULLs generally allowed) |
+| `NOT NULL` | Value cannot be omitted/NULL |
+| `DEFAULT` | Value used when none supplied |
+| `CHECK` | Restricts values with a condition |
+
+```sql
+CREATE TABLE scores (
+  score_id INTEGER PRIMARY KEY,
+  roll_no INTEGER,
+  subject VARCHAR(20),
+  score INTEGER CHECK (score >= 0 AND score <= 100),
+  FOREIGN KEY (roll_no) REFERENCES students(roll_no)
+);
+```
+
+### ALTER TABLE
+
+```sql
+ALTER TABLE students ADD phone VARCHAR(15);
+ALTER TABLE students MODIFY name VARCHAR(60) NOT NULL;   -- MySQL syntax
+ALTER TABLE students DROP COLUMN phone;
+ALTER TABLE students ADD PRIMARY KEY (roll_no);          -- if not already defined
+```
+
+### DROP and TRUNCATE
+
+```sql
+TRUNCATE TABLE students;   -- deletes all rows, structure remains
+DROP TABLE scores;         -- removes the table completely
+DROP DATABASE school;      -- removes the whole database
+```
+
+> **TRUNCATE vs DELETE vs DROP:** `DELETE` removes selected/all rows (DML, can have `WHERE`, usually rollback-able); `TRUNCATE` removes all rows quickly and resets auto-increment (DDL); `DROP` deletes the table definition too.
+
+## DML: inserting, updating and deleting data
+
+### INSERT INTO
+
+```sql
+-- Insert specific columns (others get NULL/default)
+INSERT INTO students (roll_no, name, class, marks)
+VALUES (6, 'Isha Nair', 12, 81);
+
+-- Insert multiple rows
+INSERT INTO students VALUES
+  (7, 'Vikram Rao', 12, 65),
+  (8, 'Meera Das', 11, 90);
+
+-- Copy rows from another table/query
+INSERT INTO toppers (roll_no, name, marks)
+SELECT roll_no, name, marks FROM students WHERE marks >= 90;
+```
+
+### UPDATE
+
+```sql
+UPDATE students
+SET marks = marks + 5
+WHERE class = 11;
+
+-- Update multiple columns
+UPDATE students
+SET class = 12, marks = 80
+WHERE roll_no = 5;
+```
+
+> **Never omit `WHERE`** unless every row should change: `UPDATE students SET marks = 0;` sets **all** marks to 0.
+
+### DELETE
+
+```sql
+DELETE FROM students WHERE marks < 35;   -- removes failing students
+DELETE FROM students;                    -- removes ALL rows, structure remains
+```
+
+## DQL: the SELECT statement
+
+Basic syntax (written in logical order):
+
+```text
+SELECT   [DISTINCT] columns | expressions | *
+FROM     table_name [alias]
+WHERE    row_condition
+GROUP BY columns
+HAVING   group_condition
+ORDER BY columns [ASC | DESC]
+LIMIT    n [OFFSET m];
+```
+
+**Execution order (conceptual):** `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`.
+
+The seeded practice database has:
+
+- `students(roll_no, name, class, marks)` — Aman 12 85, Priya 12 92, Rohan 11 78, Sneha 12 88, Karan 11 74
+- `teachers(teacher_id, name, subject, department)` — 101 Raghav CS, 102 Anjali Maths, 103 Kavita English
+- `scores(score_id, roll_no, subject, score)` — 5 rows linking students to subject scores
+
+<SqlPlayground
+  title="Explore the seeded students table"
+  query={`SELECT roll_no, name, class, marks
+FROM students
+ORDER BY marks DESC;`}
+/>
+
+### Selecting columns and expressions
+
+```sql
+SELECT * FROM students;
+SELECT name, marks FROM students;
+SELECT name, marks + 5 AS bonus_marks FROM students;
+SELECT DISTINCT class FROM students;
+```
+
+- `*` selects all columns.
+- `AS` gives an alias to a column or expression (use quotes if it contains spaces).
+- `DISTINCT` removes duplicate result rows.
+
+### WHERE clause and operators
+
+| Operator | Meaning | Example |
+|---|---|---|
+| `=`, `!=` / `<>` | Equal, not equal | `class = 12` |
+| `<`, `<=`, `>`, `>=` | Comparison | `marks >= 80` |
+| `BETWEEN a AND b` | Inclusive range | `marks BETWEEN 75 AND 90` |
+| `IN (list)` | Matches any value in list | `class IN (11, 12)` |
+| `NOT IN` | Matches none in list | `name NOT IN ('Aman Sharma')` |
+| `LIKE` | Pattern match (`%` = any sequence, `_` = one char) | `name LIKE 'A%'` |
+| `IS NULL` / `IS NOT NULL` | Test missing value (never use `= NULL`) | `marks IS NOT NULL` |
+| `AND`, `OR`, `NOT` | Combine conditions | `class = 12 AND marks >= 85` |
+
+```sql
+SELECT name, marks FROM students WHERE marks BETWEEN 75 AND 90;
+SELECT name FROM students WHERE name LIKE 'P%';
+SELECT name, class FROM students WHERE class IN (11, 12) AND marks > 80;
+SELECT name FROM students WHERE name LIKE '_ohan%';   -- second letter 'o'
+```
+
+> **LIKE wildcards:** `%` matches zero or more characters, `_` matches exactly one character. For a literal `%` or `_`, use `ESCAPE`. In some DBMS string comparisons are case-insensitive; in SQLite `LIKE` is case-insensitive for ASCII by default.
+
+### ORDER BY and LIMIT
+
+```sql
+SELECT name, marks FROM students ORDER BY marks DESC;             -- highest first
+SELECT name, class, marks FROM students ORDER BY class ASC, marks DESC;  -- two keys
+SELECT name, marks FROM students ORDER BY marks DESC LIMIT 2;    -- top 2 (MySQL/SQLite/PostgreSQL)
+```
+
+`ORDER BY` defaults to ascending (`ASC`); tie-break by a second column when the first has duplicates.
+
+### Aggregate functions
+
+Aggregate functions compute one value over a group of rows:
+
+| Function | Returns |
+|---|---|
+| `COUNT(*)` / `COUNT(col)` | Number of rows / number of non-NULL values in col |
+| `SUM(col)` | Total of numeric values |
+| `AVG(col)` | Average of numeric values |
+| `MIN(col)` | Smallest value |
+| `MAX(col)` | Largest value |
+
+**NULL handling:** `COUNT(*)` counts all rows; `COUNT(col)`, `SUM`, `AVG`, `MIN`, `MAX` ignore NULLs. `AVG` divides by the count of non-NULL values.
+
+```sql
+SELECT COUNT(*) AS total_students,
+       SUM(marks) AS total_marks,
+       AVG(marks) AS average_marks,
+       MIN(marks) AS lowest,
+       MAX(marks) AS highest
+FROM students;
+```
+
+> **Aliases matter:** columns computed with aggregate functions need aliases for readability; **you cannot use an aggregate function directly in `WHERE`** (use `HAVING` after grouping).
+
+### GROUP BY and HAVING
+
+`GROUP BY` partitions rows into groups sharing the same column value; aggregate functions then produce one result row per group.
+
+```sql
+SELECT class, COUNT(*) AS students, AVG(marks) AS avg_marks, MAX(marks) AS topper_marks
+FROM students
+GROUP BY class;
+
+SELECT class, AVG(marks) AS avg_marks
+FROM students
+GROUP BY class
+HAVING AVG(marks) >= 80;
+```
+
+**WHERE vs HAVING:**
+
+| Basis | WHERE | HAVING |
+|---|---|---|
+| Filters | Individual rows | Groups after `GROUP BY` |
+| Runs | Before grouping | After grouping |
+| Aggregate allowed? | No | Yes (e.g., `HAVING COUNT(*) > 2`) |
+
+<SqlPlayground
+  title="GROUP BY, aggregates and HAVING"
+  query={`SELECT class,
+       COUNT(*) AS students,
+       ROUND(AVG(marks), 2) AS avg_marks,
+       MIN(marks) AS lowest,
+       MAX(marks) AS highest
+FROM students
+GROUP BY class
+HAVING AVG(marks) > 75
+ORDER BY avg_marks DESC;`}
+/>
+
+**Query execution reasoning:** for `WHERE class = 12` with `GROUP BY class` and `HAVING COUNT(*) > 1`: first exclude non-12 rows (`WHERE`), then group the remaining rows, then keep groups satisfying the count condition (`HAVING`).
+
+### Joins — querying related tables
+
+The `scores` table references `students.roll_no`. To display data from both tables, **join** them.
+
+```sql
+-- Inner join: only rows matching in both tables
+SELECT s.name, sc.subject, sc.score
+FROM students AS s
+INNER JOIN scores AS sc ON s.roll_no = sc.roll_no;
+
+-- JOIN is the same as INNER JOIN
+SELECT s.name, sc.subject, sc.score
+FROM students s
+JOIN scores sc ON s.roll_no = sc.roll_no
+WHERE sc.score >= 80;
+
+-- LEFT JOIN: all students, NULLs where no score record exists
+SELECT s.name, sc.subject, sc.score
+FROM students s
+LEFT JOIN scores sc ON s.roll_no = sc.roll_no;
+```
+
+| Join type | Returns |
+|---|---|
+| `INNER JOIN` | Only rows with matching values in both tables |
+| `LEFT JOIN` | All rows from left table + matches from right; unmatched right columns are NULL |
+| `RIGHT JOIN` | All rows from right table + matches from left |
+| `FULL OUTER JOIN` | All rows from both tables (not directly supported by MySQL/SQLite) |
+| `CROSS JOIN` | Cartesian product (every row of A with every row of B) |
+
+**Old-style join syntax:** `SELECT ... FROM students s, scores sc WHERE s.roll_no = sc.roll_no;` — works but explicit `JOIN ... ON` is recommended.
+
+**GROUP BY with join:** average score per subject:
+
+```sql
+SELECT sc.subject, ROUND(AVG(sc.score), 2) AS avg_score, COUNT(*) AS attempts
+FROM scores sc
+GROUP BY sc.subject;
+```
+
+### Subqueries
+
+A subquery is a query nested inside another query.
+
+```sql
+-- Students scoring above the class average
+SELECT name, marks FROM students
+WHERE marks > (SELECT AVG(marks) FROM students);
+
+-- Students whose roll number appears in scores
+SELECT name FROM students
+WHERE roll_no IN (SELECT roll_no FROM scores WHERE subject = 'SQL');
+
+-- Highest scorer(s) using a subquery
+SELECT name, marks FROM students
+WHERE marks = (SELECT MAX(marks) FROM students);
+```
+
+> Note: `SELECT name, marks FROM students WHERE marks = MAX(marks)` fails because aggregate functions cannot appear in `WHERE` like that — use a subquery or `ORDER BY marks DESC LIMIT 1`.
+
+### Built-in functions
+
+| Category | Function | Example |
+|---|---|---|
+| String | `UPPER(s)` / `UCASE(s)` | `UPPER(name)` → `AMAN SHARMA` |
+| | `LOWER(s)` / `LCASE(s)` | `LOWER('SQL')` → `sql` |
+| | `LENGTH(s)` | `LENGTH('Python')` → `6` |
+| | `CONCAT(a, b, ...)` | `CONCAT(name, ' - ', class)` |
+| | `SUBSTR(s, pos, len)` / `SUBSTRING(s, pos, len)` | `SUBSTR('Computer', 1, 4)` → `Comp` (1-based) |
+| | `INSTR(s, sub)` | `INSTR('database', 'base')` → `5` |
+| | `TRIM(s)` / `LTRIM` / `RTRIM` | Remove spaces |
+| | `REPLACE(s, old, new)` | Replace substring |
+| Numeric | `ROUND(x, n)` | `ROUND(88.456, 1)` → `88.5` |
+| | `ABS(x)` | `ABS(-7)` → `7` |
+| | `POWER(x, y)` / `MOD(x, y)` | `POWER(2, 3)` → `8` |
+| | `CEIL(x)` / `CEILING(x)`, `FLOOR(x)` | Round up / down |
+| Date (MySQL) | `CURDATE()`, `NOW()` | Current date / date-time |
+| | `YEAR(date)`, `MONTH(date)`, `DAY(date)` | Extract parts |
+| | `DATE_FORMAT(date, fmt)` | Format date |
+| Null | `IFNULL(x, value)` / `COALESCE(a, b, ...)` | Replace NULL with fallback |
+
+**Important:** SQL string positions in `SUBSTR`/`INSTR` are **1-based**, unlike Python's 0-based indexing. MySQL uses `SUBSTRING`/`MID`, `LENGTH` returns bytes while `CHAR_LENGTH` returns characters — for ASCII text they match.
+
+<SqlPlayground
+  title="String functions and pattern matching"
+  query={`SELECT name,
+       UPPER(name) AS upper_name,
+       LENGTH(name) AS name_length,
+       SUBSTR(name, 1, INSTR(name, ' ') - 1) AS first_name,
+       CASE
+         WHEN marks >= 90 THEN 'A1'
+         WHEN marks >= 80 THEN 'A2'
+         WHEN marks >= 70 THEN 'B1'
+         ELSE 'Needs improvement'
+       END AS grade
+FROM students
+WHERE name LIKE '%a%'
+ORDER BY name;`}
+/>
+
+### CASE expression
+
+```sql
+SELECT name, marks,
+       CASE
+         WHEN marks >= 90 THEN 'Outstanding'
+         WHEN marks >= 80 THEN 'Excellent'
+         WHEN marks >= 60 THEN 'Good'
+         ELSE 'Practice more'
+       END AS remark
+FROM students;
+```
+
+`CASE` evaluates conditions in order and returns the result of the first true condition.
+
+## Output-prediction traps
+
+<PredictOutput
+  code={`SELECT COUNT(*), COUNT(marks), AVG(marks), SUM(marks)
+FROM students
+WHERE class = 12;`}
+  expectedOutput="3 3 88.33333333333333 265"
+  explanation="Class 12 has Aman 85, Priya 92, Sneha 88: three rows, sum = 265, average = 265 / 3 = 88.333... COUNT(*) counts rows; COUNT(marks) counts non-NULL marks (all three are non-NULL)."
+  commonMistake="Forgetting that WHERE filters rows BEFORE aggregate functions are computed, so averages include only Class 12 students."
+/>
+
+<PredictOutput
+  code={`SELECT class, COUNT(*) AS total
+FROM students
+GROUP BY class
+HAVING total > 2;`}
+  expectedOutput="12 3"
+  explanation="Rows are grouped by class: class 11 has 2 students (Rohan, Karan), class 12 has 3 (Aman, Priya, Sneha). HAVING keeps only groups with count > 2, so only class 12 with total 3 is returned. (MySQL/SQLite allow using the alias 'total' in HAVING.)"
+  commonMistake="Using WHERE COUNT(*) > 2, which raises an error — aggregate filtering belongs in HAVING."
+/>
+
+<PredictOutput
+  code={`SELECT name, marks
+FROM students
+WHERE name LIKE 'P%' OR marks BETWEEN 74 AND 78
+ORDER BY marks DESC;`}
+  expectedOutput="Priya Verma 92
+Rohan Mehta 78
+Karan Singh 74"
+  explanation="'P%' matches Priya Verma (92). BETWEEN 74 AND 78 is inclusive and matches Rohan (78) and Karan (74). Results are sorted by marks descending: 92, 78, 74."
+  commonMistake="Thinking BETWEEN excludes the endpoints, or applying ORDER BY before WHERE."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Using `=` / `!=` with NULL (`marks = NULL`) instead of `IS NULL` / `IS NOT NULL`.
+- Putting an aggregate function in `WHERE` (`WHERE COUNT(*) > 2`) instead of `HAVING`.
+- Omitting `GROUP BY` when selecting a mix of normal columns and aggregate functions (most DBMS error out).
+- Forgetting the `ON` condition in a join, producing a Cartesian product.
+- Omitting `WHERE` in `UPDATE` or `DELETE`, modifying/deleting every row.
+- Confusing `DELETE FROM table` (keeps structure) with `DROP TABLE` (removes table).
+- Mixing up `CHAR` (fixed length, padded) and `VARCHAR` (variable length, max length).
+- Using double quotes for string literals in standard SQL — use single quotes `'text'` (double quotes usually denote identifiers).
+- Writing 0-based `SUBSTR(s, 0, 3)` thinking it is like Python slicing — SQL positions start at 1.
+- Using `ORDER BY` before `WHERE` in written query syntax — clause order matters.
+- Forgetting `DISTINCT` when listing repeated values, or expecting it to apply to only one column.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Write queries using `SELECT`, `WHERE`, `BETWEEN`, `IN`, `LIKE` (`%` and `_`), `IS NULL`, `AND/OR/NOT`, `ORDER BY`.
+- Aggregate functions with `GROUP BY` and `HAVING`; interpret results.
+- `CREATE TABLE` with primary key, foreign key, NOT NULL, UNIQUE, DEFAULT and CHECK constraints.
+- `INSERT`, `UPDATE`, `DELETE`; `ALTER TABLE` (add/modify/drop column).
+- Joins between two tables (often `Student`/`Scores` or `Employee`/`Department`).
+- Difference between DDL and DML; `DELETE` vs `TRUNCATE` vs `DROP`; `WHERE` vs `HAVING`; `CHAR` vs `VARCHAR`; primary vs foreign key.
+- String functions (`UPPER`, `LOWER`, `LENGTH`, `SUBSTR`, `INSTR`), `ROUND`, `CASE`.
+- Output prediction and error spotting (missing `WHERE`, misplaced aggregate, wrong quotes).
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Write SQL to display the names of all students in Class 12, in descending order of marks.</summary>
+
+```sql
+SELECT name FROM students
+WHERE class = 12
+ORDER BY marks DESC;
+```
+
+Result order: Priya Verma (92), Sneha Reddy (88), Aman Sharma (85).
+</details>
+
+<details>
+<summary>2. Find the class-wise average marks and count of students, only for classes with average above 80.</summary>
+
+```sql
+SELECT class, COUNT(*) AS students, AVG(marks) AS average
+FROM students
+GROUP BY class
+HAVING AVG(marks) > 80;
+```
+
+Class 12: 3 students, average 88.33 (class 11 average is 76.0, excluded).
+</details>
+
+<details>
+<summary>3. Display each student's name and their subject scores using the students and scores tables.</summary>
+
+```sql
+SELECT s.name, sc.subject, sc.score
+FROM students s
+JOIN scores sc ON s.roll_no = sc.roll_no
+ORDER BY s.name, sc.subject;
+```
+</details>
+
+<details>
+<summary>4. Write SQL to create a table <code>library(book_id, title, author, price)</code> with a primary key, a NOT NULL title and a CHECK that price is greater than 0.</summary>
+
+```sql
+CREATE TABLE library (
+  book_id INTEGER PRIMARY KEY,
+  title VARCHAR(80) NOT NULL,
+  author VARCHAR(50),
+  price DECIMAL(6, 2) CHECK (price > 0)
+);
+```
+</details>
+
+<details>
+<summary>5. What is the difference between WHERE and HAVING? Give a small example.</summary>
+
+`WHERE` filters individual rows before grouping and cannot contain aggregate functions. `HAVING` filters groups after `GROUP BY` and can use aggregate functions. Example: `SELECT class, COUNT(*) FROM students WHERE marks >= 70 GROUP BY class HAVING COUNT(*) >= 2;` first keeps rows with marks ≥ 70, then groups, then keeps groups with at least 2 such students.
+</details>
+
+<details>
+<summary>6. Predict the output: <code>SELECT name FROM students WHERE name LIKE '_o%';</code></summary>
+
+`Rohan Mehta`. `_` matches exactly one character (R), then `o`, then `%` matches any characters (`han Mehta`). Aman, Priya, Sneha and Karan do not have 'o' as their second letter.
+</details>
+
+<details>
+<summary>7. A table has rows: (1, 'A', NULL), (2, 'B', 80), (3, 'C', 90). What do <code>COUNT(*)</code>, <code>COUNT(marks)</code> and <code>AVG(marks)</code> return?</summary>
+
+`COUNT(*)` = 3 (counts all rows), `COUNT(marks)` = 2 (ignores NULL), `AVG(marks)` = (80 + 90) / 2 = 85. AVG ignores the NULL rather than treating it as zero.
+</details>
+
+<details>
+<summary>8. What will <code>UPDATE students SET class = 11;</code> do?</summary>
+
+It updates the `class` of **every row** in the `students` table to 11 because there is no `WHERE` clause. All 5 students become Class 11.
+</details>
+
+<details>
+<summary>9. Write a query to display students whose marks are above the overall average.</summary>
+
+```sql
+SELECT name, marks FROM students
+WHERE marks > (SELECT AVG(marks) FROM students)
+ORDER BY marks DESC;
+```
+</details>
+
+<details>
+<summary>10. Differentiate DELETE, TRUNCATE and DROP.</summary>
+
+`DELETE` is DML and removes rows selected by an optional `WHERE` clause, keeping the table structure; it can often be rolled back. `TRUNCATE` is DDL and quickly deletes all rows while keeping the table structure (cannot use `WHERE`). `DROP` is DDL and removes the entire table (structure + data) from the database.
+</details>
+
+## Check yourself
+
+- [ ] Can you classify SQL commands into DDL, DML, DQL, TCL and DCL?
+- [ ] Can you write `CREATE TABLE` with primary key, foreign key, NOT NULL, UNIQUE, DEFAULT and CHECK?
+- [ ] Can you write `INSERT`, `UPDATE` and `DELETE` safely using `WHERE`?
+- [ ] Can you write `SELECT` queries with `WHERE`, `LIKE`, `BETWEEN`, `IN`, `IS NULL`, `ORDER BY` and `LIMIT`?
+- [ ] Can you use `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` with `GROUP BY` and `HAVING`?
+- [ ] Can you join two tables with `ON` and explain WHERE vs HAVING?
+- [ ] Do you know `CHAR` vs `VARCHAR`, `DELETE` vs `TRUNCATE` vs `DROP`, and SQL string function positions?

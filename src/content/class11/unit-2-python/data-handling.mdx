@@ -1,0 +1,334 @@
+---
+title: "Data Handling: Numbers, Types & Conversions"
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Data Handling & Types
+order: 5
+description: In-depth look at Python numbers, booleans, None, type conversion, mutability, math utilities and expression evaluation.
+---
+
+Everything a program works with is a **value** with a **type**. Python's core built-in types — numbers, booleans, `None`, strings and collections — behave differently in arithmetic, memory and function calls. This note goes deep into numeric data handling, type conversion, mutability and expression evaluation, which form the backbone of CBSE Class 11 Unit 2 and return constantly in Class 12.
+
+## Numbers in Python
+
+Python supports three numeric types:
+
+| Type | Description | Examples |
+|---|---|---|
+| `int` | Arbitrary-precision whole numbers (unlimited size!) | `0`, `-42`, `10_00_000`, `2**100` |
+| `float` | Real numbers with decimal point or exponent | `3.14`, `-0.25`, `1.5e3` (= 1500.0) |
+| `complex` | Number with real and imaginary parts | `3 + 4j`, `-2j`, `complex(2, 5)` |
+
+### Integer literals
+
+- Decimal: `123`, `-45`
+- Binary: `0b1010` (= 10)
+- Octal: `0o17` (= 15)
+- Hexadecimal: `0xFF` (= 255)
+- Underscores improve readability: `1_000_000` is the same as `1000000`.
+
+### Float precision
+
+Floating-point numbers are stored in binary and cannot represent every decimal fraction exactly:
+
+```python
+print(0.1 + 0.2)        # 0.30000000000000004
+print(0.1 + 0.2 == 0.3) # False
+print(round(0.1 + 0.2, 2) == 0.3)  # True
+```
+
+This is not a Python bug — it is true in almost every language. Use `round()` or the `decimal` module when exact decimal arithmetic matters (e.g., money).
+
+### Complex numbers
+
+```python
+z = 3 + 4j
+print(z.real, z.imag)      # 3.0 4.0
+print(abs(z))              # 5.0 (magnitude)
+print(z.conjugate())       # (3-4j)
+```
+
+<PyPlayground
+  title="Number handling demo"
+  code={`a = 0b1010
+b = 0o17
+c = 0xFF
+print(a, b, c)
+
+print("Big int:", 2 ** 100)
+print("Float precision:", 0.1 + 0.2)
+print("Rounded:", round(0.1 + 0.2, 2))
+
+z = 3 + 4j
+print("Complex:", z, "| real:", z.real, "| imag:", z.imag, "| abs:", abs(z))`}
+/>
+
+### Useful numeric built-ins and math functions
+
+| Function | Returns | Example |
+|---|---|---|
+| `abs(x)` | Absolute value | `abs(-7.5)` → `7.5` |
+| `pow(x, y)` | x to the power y | `pow(2, 5)` → `32` |
+| `round(x, n)` | Round to n decimal places | `round(3.14159, 2)` → `3.14` |
+| `divmod(a, b)` | Tuple `(a // b, a % b)` | `divmod(17, 5)` → `(3, 2)` |
+| `max()`, `min()` | Largest / smallest argument | `max(3, 9, 1)` → `9` |
+| `int()`, `float()`, `complex()` | Convert / construct | `int(3.9)` → `3` |
+| `math.sqrt(x)` | Square root (returns float) | `math.sqrt(16)` → `4.0` |
+| `math.floor(x)` | Largest integer ≤ x | `math.floor(-2.1)` → `-3` |
+| `math.ceil(x)` | Smallest integer ≥ x | `math.ceil(-2.1)` → `-2` |
+| `math.fabs(x)` | Absolute value as float | `math.fabs(-5)` → `5.0` |
+
+> **Important:** `round()` and `int()` are not the same. `int(3.9)` truncates toward zero (→ `3`), `round(3.9)` rounds to nearest integer (→ `4`), and `int(-3.9)` gives `-3` whereas `math.floor(-3.9)` gives `-4`.
+
+## Booleans and truthiness
+
+`bool` has exactly two values: `True` and `False`. In arithmetic, they behave as `1` and `0`:
+
+```python
+print(True + True)        # 2
+print(False * 5)          # 0
+print(isinstance(True, int))  # True
+```
+
+Every Python value has a **truth value** when used in a condition:
+
+| Falsy values | Truthy values |
+|---|---|
+| `False`, `None`, `0`, `0.0`, `0j`, `""`, `[]`, `()`, `{}`, `set()` | Everything else, e.g., `True`, `1`, `-5`, `"0"`, `" "`, `[0]` |
+
+```python
+if "":            # empty string → falsy
+    print("never printed")
+if "0":           # non-empty string → truthy!
+    print("printed")
+```
+
+## None type
+
+`None` represents the **absence of a value**. It is the default return value of functions without a `return` statement, and a common placeholder for "not yet computed".
+
+```python
+result = None
+print(result is None)    # True
+```
+
+Use `is None` / `is not None` for comparison rather than `== None`.
+
+## Type conversion
+
+### Implicit conversion (type coercion)
+
+Python automatically converts a "smaller" type to a "larger" one when mixing numeric types:
+
+```python
+print(5 + 2.0)       # 7.0  (int → float)
+print(2 + 3j)        # (2+3j) (int → complex)
+print(True + 2.5)    # 3.5  (bool → float)
+```
+
+Hierarchy: `int → float → complex`.
+
+### Explicit conversion (type casting)
+
+You manually convert a value using type constructors:
+
+| Expression | Result | Note |
+|---|---|---|
+| `int("45")` | `45` | string of digits to int |
+| `int(3.9)` | `3` | truncates decimal part |
+| `int(-3.9)` | `-3` | truncates toward zero, not floor |
+| `int(True)` | `1` | |
+| `int("1010", 2)` | `10` | parse binary string |
+| `int("2F", 16)` | `47` | parse hexadecimal string |
+| `float("3.14")` | `3.14` | |
+| `float("2")` | `2.0` | |
+| `float("1e3")` | `1000.0` | |
+| `str(45)` | `"45"` | |
+| `bool(0)` / `bool("")` / `bool([])` | `False` | |
+| `bool("False")` | `True` | non-empty string |
+| `list("abc")` | `["a", "b", "c"]` | splits into characters |
+| `tuple([1, 2])` | `(1, 2)` | |
+| `set([1, 1, 2])` | `{1, 2}` | removes duplicates |
+
+Conversion can fail:
+
+```python
+int("3.5")      # ValueError: invalid literal for int()
+int("abc")      # ValueError
+float("12,5")   # ValueError
+"5" + 5         # TypeError: can only concatenate str (not "int") to str
+```
+
+<PredictOutput
+  code={`print(int("12") + float("3.5"))
+print(int(7.9), round(7.9), int(-7.9))
+print(bool("0"), bool(0), bool([]), bool([0]))
+print(str(10) + str(20))`}
+  expectedOutput="15.5
+7 8 -7
+True False False True
+1020"
+  explanation="int('12') is 12 and float('3.5') is 3.5. int() truncates toward zero while round() rounds to nearest. A non-empty string '0' and a list containing 0 are truthy. str() + str() concatenates strings, so '10' + '20' is '1020', not 30."
+  commonMistake="Thinking bool('0') is False, or that int(-7.9) is -8 (that would be math.floor)."
+/>
+
+## Mutable vs immutable types
+
+| Immutable (cannot change in place) | Mutable (can change in place) |
+|---|---|
+| `int`, `float`, `complex`, `bool`, `NoneType` | `list`, `dict`, `set`, `bytearray` |
+| `str`, `tuple`, `frozenset` | User-defined objects (usually) |
+
+Why it matters:
+
+```python
+s = "hello"
+s2 = s
+s = s.upper()        # creates a NEW string; s2 still "hello"
+print(s, s2)         # HELLO hello
+
+L = [1, 2]
+L2 = L              # same list object
+L.append(3)
+print(L2)          # [1, 2, 3]  ← changed too!
+
+L3 = L.copy()      # new list
+L3.append(4)
+print(L)           # [1, 2, 3]  ← unchanged
+```
+
+This difference drives the Class 12 topic *Mutable vs Immutable Arguments* — see the dedicated note.
+
+## Expressions and evaluation
+
+Python evaluates an expression using **precedence** and **associativity**, and short-circuits logical operators:
+
+```python
+# and: returns first falsy operand, else last operand
+print(0 and 10)         # 0
+print(5 and 10)         # 10
+
+# or: returns first truthy operand, else last operand
+print("" or "default")  # default
+print("hi" or "default")# hi
+
+# not always returns bool
+print(not "hello")      # False
+```
+
+### Chained comparisons
+
+Python allows readable chained comparisons:
+
+```python
+marks = 85
+print(33 <= marks <= 100)   # True
+```
+
+### Integer division and modulo with negatives
+
+For `a = -7`, `b = 3`:
+
+| Expression | Value | Rule |
+|---|---|---|
+| `a // b` | `-3` | floor division toward −∞ |
+| `a % b` | `2` | remainder sign matches divisor |
+| `a / b` | `-2.3333…` | true division |
+
+Relationship: `a == (a // b) * b + (a % b)` always holds: `-3*3 + 2 = -7`.
+
+### `math` module quick reference
+
+```python
+import math
+print(math.pi, math.e)            # 3.141592653589793 2.718281828459045
+print(math.sqrt(25), math.factorial(5))
+print(math.gcd(24, 36))           # 12
+print(math.pow(2, 3))             # 8.0
+print(math.floor(-2.5), math.ceil(-2.5))  # -3 -2
+```
+
+<PyPlayground
+  title="Conversions and negative division"
+  code={`# Type conversions
+print(int("1010", 2), int("FF", 16), float("2.5"), str(99) + "!")
+print(int(-7.9), round(-7.9), abs(-7.9))
+
+# Floor division and modulo with negative operands
+a, b = -7, 3
+print(a // b, a % b, a / b)
+print("Check:", (a // b) * b + (a % b) == a)
+
+# Short-circuit logical operators
+print(0 and 1 / 0)     # 0 (right side never evaluated)
+print("" or "fallback")
+print(not (5 > 3))`}
+/>
+
+## Type checking
+
+```python
+print(type(10))                    # <class 'int'>
+print(type(10.0))                  # <class 'float'>
+print(type("10"))                  # <class 'str'>
+print(type(True))                  # <class 'bool'>
+print(isinstance(10, int))         # True
+print(isinstance(True, int))       # True (bool is subclass of int)
+print(isinstance(10.0, (int, float)))  # True (tuple of types allowed)
+```
+
+<Callout type="warning" title="Common mistakes">
+
+- `int("3.5")` raises `ValueError`; use `int(float("3.5"))` to get `3`.
+- `int(-3.9)` is `-3` (truncation), whereas `math.floor(-3.9)` is `-4`.
+- `0.1 + 0.2 == 0.3` is `False` because of floating-point representation.
+- `bool("False")` is `True` — any non-empty string is truthy.
+- Modifying a list through one name changes all names aliased to it; use `.copy()` or `[:]` for an independent copy.
+- `type(True)` is `bool`, but `isinstance(True, int)` is also `True` — avoid using bools as indices/numbers unless intended.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Know implicit vs explicit conversion with examples and the hierarchy `int → float → complex`.
+- Remember the truthiness table (`0`, `0.0`, `""`, `[]`, `{}`, `()`, `None`, `False` are falsy; everything else truthy).
+- Practice `int(x, base)` conversions for binary/octal/hex strings.
+- Understand why `int()` truncates toward zero and `//` floors toward negative infinity.
+- Be able to classify types as mutable or immutable.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is the output? <code>print(5 + True, int("7") + 3.0, str(5) * 2)</code></summary>
+
+`6 10.0 55`. `True` is 1 in arithmetic. `int("7") + 3.0` promotes to float → `10.0`. `str(5) * 2` repeats the string → `"55"`.
+</details>
+
+<details>
+<summary>2. Convert (a) <code>"10110"</code> (binary string) to decimal (b) 255 to binary string without using bin().</summary>
+
+(a) `int("10110", 2)` = 16 + 4 + 2 = **22**.
+(b) Manual repeated division by 2 gives bits from bottom to top: 255 → 127 r1 → 63 r1 → 31 r1 → 15 r1 → 7 r1 → 3 r1 → 1 r1 → 0 r1 → **11111111**. Using built-in: `bin(255)[2:]`.
+</details>
+
+<details>
+<summary>3. Why does <code>0.1 + 0.2 == 0.3</code> return False?</summary>
+
+Because floats are stored in binary floating-point (IEEE 754) and 0.1, 0.2 and 0.3 have repeating binary representations. The sum becomes 0.30000000000000004, which is not exactly equal to the stored value of 0.3. Use `round(a + b, 10) == round(c, 10)` or `math.isclose()`.
+</details>
+
+<details>
+<summary>4. Differentiate between <code>type()</code> and <code>isinstance()</code>.</summary>
+
+`type(x)` returns the exact class of `x` (e.g., `type(True)` → `bool`). `isinstance(x, T)` returns True if `x` is an instance of class `T` or any subclass of `T` (e.g., `isinstance(True, int)` → `True` because bool subclasses int), and it also accepts a tuple of types.
+</details>
+
+## Check yourself
+
+- [ ] Can you name Python's numeric types and their literal formats?
+- [ ] Can you predict results of mixed-type expressions and conversions?
+- [ ] Do you know all falsy values?
+- [ ] Can you explain why `-7 // 2` and `-7 % 2` differ from naive expectations?
+- [ ] Can you classify built-in types as mutable or immutable?

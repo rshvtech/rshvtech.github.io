@@ -5,3 +5,4 @@ export { DryRunTable } from './DryRunTable';
 export { PyqCard } from './PyqCard';
 export { ChallengeBlock } from './ChallengeBlock';
 export { ExamTimer } from './ExamTimer';
+export { Callout } from './Callout';

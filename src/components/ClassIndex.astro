@@ -1,0 +1,145 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { practicals } from '../data/practicals';
+
+interface Props {
+  cls: 11 | 12;
+}
+
+const { cls } = Astro.props;
+
+let notes: any[] = [];
+try {
+  notes = await getCollection(cls === 11 ? 'class11' : 'class12');
+} catch {
+  notes = [];
+}
+const sorted = [...notes].sort((a, b) => (a.data.order ?? 999) - (b.data.order ?? 999));
+
+const unitMap = new Map<string, any[]>();
+for (const note of sorted) {
+  const list = unitMap.get(note.data.unit) ?? [];
+  list.push(note);
+  unitMap.set(note.data.unit, list);
+}
+const units = Array.from(unitMap.entries());
+const practicalCount = practicals.filter((p) => p.class === cls).length;
+
+const meta =
+  cls === 11
+    ? {
+        title: 'Class 11 Computer Science (083)',
+        subtitle: 'Notes, practicals and exam-focused practice',
+        intro:
+          'Your complete Class 11 toolkit: computer systems, number systems and Boolean logic, computational thinking, Python fundamentals, strings, lists, tuples, dictionaries and societal impacts.',
+        badge: 'Foundation year',
+        practicals: practicalCount,
+      }
+    : {
+        title: 'Class 12 Computer Science (083)',
+        subtitle: 'Notes, practicals and exam-focused practice',
+        intro:
+          'Master the board-year syllabus: Python revision, functions, exception handling, file handling, stacks & queues, computer networks, database management with SQL and societal impacts.',
+        badge: 'Board year',
+        practicals: practicalCount,
+      };
+---
+
+<BaseLayout title={`Class ${cls} Notes`} description={meta.intro} class={cls} unit="All units" kind="list">
+  <div class="relative overflow-hidden border-b border-line">
+    <div class="hero-glow pointer-events-none absolute inset-0 opacity-70"></div>
+    <div class="relative mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-14">
+      <div class="mb-3 inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-medium text-muted shadow-soft">
+        <span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
+        {meta.badge} · CBSE Subject Code 083
+      </div>
+      <h1 class="font-display text-3xl font-semibold tracking-tight text-ink md:text-[2.75rem] md:leading-tight">
+        {meta.title}
+      </h1>
+      <p class="mt-4 max-w-2xl text-[15px] leading-relaxed text-muted">{meta.intro}</p>
+
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        {units.length > 0 && sorted[0] && (
+          <a
+            href={`/class${cls}/${sorted[0].slug}/`}
+            class="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white shadow-lg shadow-blue-600/15 transition hover:-translate-y-0.5 hover:brightness-110"
+          >
+            Start with {sorted[0].data.title}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+        )}
+        <a
+          href={`/practicals/`}
+          class="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-semibold text-ink shadow-soft transition hover:bg-raised"
+        >
+          Class {cls} practicals
+          <span class="rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-semibold text-success">{meta.practicals}</span>
+        </a>
+      </div>
+
+      <div class="mt-8 grid max-w-md grid-cols-3 gap-3">
+        <div class="rounded-xl border border-line bg-surface px-3.5 py-3 shadow-soft">
+          <div class="font-display text-2xl font-semibold text-ink">{units.length}</div>
+          <div class="text-[10.5px] font-medium uppercase tracking-wide text-faint">Units</div>
+        </div>
+        <div class="rounded-xl border border-line bg-surface px-3.5 py-3 shadow-soft">
+          <div class="font-display text-2xl font-semibold text-ink">{sorted.length}</div>
+          <div class="text-[10.5px] font-medium uppercase tracking-wide text-faint">Topics</div>
+        </div>
+        <div class="rounded-xl border border-line bg-surface px-3.5 py-3 shadow-soft">
+          <div class="font-display text-2xl font-semibold text-ink">{meta.practicals}</div>
+          <div class="text-[10.5px] font-medium uppercase tracking-wide text-faint">Practicals</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-4 py-10 md:px-8 md:py-14">
+    {units.length === 0 ? (
+      <p class="text-sm text-muted">No notes published yet for Class {cls}.</p>
+    ) : (
+      <div class="space-y-10">
+        {units.map(([unitName, unitNotes], unitIdx) => (
+          <section>
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+              <div class="flex items-center gap-2.5">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand/10 font-mono text-[11px] font-bold text-brand">
+                  {String(unitIdx + 1).padStart(2, '0')}
+                </span>
+                <h2 class="font-display text-lg font-semibold tracking-tight text-ink md:text-xl">{unitName}</h2>
+              </div>
+              <span class="text-[11px] font-medium text-faint">{unitNotes.length} topic{unitNotes.length !== 1 ? 's' : ''}</span>
+            </div>
+
+            <div class="grid gap-4 md:grid-cols-2">
+              {unitNotes.map((note, idx) => (
+                <a
+                  href={`/class${cls}/${note.slug}/`}
+                  class="group flex flex-col rounded-2xl border border-line bg-surface p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lift"
+                >
+                  <div class="mb-2 flex items-center justify-between gap-2">
+                    <span class="rounded-full border border-line bg-raised px-2.5 py-0.5 text-[10px] font-medium text-muted">
+                      {note.data.topic}
+                    </span>
+                    <span class="font-mono text-[10px] text-faint">#{idx + 1}</span>
+                  </div>
+                  <h3 class="font-display text-[17px] font-semibold tracking-tight text-ink transition group-hover:text-brand">
+                    {note.data.title}
+                  </h3>
+                  <p class="mt-1.5 flex-1 text-[13px] leading-relaxed text-muted">
+                    {note.data.description}
+                  </p>
+                  <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
+                    Open note
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="transition group-hover:translate-x-0.5"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>

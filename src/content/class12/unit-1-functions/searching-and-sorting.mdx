@@ -1,0 +1,441 @@
+---
+title: Searching & Sorting
+class: 12
+unit: Unit 1 · Python Programming
+topic: Searching & Sorting
+order: 9
+description: Linear and binary search, bubble, selection and insertion sort — algorithms, code, dry runs, complexity and comparison.
+---
+
+**Searching** finds the position of an item in a collection; **sorting** arranges items in a definite order (ascending or descending). Both are fundamental algorithm topics in CBSE Class 12: you must know how each algorithm works, be able to trace it step by step, write the Python code and compare their efficiencies.
+
+## Searching algorithms
+
+### Linear (sequential) search
+
+Compare the target with each element from the beginning until it is found or the list ends. Works on **any** list — sorted or unsorted.
+
+```python
+def linear_search(arr, target):
+    for i in range(len(arr)):
+        if arr[i] == target:
+            return i            # found at index i
+    return -1                   # not found
+
+data = [45, 12, 78, 23, 56, 89]
+print(linear_search(data, 23))  # 3
+print(linear_search(data, 99))  # -1
+```
+
+| Case | Comparisons | Example (n = 6) |
+|---|---|---|
+| Best | 1 | target at index 0 |
+| Worst | n | target absent or at the end |
+| Average | (n + 1) / 2 | on average half the list |
+| Time complexity | O(n) | |
+
+### Binary search
+
+Repeatedly compare the target with the **middle** element and discard the half that cannot contain the target. Requires the list to be **sorted** in ascending order.
+
+```python
+def binary_search(arr, target):
+    low, high = 0, len(arr) - 1
+    while low <= high:
+        mid = (low + high) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            low = mid + 1       # search right half
+        else:
+            high = mid - 1      # search left half
+    return -1
+```
+
+**Dry run:** find 67 in `[12, 25, 34, 45, 56, 67, 78, 89, 91]` (indices 0–8)
+
+| Step | low | high | mid | arr[mid] | Comparison | Action |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 8 | 4 | 56 | 56 < 67 | low = 5 |
+| 2 | 5 | 8 | 6 | 78 | 78 > 67 | high = 5 |
+| 3 | 5 | 5 | 5 | 67 | equal | **return 5** |
+
+| Case | Comparisons | Time complexity |
+|---|---|---|
+| Best | 1 (target at middle) | O(1) |
+| Worst | ⌊log₂ n⌋ + 1 | O(log n) |
+| Space (iterative) | O(1) | |
+
+> **Why binary search needs a sorted list:** the comparison with `arr[mid]` tells us that every element left of mid is smaller (or right is larger), so we can safely discard half. On unsorted data, that conclusion is false.
+
+### Linear vs binary search
+
+| Basis | Linear Search | Binary Search |
+|---|---|---|
+| Precondition | None | List must be **sorted** |
+| Approach | Check each element sequentially | Divide and conquer — discard half each step |
+| Worst case | O(n) | O(log n) |
+| Best case | O(1) | O(1) |
+| Suitable for | Small/unsorted/linked data | Large sorted arrays/lists |
+| Comparisons (n=1000, worst) | 1000 | about 10 |
+
+<PyPlayground
+  title="Linear and binary search"
+  code={`def linear_search(arr, target):
+    for i, value in enumerate(arr):
+        if value == target:
+            return i
+    return -1
+
+def binary_search(arr, target):
+    low, high = 0, len(arr) - 1
+    steps = 0
+    while low <= high:
+        steps += 1
+        mid = (low + high) // 2
+        if arr[mid] == target:
+            return mid, steps
+        elif arr[mid] < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1, steps
+
+data = [12, 25, 34, 45, 56, 67, 78, 89, 91]
+print("List:", data)
+print("Linear 67 ->", linear_search(data, 67))
+print("Linear 99 ->", linear_search(data, 99))
+print("Binary 67 ->", binary_search(data, 67))
+print("Binary 12 ->", binary_search(data, 12))
+print("Binary 99 ->", binary_search(data, 99))
+
+# Verify on many values: binary index == linear index
+for target in data + [5, 67, 100]:
+    assert binary_search(data, target)[0] == linear_search(data, target)
+print("All searches verified!")`}
+/>
+
+## Sorting algorithms
+
+Sorting arranges elements of a collection in a specified order. We study three comparison-based algorithms: bubble, selection and insertion sort. Python also has built-in `list.sort()` / `sorted()` (Timsort, O(n log n)) for practical use, but exams test the manual algorithms and their passes.
+
+### Bubble sort
+
+Repeatedly compare **adjacent** pairs and swap if they are out of order. After each pass, the largest unsorted element "bubbles" to the end.
+
+```python
+def bubble_sort(arr):
+    a = arr.copy()
+    n = len(a)
+    passes = 0
+    for i in range(n - 1):
+        swapped = False
+        passes += 1
+        for j in range(n - 1 - i):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                swapped = True
+        if not swapped:          # optimisation: stop if already sorted
+            break
+    return a, passes
+
+nums = [64, 34, 25, 12, 22, 11, 90]
+sorted_nums, passes = bubble_sort(nums)
+print("Original:", nums)
+print("Sorted  :", sorted_nums)
+print("Passes  :", passes)
+```
+
+**Pass-by-pass trace** for `[5, 1, 4, 2]`:
+
+| Pass | Comparisons | Array after pass |
+|---|---|---|
+| Start | — | `[5, 1, 4, 2]` |
+| 1 | (5,1) swap, (5,4) swap, (5,2) swap | `[1, 4, 2, 5]` |
+| 2 | (1,4) ok, (4,2) swap | `[1, 2, 4, 5]` |
+| 3 | (1,2) ok — no swaps → break | `[1, 2, 4, 5]` |
+
+- **Worst case (reverse sorted):** n(n − 1)/2 comparisons and swaps → **O(n²)**.
+- **Best case (already sorted, with flag):** 1 pass, n − 1 comparisons → **O(n)**.
+- **Space:** O(1) in place (apart from the copy). **Stable:** yes (equal elements keep order because we swap only when `a[j] > a[j+1]`).
+
+### Selection sort
+
+Repeatedly **select** the smallest element from the unsorted part and place it at the beginning of that part.
+
+```python
+def selection_sort(arr):
+    a = arr.copy()
+    n = len(a)
+    for i in range(n - 1):
+        min_idx = i
+        for j in range(i + 1, n):
+            if a[j] < a[min_idx]:
+                min_idx = j
+        a[i], a[min_idx] = a[min_idx], a[i]
+        print(f"After pass {i + 1}: {a}")
+    return a
+
+print("Sorted:", selection_sort([29, 10, 14, 37, 13]))
+```
+
+Trace for `[29, 10, 14, 37, 13]`:
+
+| Pass | i | Minimum in `a[i:]` | Swap | Array |
+|---|---|---|---|---|
+| 1 | 0 | 10 at index 1 | a[0] ↔ a[1] | `[10, 29, 14, 37, 13]` |
+| 2 | 1 | 13 at index 4 | a[1] ↔ a[4] | `[10, 13, 14, 37, 29]` |
+| 3 | 2 | 14 at index 2 | none | `[10, 13, 14, 37, 29]` |
+| 4 | 3 | 29 at index 4 | a[3] ↔ a[4] | `[10, 13, 14, 29, 37]` |
+
+- **Comparisons:** always n(n − 1)/2 → O(n²) in all cases.
+- **Swaps:** at most n − 1 — fewer writes than bubble sort.
+- **Not stable** in its basic form (swapping distant elements can change the relative order of equal items).
+- **Time:** O(n²) for best, average and worst; space O(1).
+
+### Insertion sort
+
+Build a sorted prefix: take the next element as `key` and **insert** it into its correct position among the already sorted elements by shifting larger elements right.
+
+```python
+def insertion_sort(arr):
+    a = arr.copy()
+    for i in range(1, len(a)):
+        key = a[i]
+        j = i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = key
+        print(f"After inserting {key:2}: {a}")
+    return a
+
+print("Sorted:", insertion_sort([29, 10, 14, 37, 13]))
+```
+
+Trace for `[29, 10, 14, 37, 13]`:
+
+| i | key | Shifting | Array after insertion |
+|---|---|---|---|
+| 1 | 10 | 29 shifts right | `[10, 29, 14, 37, 13]` |
+| 2 | 14 | 29 shifts right | `[10, 14, 29, 37, 13]` |
+| 3 | 37 | none (29 < 37) | `[10, 14, 29, 37, 13]` |
+| 4 | 13 | 37, 29, 14 shift right | `[10, 13, 14, 29, 37]` |
+
+- **Best case (already sorted):** n − 1 comparisons, O(n).
+- **Worst case (reverse sorted):** n(n − 1)/2 comparisons/shifts → **O(n²)**.
+- **Adaptive** and **stable**; excellent for small or nearly sorted lists.
+
+### Comparison of sorting algorithms
+
+| Algorithm | Best | Average | Worst | Swaps/Writes | Stable? | Key idea |
+|---|---|---|---|---|---|---|
+| Bubble sort | O(n) (with flag) | O(n²) | O(n²) | Many swaps | Yes | Swap adjacent inversions |
+| Selection sort | O(n²) | O(n²) | O(n²) | Few (≤ n−1 swaps) | No | Select minimum for each position |
+| Insertion sort | O(n) | O(n²) | O(n²) | Shifts, up to O(n²) | Yes | Insert each key into sorted prefix |
+| Python `sorted()` | O(n log n) | O(n log n) | O(n log n) | Timsort | Yes | Divide and merge (not in syllabus algorithm detail) |
+
+## Sorting in Python — built-ins
+
+```python
+nums = [64, 34, 25, 12]
+print(sorted(nums))                # [12, 25, 34, 64] new list
+print(sorted(nums, reverse=True))  # descending
+nums.sort()                        # in place
+print(nums)
+
+words = ["banana", "kiwi", "apple", "fig"]
+print(sorted(words, key=len))          # by length
+print(sorted(words, key=lambda w: w[-1]))  # by last character
+
+records = [("Aman", 85), ("Priya", 92), ("Rohan", 78)]
+print(sorted(records, key=lambda r: r[1], reverse=True))
+```
+
+<PyPlayground
+  title="Bubble, selection and insertion sort side by side"
+  code={`def bubble_sort(arr):
+    a = arr.copy()
+    n = len(a)
+    passes = 0
+    for i in range(n - 1):
+        swapped = False
+        passes += 1
+        for j in range(n - 1 - i):
+            if a[j] > a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                swapped = True
+        if not swapped:
+            break
+    return a, passes
+
+def selection_sort(arr):
+    a = arr.copy()
+    for i in range(len(a) - 1):
+        m = i
+        for j in range(i + 1, len(a)):
+            if a[j] < a[m]:
+                m = j
+        a[i], a[m] = a[m], a[i]
+    return a
+
+def insertion_sort(arr):
+    a = arr.copy()
+    for i in range(1, len(a)):
+        key, j = a[i], i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = key
+    return a
+
+nums = [64, 34, 25, 12, 22, 11, 90]
+print("Original       :", nums)
+print("Bubble         :", bubble_sort(nums))
+print("Selection      :", selection_sort(nums))
+print("Insertion      :", insertion_sort(nums))
+print("Sorted built-in:", sorted(nums))
+print("Already sorted :", bubble_sort([1, 2, 3, 4]))`}
+/>
+
+## Output prediction and trace questions
+
+<PredictOutput
+  code={`def mystery(a):
+    n = len(a)
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            if a[j] < a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+
+nums = [3, 1, 4, 2]
+mystery(nums)
+print(nums)`}
+  expectedOutput="[4, 3, 2, 1]"
+  explanation="The code is bubble sort with the comparison reversed (a[j] < a[j + 1] swaps when the left item is smaller), so it sorts in descending order. The list is modified in place and prints [4, 3, 2, 1]."
+  commonMistake="Assuming it always sorts ascending without checking the comparison direction."
+/>
+
+<PredictOutput
+  code={`data = [15, 8, 23, 4, 42, 16]
+target = 23
+
+low, high, steps = 0, len(data) - 1, 0
+found = -1
+while low <= high:
+    steps += 1
+    mid = (low + high) // 2
+    if data[mid] == target:
+        found = mid
+        break
+    elif data[mid] < target:
+        low = mid + 1
+    else:
+        high = mid - 1
+
+print(found, steps)`}
+  expectedOutput="2 1"
+  explanation="The list has 6 elements, indices 0–5. mid = (0 + 5) // 2 = 2, data[2] = 23 = target, so it is found in step 1 at index 2. Note: this particular list happens to be sorted, which binary search requires."
+  commonMistake="Using mid = (low + high) / 2 (float) — indices must be integers, so use //."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Using binary search on an **unsorted** list — results are unpredictable.
+- Writing `while low < high` instead of `low <= high` in binary search, missing the case where low == high.
+- Forgetting `low = mid + 1` / `high = mid - 1` and using `low = mid` → infinite loop.
+- In bubble sort, inner loop running `n - 1` times instead of `n - 1 - i` (still correct, just extra comparisons).
+- In selection sort, forgetting to track `min_idx` and swapping with the wrong index.
+- In insertion sort, forgetting `j >= 0` in the while condition → negative indexing bugs.
+- Swapping with `a[j], a[j+1] = a[j+1]` (incomplete) or using a temporary variable incorrectly.
+- Sorting without copying when the question expects the original list to remain unchanged.
+- Forgetting that changing `<` to `>` reverses the sort order.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Trace bubble/selection/insertion sort pass by pass for a small list (4–6 items).
+- Count comparisons and swaps in each pass — common 2–3 mark questions.
+- Binary search dry run with low, high, mid columns; state the sorted-list precondition.
+- Time complexities: linear O(n), binary O(log n), bubble/selection/insertion O(n²); best case of insertion and flagged bubble O(n).
+- Difference between binary search and linear search.
+- Write any one sorting algorithm without built-in `sort()`, and binary search function.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Show the array after each pass of bubble sort for [5, 2, 9, 1, 7].</summary>
+
+Start: `[5, 2, 9, 1, 7]`
+Pass 1: compare and swap adjacent → `[2, 5, 1, 7, 9]` (9 bubbled to end).
+Pass 2: `[2, 1, 5, 7, 9]` (7 fixed).
+Pass 3: `[1, 2, 5, 7, 9]` (5 fixed).
+Pass 4: `[1, 2, 5, 7, 9]` — no swaps → stop. Sorted.
+</details>
+
+<details>
+<summary>2. How many comparisons does linear search make in the worst case for a list of 100 elements? And binary search?</summary>
+
+Linear search worst case: 100 comparisons (target at the end or absent). Binary search worst case on sorted 100 elements: ⌊log₂ 100⌋ + 1 = 6 + 1 = 7 comparisons.
+</details>
+
+<details>
+<summary>3. Write a recursive binary search function.</summary>
+
+```python
+def binary_search(arr, target, low=0, high=None):
+    if high is None:
+        high = len(arr) - 1
+    if low > high:
+        return -1
+    mid = (low + high) // 2
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] < target:
+        return binary_search(arr, target, mid + 1, high)
+    else:
+        return binary_search(arr, target, low, mid - 1)
+
+print(binary_search([2, 4, 6, 8, 10], 8))    # 3
+print(binary_search([2, 4, 6, 8, 10], 5))    # -1
+```
+</details>
+
+<details>
+<summary>4. When is insertion sort preferred over bubble and selection sort?</summary>
+
+Insertion sort is preferred for small lists or lists that are already nearly sorted: it is adaptive (O(n) in the best case), stable, and shifts elements rather than performing many swaps. Bubble sort also detects sorted input (with a flag) but generally does more swaps; selection sort always does O(n²) comparisons.
+</details>
+
+<details>
+<summary>5. What is the output?</summary>
+
+```python
+a = [4, 3, 2, 1]
+for i in range(len(a) - 1):
+    for j in range(len(a) - 1 - i):
+        if a[j] > a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]
+print(a, len(a))
+```
+
+`[1, 2, 3, 4] 4`. Bubble sort rearranges the list in place; its length remains 4.
+</details>
+
+<details>
+<summary>6. Why is selection sort not stable? Give an example.</summary>
+
+Selection sort swaps the minimum element from the unsorted part into position `i`, jumping over intermediate elements. Example: sorting pairs by the first value: `[(2, 'a'), (2, 'b'), (1, 'c')]`. First pass finds minimum `(1, 'c')` and swaps it with `(2, 'a')` → `[(1, 'c'), (2, 'b'), (2, 'a')]`. The equal keys 2 now appear as `'b'` before `'a'`, reversing their original order — hence not stable.
+</details>
+
+## Check yourself
+
+- [ ] Can you write linear and binary search from memory?
+- [ ] Can you dry-run binary search tracking low, high and mid?
+- [ ] Can you trace bubble, selection and insertion sort pass by pass?
+- [ ] Do you know best/worst time complexity for each algorithm?
+- [ ] Can you explain why binary search needs sorted data?
+- [ ] Can you compare the three sorts on stability and number of swaps?
