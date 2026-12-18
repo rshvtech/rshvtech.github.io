@@ -22,7 +22,7 @@ const pyqs = defineCollection({
     z.object({
       id: z.string(),
       class: z.number().min(11).max(12),
-      year: z.number().int().min(2010).max(2100),
+      year: z.number().int().min(1900).max(2100),
       paperType: z.string(),
       unit: z.string(),
       topic: z.string(),
