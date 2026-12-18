@@ -4,17 +4,18 @@ class: 12
 unit: Unit 1 · Python Programming
 topic: Mutable vs Immutable Arguments
 order: 3
-description: How Python passes arguments — references, mutability, rebinding vs mutating, and the classic board output traps.
+notInSyllabus: true
+description: How Python passes arguments - references, mutability, rebinding vs mutating, and the classic board output traps.
 ---
 
 One of the most-tested concepts in CBSE Class 12 is how Python passes values to functions. The rule is simple but subtle:
 
-> **Python passes references to objects.** Whether the caller sees changes depends on whether the object is *mutable* or *immutable* — and on whether the function **mutates** the object or **rebinds** a local name.
+> **Python passes references to objects.** Whether the caller sees changes depends on whether the object is *mutable* or *immutable* - and on whether the function **mutates** the object or **rebinds** a local name.
 
 ## The mental model
 
 - Every variable is a **name** pointing to an **object** in memory.
-- Calling a function copies the **reference** into the parameter name — it does **not** copy the object.
+- Calling a function copies the **reference** into the parameter name - it does **not** copy the object.
 - If the function **mutates** the object in place (`append`, `sort`, `update`, item assignment), the caller sees the change for **mutable** objects.
 - If the function **rebinds** the parameter (`x = 5`, `x = x + [4]`) or the object is **immutable** (`int`, `str`, `tuple`), the caller's variable is unaffected.
 
@@ -99,13 +100,13 @@ print("after append:", c)      # [1, 2, 3, 4]
 
 | Operation inside function | Effect on caller's list |
 |---|---|
-| `lst.append(x)`, `lst.extend(...)`, `lst.insert(...)` | **Yes** — mutates in place |
-| `lst.sort()`, `lst.reverse()`, `lst.pop()`, `lst.remove(x)` | **Yes** — mutates in place |
-| `lst[0] = x`, `lst[1:2] = [...]`, `del lst[0]` | **Yes** — mutates in place |
-| `lst += [x]` | **Yes** — `+=` on list calls in-place `extend` |
-| `lst = lst + [x]` | **No** — creates a new list and rebinds local name |
-| `lst = [x]` | **No** — rebinds local name |
-| `lst = sorted(lst)` | **No** — new list assigned locally (original unchanged) |
+| `lst.append(x)`, `lst.extend(...)`, `lst.insert(...)` | **Yes** - mutates in place |
+| `lst.sort()`, `lst.reverse()`, `lst.pop()`, `lst.remove(x)` | **Yes** - mutates in place |
+| `lst[0] = x`, `lst[1:2] = [...]`, `del lst[0]` | **Yes** - mutates in place |
+| `lst += [x]` | **Yes** - `+=` on list calls in-place `extend` |
+| `lst = lst + [x]` | **No** - creates a new list and rebinds local name |
+| `lst = [x]` | **No** - rebinds local name |
+| `lst = sorted(lst)` | **No** - new list assigned locally (original unchanged) |
 
 ### Dictionaries and sets behave the same way
 
@@ -162,7 +163,7 @@ print(original, result)   # [1, 2, 3] [2, 4, 6]
 
 ## Classic board-exam traps
 
-### Trap 1 — modifying a list inside a function
+### Trap 1 - modifying a list inside a function
 
 ```python
 def update(L):
@@ -174,7 +175,7 @@ L = [1, 2, 3]
 print(update(L), L)     # [99, 2, 3, 10] [99, 2, 3, 10]
 ```
 
-### Trap 2 — rebinding a list
+### Trap 2 - rebinding a list
 
 ```python
 def update(L):
@@ -185,7 +186,7 @@ L = [1, 2, 3]
 print(update(L), L)     # [10, 20] [1, 2, 3]
 ```
 
-### Trap 3 — swapping two parameters (immutable)
+### Trap 3 - swapping two parameters (immutable)
 
 ```python
 def swap(a, b):
@@ -193,10 +194,10 @@ def swap(a, b):
 
 x, y = 10, 20
 swap(x, y)
-print(x, y)             # 10 20 — rebinding locals does not affect caller
+print(x, y)             # 10 20 - rebinding locals does not affect caller
 ```
 
-### Trap 4 — default argument sharing
+### Trap 4 - default argument sharing
 
 ```python
 def add(x, L=[]):
@@ -207,7 +208,7 @@ print(add(1))    # [1]
 print(add(2))    # [1, 2]  ← default list is shared
 ```
 
-### Trap 5 — string "change"
+### Trap 5 - string "change"
 
 ```python
 def change(s):
@@ -292,7 +293,7 @@ print(original)    # [[1, 2, 99], [3, 4]]  ← deep copy safe
 
 <Callout type="warning" title="Common mistakes">
 
-- Believing Python passes "by value" for numbers and "by reference" for lists — it always passes a reference to an object; mutability decides the visible effect.
+- Believing Python passes "by value" for numbers and "by reference" for lists - it always passes a reference to an object; mutability decides the visible effect.
 - Confusing rebinding (`x = [...]`, `x = x + [...]`) with mutation (`x.append(...)`, `x += [...]`).
 - Forgetting that `+=` mutates lists in place but rebinds immutable types (ints, strings, tuples).
 - Expecting the caller's variable to change after a function only reassigns its parameter.
@@ -303,7 +304,7 @@ print(original)    # [[1, 2, 99], [3, 4]]  ← deep copy safe
 
 <Callout type="exam" title="Exam focus">
 
-- Predict outputs where a list/dict is mutated vs rebound inside a function — a near-guaranteed question.
+- Predict outputs where a list/dict is mutated vs rebound inside a function - a near-guaranteed question.
 - Explain the difference between passing mutable and immutable arguments.
 - Demonstrate with diagrams how names refer to objects.
 - Know the `+=` in-place behaviour for lists.

@@ -4,6 +4,7 @@ class: 12
 unit: Unit 1 · Python Programming
 topic: Generators & Iterators
 order: 10
+notInSyllabus: true
 description: Iterables vs iterators, iter() and next(), yield, generator functions and expressions, laziness and memory efficiency.
 ---
 
@@ -13,7 +14,7 @@ Most Python beginners loop over lists using `for`. Under the hood, `for` relies 
 
 | Concept | Meaning | Examples |
 |---|---|---|
-| **Iterable** | An object that can be iterated over — it can produce an iterator via `iter()` | `list`, `tuple`, `str`, `dict`, `set`, `range`, file objects, generators |
+| **Iterable** | An object that can be iterated over - it can produce an iterator via `iter()` | `list`, `tuple`, `str`, `dict`, `set`, `range`, file objects, generators |
 | **Iterator** | An object that maintains state and returns the next value via `next()` | Object returned by `iter([1, 2, 3])` |
 
 ```python
@@ -59,7 +60,7 @@ print(next(it, 0))    # 0
 
 ## Generator functions: yield
 
-A **generator function** is a normal function that uses `yield` instead of `return`. Calling it does not run the body immediately — it returns a **generator object** (an iterator). Execution pauses at each `yield`, remembers local variables, and resumes when `next()` is called again.
+A **generator function** is a normal function that uses `yield` instead of `return`. Calling it does not run the body immediately - it returns a **generator object** (an iterator). Execution pauses at each `yield`, remembers local variables, and resumes when `next()` is called again.
 
 ```python
 def count_up(limit):
@@ -99,7 +100,7 @@ def demo():
     yield 2
     print("end")
 
-g = demo()          # nothing printed — body not started
+g = demo()          # nothing printed - body not started
 print(next(g))      # prints start, then 1
 print(next(g))      # prints after first, then 2
 print(next(g))      # prints end, then StopIteration
@@ -196,7 +197,7 @@ for line in non_empty_lines("story.txt"):
     print(line)
 ```
 
-### send() — two-way communication (awareness)
+### send() - two-way communication (awareness)
 
 Generators can receive values via `send()`; the sent value becomes the result of the paused `yield` expression:
 
@@ -227,8 +228,8 @@ squares_gen = (x * x for x in range(1, 6))     # generator: lazy
 
 print(squares_list)          # [1, 4, 9, 16, 25]
 print(squares_gen)           # <generator object ...>
-print(sum(squares_gen))      # 55 — consumed once
-print(list(squares_gen))     # [] — exhausted
+print(sum(squares_gen))      # 55 - consumed once
+print(list(squares_gen))     # [] - exhausted
 ```
 
 | List comprehension | Generator expression |
@@ -310,18 +311,18 @@ print(sum(x for x in [1, 2, 3, 4]))`}
 []
 10"
   explanation="next(g) runs to the first yield and returns 0. list(g) resumes and collects the remaining 10 and 20, exhausting the generator. A second list(g) on the same exhausted generator returns []. The generator expression sums 1+2+3+4 = 10."
-  commonMistake="Expecting the second list(g) to return [0, 10, 20] — generators are single-use iterators."
+  commonMistake="Expecting the second list(g) to return [0, 10, 20] - generators are single-use iterators."
 />
 
 <Callout type="warning" title="Common mistakes">
 
-- Calling a generator function and expecting a value directly — it returns a **generator object**, not the first yielded value.
-- Iterating a generator twice — it is exhausted after the first pass.
-- Using `return value` inside a generator expecting to yield it — `return` only ends the generator (value becomes `StopIteration.value`).
+- Calling a generator function and expecting a value directly - it returns a **generator object**, not the first yielded value.
+- Iterating a generator twice - it is exhausted after the first pass.
+- Using `return value` inside a generator expecting to yield it - `return` only ends the generator (value becomes `StopIteration.value`).
 - Mixing up list comprehensions `[...]` with generator expressions `(...)`.
 - Calling `next()` without handling `StopIteration`.
-- Adding a single `yield` and calling the function a generator while trying to index its result (`gen[0]` fails — generators are not subscriptable).
-- Trying to modify a generator — use a new generator or materialise it as a list.
+- Adding a single `yield` and calling the function a generator while trying to index its result (`gen[0]` fails - generators are not subscriptable).
+- Trying to modify a generator - use a new generator or materialise it as a list.
 
 </Callout>
 

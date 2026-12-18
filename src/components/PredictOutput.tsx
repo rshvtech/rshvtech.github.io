@@ -113,7 +113,7 @@ export const PredictOutput: React.FC<PredictOutputProps> = ({
               <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
             )}
             <div>
-              <div className="font-semibold">{isCorrect ? 'Spot on!' : 'Not quite — compare below.'}</div>
+              <div className="font-semibold">{isCorrect ? 'Spot on!' : 'Not quite - compare below.'}</div>
               {!isCorrect && (
                 <div className="mt-1 text-xs text-muted">
                   Check operator precedence, indexing, mutability, and exact spacing / new lines.

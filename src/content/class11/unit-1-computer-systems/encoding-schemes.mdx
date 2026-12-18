@@ -1,0 +1,346 @@
+---
+title: Encoding Schemes
+class: 11
+unit: Unit 1 · Computer Systems
+topic: Encoding Schemes
+order: 3
+description: ASCII, ISCII, Unicode (UTF-8, UTF-16, UTF-32) - character encoding standards, code points, and Python handling.
+---
+
+Computers store and process text as numbers. An **encoding scheme** is a mapping between characters (letters, digits, symbols) and numeric codes that computers can understand. CBSE Class 11 requires knowledge of **ASCII**, **ISCII** and **Unicode** (UTF-8, UTF-16, UTF-32).
+
+## Why encoding schemes?
+
+Human text: `A`, `α`, `अ`, `😊`, `€`
+Computer storage: `01000001`, `11000011 10000001`, `11100001 10010111 10011000`, `11110000 10011111 10011000 10001010`, `11100010 10000010 10101100`
+
+Without a standard mapping, text created on one system would be unreadable on another. Encoding schemes provide that standard.
+
+## ASCII (American Standard Code for Information Interchange)
+
+### Overview
+- **7-bit** encoding (originally) → 128 codes (`0` to `127`)
+- **Extended ASCII** (8-bit) → 256 codes (`0` to `255`), adds symbols and accented characters
+- Standardised in **1963** (ANSI X3.4)
+- Each character has a unique decimal, hex and binary code
+
+### ASCII table (key ranges)
+
+| Decimal | Hex | Binary | Characters |
+|---|---|---|---|
+| `0`–`31` | `0x00`–`0x1F` | `00000000`–`00011111` | **Control characters** (NUL, LF, CR, TAB, ESC, etc.) - non-printable |
+| `32` | `0x20` | `00100000` | **Space** |
+| `33`–`47` | `0x21`–`0x2F` | `00100001`–`00101111` | Punctuation: `! " # $ % & ' ( ) * + , - . /` |
+| `48`–`57` | `0x30`–`0x39` | `00110000`–`00111001` | Digits: `0`–`9` |
+| `58`–`64` | `0x3A`–`0x40` | `00111010`–`01000000` | Punctuation: `: ; < = > ? @` |
+| `65`–`90` | `0x41`–`0x5A` | `01000001`–`01011010` | **Uppercase A–Z** |
+| `91`–`96` | `0x5B`–`0x60` | `01011011`–`01100000` | Brackets/punct: `[ \ ] ^ _ ` |
+| `97`–`122` | `0x61`–`0x7A` | `01100001`–`01111010` | **Lowercase a–z** |
+| `123`–`126` | `0x7B`–`0x7E` | `01111011`–`01111110` | Braces/pipe/tilde: `{{` \| `}}` ~ |
+| `127` | `0x7F` | `01111111` | DEL (control) |
+
+### Key observations
+
+- **Uppercase vs lowercase:** Difference of exactly **32** (`0x20`) - bit 5 toggles case
+  - `'A'` = 65 (`01000001`), `'a'` = 97 (`01100001`)
+- **Digits:** `'0'` = 48, `'9'` = 57 → `ord(digit) - 48` gives numeric value
+- **Control characters:** `LF` (line feed) = 10, `CR` (carriage return) = 13, `TAB` = 9, `ESC` = 27
+
+<details>
+<summary>Try it: ASCII codes in Python</summary>
+
+```python
+print("A:", ord("A"), bin(ord("A")))
+print("a:", ord("a"), bin(ord("a")))
+print("0:", ord("0"), bin(ord("0")))
+print("Space:", ord(" "), bin(ord(" ")))
+print("Newline:", ord("\n"), bin(ord("\n")))
+```
+
+Output:
+```
+A: 65 0b1000001
+a: 97 0b1100001
+0: 48 0b110000
+Space: 32 0b100000
+Newline: 10 0b1010
+```
+</details>
+
+## ISCII (Indian Standard Code for Information Interchange)
+
+### Overview
+- **8-bit** encoding (256 codes)
+- Standardised by **BIS (Bureau of Indian Standards)** in **1991** (IS 13194)
+- Supports **10 Indian scripts**: Devanagari, Bengali, Gujarati, Gurmukhi, Kannada, Malayalam, Oriya, Tamil, Telugu + Latin (ASCII-compatible)
+- Uses **escape sequences** to switch between scripts within the same document
+
+### Structure
+
+| Range | Purpose |
+|---|---|
+| `0x00`–`0x7F` | **ASCII compatible** (Latin letters, digits, punctuation) |
+| `0x80`–`0xFF` | Indian script characters (each script assigned a block) |
+| Escape sequences | Switch active script (e.g., `ESC 0x40` for Devanagari) |
+
+### Key features
+
+1. **Attribute mechanism:** Each character can have attributes (vowel modifier, consonant, etc.) using combining codes
+2. **Keyboard layout:** Standardised INSCRIPT keyboard for Indian language input
+3. **Transliteration:** Supports conversion between scripts
+
+> **Exam focus:** Know that ISCII is an 8-bit Indian standard supporting multiple scripts with ASCII compatibility in the lower 128 codes.
+
+## Unicode
+
+### Overview
+- **Universal** character encoding standard covering **all** world scripts
+- Maintained by the **Unicode Consortium**
+- Current version (15.1, 2023) defines **149,813** characters covering 161 scripts
+- Assigns each character a unique **code point** written as `U+XXXX` (hexadecimal)
+
+### Code point ranges
+
+| Plane | Range | Description |
+|---|---|---|
+| **BMP** (Basic Multilingual Plane) | `U+0000`–`U+FFFF` | Most common characters (Latin, Greek, Cyrillic, Arabic, Hebrew, Devanagari, Chinese, Japanese, Korean, etc.) |
+| **SMP** (Supplementary Multilingual Plane) | `U+10000`–`U+1FFFF` | Historic scripts, musical symbols, emoji |
+| **SIP** (Supplementary Ideographic Plane) | `U+20000`–`U+2FFFF` | Rare CJK ideographs |
+| **SSP/TIP** | `U+30000`–`U+10FFFF` | Reserved / private use |
+
+> **Code point vs encoding:** A **code point** is the abstract number (`U+0041`). An **encoding** (UTF-8, UTF-16, UTF-32) defines how that number is stored as bytes.
+
+### Important Unicode blocks (BMP)
+
+| Range | Script |
+|---|---|
+| `U+0000`–`U+007F` | **ASCII** (identical) |
+| `U+0080`–`U+00FF` | Latin-1 Supplement |
+| `U+0100`–`U+017F` | Latin Extended-A |
+| `U+0900`–`U+097F` | **Devanagari** (Hindi, Marathi, Sanskrit) |
+| `U+0980`–`U+09FF` | Bengali |
+| `U+0A00`–`U+0A7F` | Gurmukhi (Punjabi) |
+| `U+0A80`–`U+0AFF` | Gujarati |
+| `U+0B00`–`U+0B7F` | Oriya |
+| `U+0B80`–`U+0BFF` | Tamil |
+| `U+0C00`–`U+0C7F` | Telugu |
+| `U+0C80`–`U+0CFF` | Kannada |
+| `U+0D00`–`U+0D7F` | Malayalam |
+| `U+4E00`–`U+9FFF` | **CJK Unified Ideographs** (Chinese, Japanese, Korean) |
+| `U+1F600`–`U+1F64F` | Emoticons (emoji) |
+
+## Unicode Transformation Formats (UTF)
+
+### UTF-8 (most common on the web)
+
+- **Variable-length:** 1 to 4 bytes per code point
+- **ASCII compatible:** `U+0000`–`U+007F` encoded as single byte (identical to ASCII)
+- **Self-synchronising:** byte patterns indicate sequence length
+- **Byte patterns:**
+  - 1 byte: `0xxxxxxx` (ASCII)
+  - 2 bytes: `110xxxxx 10xxxxxx`
+  - 3 bytes: `1110xxxx 10xxxxxx 10xxxxxx`
+  - 4 bytes: `11110xxx 10xxxxxx 10xxxxxx 10xxxxxx`
+
+```text
+Character    Code Point   UTF-8 Bytes
+'A'          U+0041       41                     (1 byte)
+'€'          U+20AC       E2 82 AC               (3 bytes)
+'अ'         U+0905       E0 A4 85               (3 bytes)
+'😊'         U+1F60A      F0 9F 98 8A            (4 bytes)
+```
+
+> **Exam tip:** UTF-8 is the dominant encoding on the Internet (> 98% of web pages). ASCII is a subset of UTF-8.
+
+### UTF-16
+
+- **Variable-length:** 2 or 4 bytes per code point
+- **BMP characters:** 2 bytes (16-bit code unit)
+- **Supplementary planes:** 4 bytes using **surrogate pairs** (two 16-bit units)
+- Used internally by Java, JavaScript, Windows API, .NET
+- Has **endianness** variants: UTF-16LE (little-endian), UTF-16BE (big-endian), often with BOM (Byte Order Mark)
+
+```text
+Character    Code Point   UTF-16 (big-endian)
+'A'          U+0041       00 41
+'€'          U+20AC       20 AC
+'अ'         U+0905       09 05
+'😊'         U+1F60A      D8 3D DE 0A   (surrogate pair)
+```
+
+### UTF-32
+
+- **Fixed-length:** 4 bytes per code point
+- Direct mapping: code point → 32-bit integer
+- Simple but memory-inefficient for ASCII-heavy text
+- Used where fixed-width processing is needed
+
+```text
+Character    Code Point   UTF-32 (big-endian)
+'A'          U+0041       00 00 00 41
+'€'          U+20AC       00 00 20 AC
+'अ'         U+0905       00 00 09 05
+```
+
+### UTF comparison
+
+| Aspect | UTF-8 | UTF-16 | UTF-32 |
+|---|---|---|---|
+| ASCII storage | 1 byte | 2 bytes | 4 bytes |
+| BMP storage | 1–3 bytes | 2 bytes | 4 bytes |
+| Supplementary | 4 bytes | 4 bytes (surrogate pairs) | 4 bytes |
+| Endianness | N/A (byte-oriented) | LE/BE variants | LE/BE variants |
+| Web standard | **Yes** (HTML5 default) | Rare | Rare |
+| Memory (English text) | Low | 2× UTF-8 | 4× UTF-8 |
+
+## Python and Unicode
+
+Python 3 uses **Unicode strings** (`str`) internally (UTF-16 or UTF-32 depending on build). Bytes are separate (`bytes`).
+
+```python
+# Code point to character
+print(chr(65))              # 'A'
+print(chr(0x20AC))          # '€'
+print(chr(0x1F60A))         # '😊'
+
+# Character to code point
+print(ord('A'))             # 65
+print(ord('€'))             # 8364
+print(ord('😊'))             # 128522
+print(hex(ord('अ')))        # '0x905'
+
+# Encoding and decoding
+text = "Hello ₹ 😊"
+utf8_bytes = text.encode('utf-8')
+print(utf8_bytes)           # b'Hello \xe2\x82\xb9 \xf0\x9f\x98\x8a'
+print(utf8_bytes.decode('utf-8'))  # 'Hello ₹ 😊'
+
+# UTF-16 with BOM
+utf16_bytes = text.encode('utf-16')
+print(utf16_bytes[:4])      # b'\xff\xfeH\x00' (BOM + 'H')
+```
+
+### Common encoding errors
+
+```python
+text = "₹"
+# Wrong encoding
+text.encode('ascii')        # UnicodeEncodeError: 'ascii' codec can't encode '\u20b9'
+text.encode('utf-8')        # OK: b'\xe2\x82\xb9'
+
+# Reading file with wrong encoding
+with open('file.txt', 'r', encoding='utf-8') as f:
+    data = f.read()
+```
+
+## Encoding scheme comparison
+
+| Scheme | Bits | Codes | Scripts | Notes |
+|---|---|---|---|---|
+| **ASCII** | 7 | 128 | Latin only | Historical, basis for others |
+| **Extended ASCII** | 8 | 256 | Latin + some symbols | Not standardised (many variants) |
+| **ISCII** | 8 | 256 | 10 Indian + Latin | Indian national standard |
+| **Unicode** | 21 (code points) | 1,114,111 | All world scripts | Universal standard |
+| **UTF-8** | 8–32 (variable) | All Unicode | All | Web standard, ASCII-compatible |
+| **UTF-16** | 16–32 (variable) | All Unicode | All | Java, JS, Windows internal |
+| **UTF-32** | 32 (fixed) | All Unicode | All | Fixed-width, memory-heavy |
+
+## Quick reference
+
+```python
+# Python built-ins for encoding
+ord('A')              # 65 - code point of character
+chr(65)               # 'A' - character from code point
+'A'.encode('utf-8')   # b'A' - string to bytes
+b'A'.decode('utf-8')  # 'A' - bytes to string
+len('A')              # 1 - string length (code points)
+len('A'.encode('utf-8'))  # 1 - byte length
+len('₹'.encode('utf-8'))  # 3 - ₹ takes 3 bytes in UTF-8
+```
+
+<Callout type="warning" title="Common mistakes">
+
+- Confusing **code point** (abstract number) with **encoding** (bytes)
+- Thinking ASCII = UTF-8 (UTF-8 is a superset, but ASCII is 7-bit)
+- Forgetting UTF-16 uses **surrogate pairs** for supplementary characters
+- Writing `open('file.txt')` without `encoding='utf-8'` - may fail on non-ASCII systems
+- Assuming `len(string)` gives byte length - it gives **code point count**
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Define ASCII, ISCII, Unicode and their bit capacities
+- ASCII table: know ranges for control chars, digits, uppercase, lowercase
+- ISCII: 8-bit, Indian scripts, ASCII-compatible lower 128 codes
+- Unicode: code points (U+XXXX), planes (BMP, SMP), UTF-8/16/32 differences
+- UTF-8: variable 1–4 bytes, ASCII-compatible, web standard
+- Python: `ord()`, `chr()`, `.encode()`, `.decode()`
+- Difference between `len(str)` and `len(str.encode('utf-8'))`
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is the ASCII code (decimal, hex, binary) for 'A', 'a', '0' and space?</summary>
+
+| Char | Decimal | Hex | Binary |
+|---|---|---|---|
+| `'A'` | 65 | 0x41 | 01000001 |
+| `'a'` | 97 | 0x61 | 01100001 |
+| `'0'` | 48 | 0x30 | 00110000 |
+| `' '` | 32 | 0x20 | 00100000 |
+</details>
+
+<details>
+<summary>2. Differentiate between ASCII, ISCII and Unicode.</summary>
+
+- **ASCII:** 7-bit, 128 codes, Latin only, basis for extended encodings
+- **ISCII:** 8-bit, 256 codes, 10 Indian scripts + Latin, Indian standard
+- **Unicode:** 21-bit code points, 1M+ codes, all world scripts, universal standard
+</details>
+
+<details>
+<summary>3. How many bytes does each character take in UTF-8: 'A', '€', 'अ', '😊'?</summary>
+
+| Character | UTF-8 Bytes | Reason |
+|---|---|---|
+| `'A'` | 1 byte | ASCII range (U+0000–U+007F) |
+| `'€'` | 3 bytes | U+20AC (Euro sign) |
+| `'अ'` | 3 bytes | U+0905 (Devanagari) |
+| `'😊'` | 4 bytes | U+1F60A (Supplementary plane - emoji) |
+</details>
+
+<details>
+<summary>4. What is the difference between a code point and an encoding?</summary>
+
+A **code point** is the abstract numeric identifier for a character (e.g., `U+0041` for 'A'). An **encoding** (UTF-8, UTF-16, UTF-32) defines how that code point is represented as a sequence of bytes in memory or on disk.
+</details>
+
+<details>
+<summary>5. Write Python code to print the UTF-8, UTF-16 and UTF-32 byte representations of "Python" with a currency symbol.</summary>
+
+```python
+text = "Python \u20b9"  # ₹ = U+20B9
+print("UTF-8 :", text.encode('utf-8'))
+print("UTF-16:", text.encode('utf-16'))
+print("UTF-32:", text.encode('utf-32'))
+```
+</details>
+
+<details>
+<summary>6. Why is UTF-8 the most popular encoding on the web?</summary>
+
+UTF-8 is ASCII-compatible (existing ASCII text is valid UTF-8), variable-length (efficient for English), supports all Unicode characters, self-synchronising, and has no endianness issues.
+</details>
+
+## Check yourself
+
+- [ ] Can you write the ASCII codes for given characters?
+- [ ] Do you know the difference between 7-bit ASCII and 8-bit extended ASCII?
+- [ ] Can you explain ISCII's structure and purpose?
+- [ ] Can you define code point, BMP, and supplementary planes?
+- [ ] Do you know UTF-8, UTF-16, UTF-32 byte patterns?
+- [ ] Can you use `ord()`, `chr()`, `.encode()`, `.decode()` in Python?
+- [ ] Can you calculate byte length of a string in different encodings?

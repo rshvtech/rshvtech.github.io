@@ -4,7 +4,8 @@ class: 12
 unit: Unit 1 · Python Programming
 topic: Searching & Sorting
 order: 9
-description: Linear and binary search, bubble, selection and insertion sort — algorithms, code, dry runs, complexity and comparison.
+notInSyllabus: true
+description: Linear and binary search, bubble, selection and insertion sort - algorithms, code, dry runs, complexity and comparison.
 ---
 
 **Searching** finds the position of an item in a collection; **sorting** arranges items in a definite order (ascending or descending). Both are fundamental algorithm topics in CBSE Class 12: you must know how each algorithm works, be able to trace it step by step, write the Python code and compare their efficiencies.
@@ -13,7 +14,7 @@ description: Linear and binary search, bubble, selection and insertion sort — 
 
 ### Linear (sequential) search
 
-Compare the target with each element from the beginning until it is found or the list ends. Works on **any** list — sorted or unsorted.
+Compare the target with each element from the beginning until it is found or the list ends. Works on **any** list - sorted or unsorted.
 
 ```python
 def linear_search(arr, target):
@@ -73,7 +74,7 @@ def binary_search(arr, target):
 | Basis | Linear Search | Binary Search |
 |---|---|---|
 | Precondition | None | List must be **sorted** |
-| Approach | Check each element sequentially | Divide and conquer — discard half each step |
+| Approach | Check each element sequentially | Divide and conquer - discard half each step |
 | Worst case | O(n) | O(log n) |
 | Best case | O(1) | O(1) |
 | Suitable for | Small/unsorted/linked data | Large sorted arrays/lists |
@@ -150,10 +151,10 @@ print("Passes  :", passes)
 
 | Pass | Comparisons | Array after pass |
 |---|---|---|
-| Start | — | `[5, 1, 4, 2]` |
+| Start | - | `[5, 1, 4, 2]` |
 | 1 | (5,1) swap, (5,4) swap, (5,2) swap | `[1, 4, 2, 5]` |
 | 2 | (1,4) ok, (4,2) swap | `[1, 2, 4, 5]` |
-| 3 | (1,2) ok — no swaps → break | `[1, 2, 4, 5]` |
+| 3 | (1,2) ok - no swaps → break | `[1, 2, 4, 5]` |
 
 - **Worst case (reverse sorted):** n(n − 1)/2 comparisons and swaps → **O(n²)**.
 - **Best case (already sorted, with flag):** 1 pass, n − 1 comparisons → **O(n)**.
@@ -189,7 +190,7 @@ Trace for `[29, 10, 14, 37, 13]`:
 | 4 | 3 | 29 at index 4 | a[3] ↔ a[4] | `[10, 13, 14, 29, 37]` |
 
 - **Comparisons:** always n(n − 1)/2 → O(n²) in all cases.
-- **Swaps:** at most n − 1 — fewer writes than bubble sort.
+- **Swaps:** at most n − 1 - fewer writes than bubble sort.
 - **Not stable** in its basic form (swapping distant elements can change the relative order of equal items).
 - **Time:** O(n²) for best, average and worst; space O(1).
 
@@ -235,7 +236,7 @@ Trace for `[29, 10, 14, 37, 13]`:
 | Insertion sort | O(n) | O(n²) | O(n²) | Shifts, up to O(n²) | Yes | Insert each key into sorted prefix |
 | Python `sorted()` | O(n log n) | O(n log n) | O(n log n) | Timsort | Yes | Divide and merge (not in syllabus algorithm detail) |
 
-## Sorting in Python — built-ins
+## Sorting in Python - built-ins
 
 ```python
 nums = [64, 34, 25, 12]
@@ -336,12 +337,12 @@ while low <= high:
 print(found, steps)`}
   expectedOutput="2 1"
   explanation="The list has 6 elements, indices 0–5. mid = (0 + 5) // 2 = 2, data[2] = 23 = target, so it is found in step 1 at index 2. Note: this particular list happens to be sorted, which binary search requires."
-  commonMistake="Using mid = (low + high) / 2 (float) — indices must be integers, so use //."
+  commonMistake="Using mid = (low + high) / 2 (float) - indices must be integers, so use //."
 />
 
 <Callout type="warning" title="Common mistakes">
 
-- Using binary search on an **unsorted** list — results are unpredictable.
+- Using binary search on an **unsorted** list - results are unpredictable.
 - Writing `while low < high` instead of `low <= high` in binary search, missing the case where low == high.
 - Forgetting `low = mid + 1` / `high = mid - 1` and using `low = mid` → infinite loop.
 - In bubble sort, inner loop running `n - 1` times instead of `n - 1 - i` (still correct, just extra comparisons).
@@ -356,7 +357,7 @@ print(found, steps)`}
 <Callout type="exam" title="Exam focus">
 
 - Trace bubble/selection/insertion sort pass by pass for a small list (4–6 items).
-- Count comparisons and swaps in each pass — common 2–3 mark questions.
+- Count comparisons and swaps in each pass - common 2–3 mark questions.
 - Binary search dry run with low, high, mid columns; state the sorted-list precondition.
 - Time complexities: linear O(n), binary O(log n), bubble/selection/insertion O(n²); best case of insertion and flagged bubble O(n).
 - Difference between binary search and linear search.
@@ -373,7 +374,7 @@ Start: `[5, 2, 9, 1, 7]`
 Pass 1: compare and swap adjacent → `[2, 5, 1, 7, 9]` (9 bubbled to end).
 Pass 2: `[2, 1, 5, 7, 9]` (7 fixed).
 Pass 3: `[1, 2, 5, 7, 9]` (5 fixed).
-Pass 4: `[1, 2, 5, 7, 9]` — no swaps → stop. Sorted.
+Pass 4: `[1, 2, 5, 7, 9]` - no swaps → stop. Sorted.
 </details>
 
 <details>
@@ -428,7 +429,7 @@ print(a, len(a))
 <details>
 <summary>6. Why is selection sort not stable? Give an example.</summary>
 
-Selection sort swaps the minimum element from the unsorted part into position `i`, jumping over intermediate elements. Example: sorting pairs by the first value: `[(2, 'a'), (2, 'b'), (1, 'c')]`. First pass finds minimum `(1, 'c')` and swaps it with `(2, 'a')` → `[(1, 'c'), (2, 'b'), (2, 'a')]`. The equal keys 2 now appear as `'b'` before `'a'`, reversing their original order — hence not stable.
+Selection sort swaps the minimum element from the unsorted part into position `i`, jumping over intermediate elements. Example: sorting pairs by the first value: `[(2, 'a'), (2, 'b'), (1, 'c')]`. First pass finds minimum `(1, 'c')` and swaps it with `(2, 'a')` → `[(1, 'c'), (2, 'b'), (2, 'a')]`. The equal keys 2 now appear as `'b'` before `'a'`, reversing their original order - hence not stable.
 </details>
 
 ## Check yourself

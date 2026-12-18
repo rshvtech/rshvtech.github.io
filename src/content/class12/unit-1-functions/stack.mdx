@@ -20,7 +20,7 @@ Imagine plates stacked on a table: you place a new plate on top and take away th
         └────┘
 ```
 
-If we push 10, 20, 30 and then pop twice, the outputs are 30 and 20 — the reverse of insertion order.
+If we push 10, 20, 30 and then pop twice, the outputs are 30 and 20 - the reverse of insertion order.
 
 ## Basic stack operations
 
@@ -100,7 +100,7 @@ class Stack:
         return len(self.items)
 ```
 
-> **Do not confuse:** `stack.pop()` removes the **last** element (top) in O(1). `stack.pop(0)` removes the first element and shifts everything — that is queue behaviour, not stack.
+> **Do not confuse:** `stack.pop()` removes the **last** element (top) in O(1). `stack.pop(0)` removes the first element and shifts everything - that is queue behaviour, not stack.
 
 <PyPlayground
   title="Stack operations demo"
@@ -167,7 +167,7 @@ while True:
 
 ## Output prediction traps
 
-### Trap 1 — pop order
+### Trap 1 - pop order
 
 ```python
 s = []
@@ -179,7 +179,7 @@ while s:
 
 Output: `3 2 1`. The `while s:` loop keeps popping until the list is empty.
 
-### Trap 2 — peek does not remove
+### Trap 2 - peek does not remove
 
 ```python
 s = [5, 10, 15]
@@ -190,7 +190,7 @@ print(x, s[-1], len(s))
 
 Output: `15 3` then `15 10 2`. Peek reads `s[-1]`; `pop()` removes and returns 15.
 
-### Trap 3 — function call stack (recursion uses a stack!)
+### Trap 3 - function call stack (recursion uses a stack!)
 
 ```python
 def count_down(n):
@@ -227,12 +227,12 @@ s after process: []"
 
 ## Applications of stacks
 
-1. **Undo/Redo** in editors — each action is pushed; undo pops the last action.
-2. **Browser history** — back button pops the most recent page.
-3. **Function call stack** — Python manages recursive and nested calls using a stack.
-4. **Expression evaluation and conversion** — converting infix to postfix/prefix and evaluating postfix expressions.
+1. **Undo/Redo** in editors - each action is pushed; undo pops the last action.
+2. **Browser history** - back button pops the most recent page.
+3. **Function call stack** - Python manages recursive and nested calls using a stack.
+4. **Expression evaluation and conversion** - converting infix to postfix/prefix and evaluating postfix expressions.
 5. **Balanced parentheses/brackets checking** (see next list).
-6. **Backtracking** algorithms — mazes, sudoku, N-Queens.
+6. **Backtracking** algorithms - mazes, sudoku, N-Queens.
 7. **Depth-First Search (DFS)** of graphs and trees.
 8. **Reversal** of a string/list using a stack.
 
@@ -298,9 +298,9 @@ print(eval_postfix("2 3 + 4 *"))     # 20
 - Forgetting to check for **underflow** before `pop()` or `peek()`.
 - Using `stack[0]` to peek instead of `stack[-1]`.
 - Confusing LIFO (stack) with FIFO (queue).
-- Mutating the stack while iterating over it normally — iterate over a copy or use a `while stack:` loop.
+- Mutating the stack while iterating over it normally - iterate over a copy or use a `while stack:` loop.
 - In fixed-size implementations, forgetting the **overflow** check.
-- Assuming `peek()` removes the top element — it only reads it.
+- Assuming `peek()` removes the top element - it only reads it.
 
 </Callout>
 

@@ -14,7 +14,7 @@
     "options": [],
     "answer": "[1]\n[1, 2]",
     "explanation": "Default arguments are evaluated once when the function is defined, so the same list object is reused across calls.",
-    "commonMistake": "Expecting [1] and [2] — each call does not get a fresh empty list."
+    "commonMistake": "Expecting [1] and [2] - each call does not get a fresh empty list."
   },
   {
     "id": "2024-c12-fn-02",
@@ -111,7 +111,7 @@
     "difficulty": "medium",
     "question": "Explain the purpose of the else and finally blocks in a try statement.",
     "options": [],
-    "answer": "The else block executes only if no exception occurs in the try block. The finally block always executes — whether or not an exception occurred, and even if a return or break statement runs — and is typically used for cleanup such as closing files or database connections.",
+    "answer": "The else block executes only if no exception occurs in the try block. The finally block always executes - whether or not an exception occurred, and even if a return or break statement runs - and is typically used for cleanup such as closing files or database connections.",
     "explanation": "Typical flow: try → except (on error) → else (no error) → finally (always).",
     "commonMistake": "Saying that finally runs only when an exception occurs."
   },
@@ -194,7 +194,7 @@
     "options": [],
     "answer": "pickle writes Python objects as a serialised byte stream. Binary modes prevent character encoding and newline translation, ensuring the bytes are written and read exactly as stored.",
     "explanation": "pickle.dump(obj, file) writes bytes; pickle.load(file) reconstructs the original object. Text mode would corrupt raw bytes.",
-    "commonMistake": "Using 'r' and 'w' with pickle — pickle raises TypeError with text-mode files."
+    "commonMistake": "Using 'r' and 'w' with pickle - pickle raises TypeError with text-mode files."
   },
   {
     "id": "2024-c12-file-05",
@@ -227,7 +227,7 @@
     "options": [],
     "answer": "4 3 3",
     "explanation": "append(4) pushes 4 onto the top of the stack, pop() removes and returns the top element 4, s[-1] is now 3, and the stack has 3 elements.",
-    "commonMistake": "Printing 1 from pop() — stacks are LIFO, not FIFO."
+    "commonMistake": "Printing 1 from pop() - stacks are LIFO, not FIFO."
   },
   {
     "id": "2024-c12-ds-02",
@@ -244,7 +244,7 @@
     "options": [],
     "answer": "10 [20, 30, 40]",
     "explanation": "A queue is FIFO: append(40) adds at the rear and popleft() removes the front element 10, leaving [20, 30, 40].",
-    "commonMistake": "Removing 40 instead of 10 — that would be stack behaviour."
+    "commonMistake": "Removing 40 instead of 10 - that would be stack behaviour."
   },
   {
     "id": "2024-c12-ds-03",
@@ -292,7 +292,7 @@
     "options": [],
     "answer": "LAN (Local Area Network) covers a small area such as a school or office (e.g., computers in a lab). MAN (Metropolitan Area Network) spans a city (e.g., cable TV network across a city). WAN (Wide Area Network) covers a very large geographical area such as countries or continents (e.g., the Internet).",
     "explanation": "The classification is based on geographical span, ownership and speed; LANs are typically fastest and privately owned.",
-    "commonMistake": "Calling the Internet a MAN — the Internet is the largest WAN."
+    "commonMistake": "Calling the Internet a MAN - the Internet is the largest WAN."
   },
   {
     "id": "2024-c12-net-02",
@@ -306,9 +306,9 @@
     "difficulty": "medium",
     "question": "Write any three differences between TCP and UDP protocols.",
     "options": [],
-    "answer": "1. TCP is connection-oriented (establishes a connection before transfer); UDP is connectionless.\n2. TCP is reliable and uses acknowledgements/retransmission; UDP is unreliable and does not guarantee delivery.\n3. TCP preserves message order and is slower with more overhead; UDP does not guarantee order and is faster/lighter — used for live video, gaming and DNS.",
+    "answer": "1. TCP is connection-oriented (establishes a connection before transfer); UDP is connectionless.\n2. TCP is reliable and uses acknowledgements/retransmission; UDP is unreliable and does not guarantee delivery.\n3. TCP preserves message order and is slower with more overhead; UDP does not guarantee order and is faster/lighter - used for live video, gaming and DNS.",
     "explanation": "Both operate at the transport layer. TCP prioritises reliability; UDP prioritises speed and low latency.",
-    "commonMistake": "Saying UDP cannot detect errors — UDP has a checksum, but it does not retransmit lost packets."
+    "commonMistake": "Saying UDP cannot detect errors - UDP has a checksum, but it does not retransmit lost packets."
   },
   {
     "id": "2024-c12-net-03",
@@ -340,7 +340,7 @@
     "options": [],
     "answer": "Hub: broadcasts data received on one port to all other ports (dumb device, more collisions). Switch: forwards frames only to the intended port using MAC addresses (intelligent, full-duplex). Router: connects different networks and forwards packets based on IP addresses. Repeater: regenerates and amplifies weak signals to extend network distance over the same network.\nStar topology: every device connects to a central hub/switch; easy to add nodes and fault isolation, but failure of the central device affects the whole network. Bus topology: all devices share a single backbone cable; cheap and simple, but a break in the backbone stops the network and collisions increase with load.",
     "explanation": "Devices operate at different layers: hub/repeater at physical layer, switch at data-link layer, router at network layer.",
-    "commonMistake": "Writing that a hub sends data only to the destination device — that is a switch."
+    "commonMistake": "Writing that a hub sends data only to the destination device - that is a switch."
   },
   {
     "id": "2024-c12-db-01",
@@ -356,7 +356,7 @@
     "options": [],
     "answer": "A primary key uniquely identifies each tuple in a relation and cannot be NULL or duplicated (e.g., roll_no in students). A foreign key is an attribute in one table that refers to the primary key of another table to enforce referential integrity (e.g., roll_no in scores referencing students.roll_no).",
     "explanation": "A table has one primary key (possibly composite) but may have multiple foreign keys.",
-    "commonMistake": "Saying a foreign key must be unique — duplicate foreign-key values are allowed."
+    "commonMistake": "Saying a foreign key must be unique - duplicate foreign-key values are allowed."
   },
   {
     "id": "2024-c12-db-02",
@@ -370,9 +370,9 @@
     "difficulty": "easy",
     "question": "Differentiate between DDL and DML commands with one example of each.",
     "options": [],
-    "answer": "DDL (Data Definition Language) defines or modifies the structure of database objects — e.g., CREATE TABLE, ALTER TABLE, DROP TABLE. DML (Data Manipulation Language) works with the data stored in tables — e.g., INSERT, UPDATE, DELETE.",
+    "answer": "DDL (Data Definition Language) defines or modifies the structure of database objects - e.g., CREATE TABLE, ALTER TABLE, DROP TABLE. DML (Data Manipulation Language) works with the data stored in tables - e.g., INSERT, UPDATE, DELETE.",
     "explanation": "DDL changes schema; DML changes rows. SELECT is often classified separately as DQL.",
-    "commonMistake": "Classifying UPDATE as DDL because it changes data values — it is DML."
+    "commonMistake": "Classifying UPDATE as DDL because it changes data values - it is DML."
   },
   {
     "id": "2024-c12-db-03",
@@ -468,7 +468,7 @@
     "options": [],
     "answer": "Plagiarism is presenting someone else's work, ideas or code as one's own without proper credit or permission. IPR gives creators legal ownership and control over their creations (copyright, patents, trademarks, trade secrets), helping them earn recognition and income and encouraging innovation.",
     "explanation": "Plagiarism is an ethical and academic violation; IPR infringement can also be a legal offence.",
-    "commonMistake": "Equating open-source software with public domain — open-source code still has a licence and attribution requirements."
+    "commonMistake": "Equating open-source software with public domain - open-source code still has a licence and attribution requirements."
   },
   {
     "id": "2024-c12-soc-02",
@@ -482,7 +482,7 @@
     "difficulty": "medium",
     "question": "List any three types of cybercrime and suggest one preventive measure for each.",
     "options": [],
-    "answer": "1. Phishing — fake emails/websites steal credentials; prevention: verify sender URLs and never click suspicious links.\n2. Identity theft — misusing personal data; prevention: use strong passwords, 2FA and avoid oversharing.\n3. Ransomware/malware — locks or damages data; prevention: keep systems updated, use antivirus and regular offline backups.",
+    "answer": "1. Phishing - fake emails/websites steal credentials; prevention: verify sender URLs and never click suspicious links.\n2. Identity theft - misusing personal data; prevention: use strong passwords, 2FA and avoid oversharing.\n3. Ransomware/malware - locks or damages data; prevention: keep systems updated, use antivirus and regular offline backups.",
     "explanation": "Other examples: cyberstalking, credit-card fraud, software piracy, cyber bullying.",
     "commonMistake": "Giving only the crime names without a matching preventive measure."
   },

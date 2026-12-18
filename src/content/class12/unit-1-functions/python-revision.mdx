@@ -4,10 +4,10 @@ class: 12
 unit: Unit 1 · Python Programming
 topic: Python Revision
 order: 1
-description: A fast, exam-focused revision of Class 11 Python — tokens, data types, operators, control flow, strings, lists, tuples, dictionaries and functions.
+description: A fast, exam-focused revision of Class 11 Python - tokens, data types, operators, control flow, strings, lists, tuples, dictionaries and functions.
 ---
 
-Class 12 assumes complete fluency with Class 11 Python. Board papers repeatedly begin with output-prediction and error-finding questions built only from these fundamentals. This note is a compact revision tour — use it as a checklist and revisit the Class 11 notes for deeper explanations.
+Class 12 assumes complete fluency with Class 11 Python. Board papers repeatedly begin with output-prediction and error-finding questions built only from these fundamentals. This note is a compact revision tour - use it as a checklist and revisit the Class 11 notes for deeper explanations.
 
 ## Tokens and basics
 
@@ -19,7 +19,7 @@ Class 12 assumes complete fluency with Class 11 Python. Board papers repeatedly 
 | Operators | `+ - * / // % ** == != < > \<= >= and or not in is & \| ^ ~ << >> = +=` | Arithmetic, relational, logical, membership, identity, bitwise, assignment |
 | Punctuators | `( ) [ ] { } : , . # =` | Structure and grouping |
 
-**Indentation** defines blocks — use 4 spaces consistently. **Comments** start with `#`. Python is **interpreted**, **dynamically typed** and **case-sensitive**.
+**Indentation** defines blocks - use 4 spaces consistently. **Comments** start with `#`. Python is **interpreted**, **dynamically typed** and **case-sensitive**.
 
 ### Data types recap
 
@@ -61,7 +61,7 @@ print(type(x), type(y), type(L))
 | `5 == 5.0` | `True` | equal numeric values |
 | `5 is 5.0` | `False` | different objects/types |
 
-> **Watch out:** `==` compares values while `is` compares identity (same object). `print(250 is 250)` may vary across implementations; never use `is` for numeric equality — use it only for `None`, `True`, `False`.
+> **Watch out:** `==` compares values while `is` compares identity (same object). `print(250 is 250)` may vary across implementations; never use `is` for numeric equality - use it only for `None`, `True`, `False`.
 
 ## Input, output and formatting
 
@@ -105,7 +105,7 @@ for i in range(1, 10, 2):
 
 **Key facts:** loop `else` runs only when the loop finishes **without** `break`. `range(start, stop, step)` excludes `stop`. `while` with no update → infinite loop. `pass` is a no-op placeholder.
 
-## Strings — must-know operations
+## Strings - must-know operations
 
 ```python
 s = "Computer Science"
@@ -123,7 +123,7 @@ print(s.replace("Computer", "Data"))  # Data Science
 
 Strings are **immutable**: `s[0] = "X"` raises `TypeError`. All methods return new strings.
 
-## Lists — must-know operations
+## Lists - must-know operations
 
 ```python
 L = [10, 20, 30, 40]
@@ -185,7 +185,7 @@ print(list(set([1, 2, 2, 3])))   # duplicates removed
 
 Sets are unordered, mutable, disallow duplicates and have no indexing.
 
-## Functions — first look
+## Functions - first look
 
 ```python
 def greet(name, greeting="Hello"):

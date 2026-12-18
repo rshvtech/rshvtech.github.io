@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import ThemeToggle from '../components/ThemeToggle';
 import CommandPalette, { type SearchItem } from '../components/CommandPalette';
 import { practicals } from '../data/practicals';
+import '../styles/global.css';
 
 interface Props {
   title: string;
@@ -314,7 +315,7 @@ const pageTitle = kind === 'home' ? `${title} · Learn Python for CBSE Class 11 
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 8.5A2 2 0 0 0 6.7 21h10.6a2 2 0 0 0 1.7-3.5L14 9V3" /></svg>
             Lab
           </a>
-          <ThemeToggle client:load />
+          <ThemeToggle client:only="react" />
         </div>
       </header>
 
@@ -330,7 +331,7 @@ const pageTitle = kind === 'home' ? `${title} · Learn Python for CBSE Class 11 
       </footer>
     </div>
 
-    <CommandPalette client:load items={searchItems} />
+    <CommandPalette client:only="react" items={searchItems} />
 
     <script>
       // ---------- Sidebar drawer ----------

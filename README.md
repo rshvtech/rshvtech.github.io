@@ -1,6 +1,6 @@
-# PyNotes — CBSE Class 11 & 12 Computer Science (083) Python Notes
+# PyNotes - CBSE Class 11 & 12 Computer Science (083) Python Notes
 
-> Interactive, exam-ready Python learning platform built with **Astro + React + Tailwind**, running Python/SQL entirely in the browser via **Pyodide** and **sql.js**. Zero backend — static output only.
+> Interactive, exam-ready Python learning platform built with **Astro + React + Tailwind**, running Python/SQL entirely in the browser via **Pyodide** and **sql.js**. Zero backend - static output only.
 
 ---
 
@@ -8,7 +8,7 @@
 
 PyNotes is a complete, polished study resource for CBSE Computer Science (083) students. It replaces thin placeholder notes with detailed, exam-ready content sourced from the official CBSE Class XI & XII books, Sumita Arora, Preeti Arora, Halvorsen's *Python Programming*, and the old supplementary Python XII book.
 
-Every note includes explanations, runnable code examples, dry-run traces, output-prediction questions, common mistakes, exam tips, and practice challenges — plus a **Practical Lab** with 41 runnable practicals (35 Python + 6 SQL) and a **PYQ Explorer** with ~47 board-style questions.
+Every note includes explanations, runnable code examples, dry-run traces, output-prediction questions, common mistakes, exam tips, and practice challenges - plus a **Practical Lab** with 41 runnable practicals (35 Python + 6 SQL) and a **PYQ Explorer** with ~47 board-style questions.
 
 ---
 
@@ -17,8 +17,8 @@ Every note includes explanations, runnable code examples, dry-run traces, output
 | Feature | Description |
 |---|---|
 | **28 detailed notes** | 12 Class 11 + 16 Class 12 topics across all CBSE units |
-| **Runnable Python in-browser** | Pyodide (0.26.4) — edit & run code with stdin support, no install |
-| **Runnable SQL in-browser** | sql.js / SQLite — seeded students/teachers/scores DB, reset on refresh |
+| **Runnable Python in-browser** | Pyodide (0.26.4) - edit & run code with stdin support, no install |
+| **Runnable SQL in-browser** | sql.js / SQLite - seeded students/teachers/scores DB, reset on refresh |
 | **Practical Lab** | 41 practicals with code, expected output, viva, explanation |
 | **PYQ Explorer** | ~47 previous-year questions with filters (class, unit, difficulty, type, marks), search, reveal answers, bookmarks |
 | **Light/dark theme** | Persisted to localStorage, toggle in header |
@@ -31,14 +31,28 @@ Every note includes explanations, runnable code examples, dry-run traces, output
 
 ## Tech stack
 
-- **Astro 4** — static site generator, content collections, MDX
-- **React 18** — interactive components (playgrounds, cards, explorer)
-- **Tailwind CSS** — styling, dark mode via `class` strategy
-- **Pyodide 0.26.4** — browser Python runtime (offline assets in `public/pyodide/`)
-- **sql.js** — browser SQLite for SQL practicals
-- **CodeMirror 6** — Python/SQL code editors
-- **Pagefind** — client-side search index
-- **lucide-react** — icons
+- **Astro 4** - static site generator, content collections, MDX
+- **React 18** - interactive components (playgrounds, cards, explorer)
+- **Tailwind CSS** - styling, dark mode via `class` strategy
+- **Pyodide 0.26.4** - browser Python runtime (offline assets in `public/pyodide/`)
+- **sql.js** - browser SQLite for SQL practicals
+- **CodeMirror 6** - Python/SQL code editors
+- **Pagefind** - client-side search index
+- **lucide-react** - icons
+
+---
+
+## Deployment (Cloudflare Pages)
+
+The site is configured for **Cloudflare Pages**. To build and deploy it:
+
+```bash
+npm run deploy
+```
+
+This runs the Astro build (output in `dist/`) and then deploys using Wrangler. The project name is set to `pynotes` in `wrangler.toml`, so the live URL will be `https://pynotes.pages.dev`.
+
+Make sure you are logged in to Cloudflare (`wrangler login`) and that a Cloudflare Pages project named `pynotes` exists (create it in the Cloudflare dashboard if needed).
 
 ---
 
@@ -85,13 +99,13 @@ pynotes/
 
 ## URL scheme
 
-- `/` — home
-- `/class11/` — Class 11 index (12 notes)
-- `/class12/` — Class 12 index (16 notes)
-- `/class11/<unit>/<slug>/` — individual Class 11 note
-- `/class12/<unit>/<slug>/` — individual Class 12 note
-- `/pyqs/` — PYQ explorer
-- `/practicals/` — practical lab
+- `/` - home
+- `/class11/` - Class 11 index (12 notes)
+- `/class12/` - Class 12 index (16 notes)
+- `/class11/<unit>/<slug>/` - individual Class 11 note
+- `/class12/<unit>/<slug>/` - individual Class 12 note
+- `/pyqs/` - PYQ explorer
+- `/practicals/` - practical lab
 
 ---
 
@@ -147,9 +161,9 @@ pynotes/
 
 ## Practicals (41 total)
 
-**35 Python** — greeting, calculator, marks report, largest/grade/table, sum-natural, prime, fibonacci, reverse, pattern, string toolkit, sentence analysis, list analytics, list marks, tuple ops, char frequency, directory, number guessing, factorial, args, mutable-immutable, exception, text file, file analysis, pickle, CSV, stack, queue, balanced parens, search, bubble sort, insertion sort, generators, student menu.
+**35 Python** - greeting, calculator, marks report, largest/grade/table, sum-natural, prime, fibonacci, reverse, pattern, string toolkit, sentence analysis, list analytics, list marks, tuple ops, char frequency, directory, number guessing, factorial, args, mutable-immutable, exception, text file, file analysis, pickle, CSV, stack, queue, balanced parens, search, bubble sort, insertion sort, generators, student menu.
 
-**6 SQL** — select, aggregate, string functions, join, DML, DDL.
+**6 SQL** - select, aggregate, string functions, join, DML, DDL.
 
 Each practical has: code, expected output, stdin (optional), aim, concept, explanation, and viva questions.
 
@@ -192,20 +206,20 @@ npm run preview
 - **SQL:** Every `<SqlPlayground>` block runs sql.js/WASM with a seeded database. Click Run Query to execute; the DB resets on page refresh.
 
 ### Local storage keys
-- `pynotes:theme` — dark/light preference
-- `pynotes:progress:${cls}` — completed notes per class
-- `pynotes:pyq-bookmarks` — bookmarked PYQ question IDs
-- `pynotes:practicals:done` — completed practicals
+- `pynotes:theme` - dark/light preference
+- `pynotes:progress:${cls}` - completed notes per class
+- `pynotes:pyq-bookmarks` - bookmarked PYQ question IDs
+- `pynotes:practicals:done` - completed practicals
 
 ---
 
 ## Content sources
 
 Referenced books in `book/`:
-- CBSE Official Computer Science with Python — Class XI & XII
-- Sumita Arora — Class XI (scanned)
-- Preeti Arora — Chapter 1
-- Halvorsen — *Python Programming.pdf*
+- CBSE Official Computer Science with Python - Class XI & XII
+- Sumita Arora - Class XI (scanned)
+- Preeti Arora - Chapter 1
+- Halvorsen - *Python Programming.pdf*
 - `oldSUPPYTHON XII.pdf`
 
 All notes are written exam-ready with CBSE marking-scheme alignment.
@@ -216,7 +230,7 @@ All notes are written exam-ready with CBSE marking-scheme alignment.
 
 All changes are kept uncommitted until reviewed. To add a note:
 1. Create `src/content/class{11|12}/unit-<n>-<topic>/<slug>.mdx` following the existing frontmatter (`title`, `unit`, `order`).
-2. Use MDX components `<PyPlayground>`, `<PredictOutput>`, `<Callout>`, `<DryRunTable>` — wrapped via `client:visible` `.astro` wrappers in `src/components/mdx/`.
+2. Use MDX components `<PyPlayground>`, `<PredictOutput>`, `<Callout>`, `<DryRunTable>` - wrapped via `client:visible` `.astro` wrappers in `src/components/mdx/`.
 3. Omit `<h1>` (NoteLayout renders the title).
 4. Run `npm run build` to verify.
 
@@ -224,4 +238,4 @@ All changes are kept uncommitted until reviewed. To add a note:
 
 ## License
 
-Private project — CBSE study material for personal/educational use.
+Private project - CBSE study material for personal/educational use.

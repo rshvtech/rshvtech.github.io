@@ -1,0 +1,331 @@
+---
+title: Sets
+class: 11
+unit: Unit 2 · Computational Thinking & Programming
+topic: Sets
+order: 9
+notInSyllabus: true
+description: Unordered collections of unique elements - creation, operations, methods, set theory and practical programs.
+---
+
+A **set** is an unordered collection of **unique** elements. Unlike lists and tuples, a set cannot contain duplicate values, and it has no indexing. Sets are written with curly braces `{ }` (or `set()` for an empty set) and are mutable - you can add and remove elements after creation. CBSE Class 11 explicitly includes sets in Unit 2.
+
+## Creating sets
+
+```python
+empty = set()                   # {} creates an empty dict, not a set!
+numbers = {1, 2, 3, 4, 5}
+mixed = {1, "Two", 3.0, True}
+from_list = set([1, 2, 2, 3])   # {1, 2, 3} - duplicates removed automatically
+chars = set("hello")            # {'h', 'e', 'l', 'o'}
+```
+
+> **Important:** `{}` creates an **empty dictionary**, not an empty set. Always use `set()` for an empty set.
+
+## Properties of sets
+
+| Property | Description |
+|---|---|
+| **Unordered** | Elements have no fixed position; no indexing or slicing |
+| **Unique** | Duplicate values are automatically removed |
+| **Mutable** | Can add/remove elements after creation |
+| **Hashable elements only** | Elements must be immutable (int, float, str, tuple, frozenset); lists, dicts and sets not allowed as elements |
+
+```python
+s = {1, 2, 3, 2, 1, 4}
+print(s)          # {1, 2, 3, 4} - order may vary
+print(len(s))     # 4
+```
+
+## Basic set operations
+
+### Adding elements
+
+| Method | Description |
+|---|---|
+| `add(x)` | Add one element |
+| `update(iterable)` | Add all elements from an iterable |
+
+```python
+s = {1, 2}
+s.add(3)
+s.update([4, 5], {6})
+print(s)    # {1, 2, 3, 4, 5, 6}
+```
+
+### Removing elements
+
+| Method | Description |
+|---|---|
+| `remove(x)` | Remove x; raises `KeyError` if absent |
+| `discard(x)` | Remove x; **no error** if absent |
+| `pop()` | Remove and return an arbitrary element; `KeyError` if empty |
+| `clear()` | Remove all elements |
+
+```python
+s = {1, 2, 3, 4}
+s.remove(2)       # ok
+s.discard(99)     # no error
+print(s.pop())    # removes and returns an arbitrary element
+```
+
+> **Exam tip:** Prefer `discard()` when you don't know if the element exists - it never raises an error.
+
+## Set operations (mathematical)
+
+Sets support standard set theory operations:
+
+```python
+A = {1, 2, 3, 4}
+B = {3, 4, 5, 6}
+
+print(A | B)          # Union: {1, 2, 3, 4, 5, 6}
+print(A & B)          # Intersection: {3, 4}
+print(A - B)          # Difference: {1, 2} (elements in A not in B)
+print(B - A)          # Difference: {5, 6}
+print(A ^ B)          # Symmetric difference: {1, 2, 5, 6} (in either but not both)
+```
+
+### Method equivalents
+
+| Operation | Operator | Method |
+|---|---|---|
+| Union | `A \| B` | `A.union(B)` |
+| Intersection | `A & B` | `A.intersection(B)` |
+| Difference | `A - B` | `A.difference(B)` |
+| Symmetric difference | `A ^ B` | `A.symmetric_difference(B)` |
+
+Methods accept any iterable; operators require both operands to be sets.
+
+### Subset and superset checks
+
+```python
+X = {1, 2}
+Y = {1, 2, 3, 4}
+
+print(X <= Y)         # True - X is subset of Y (X.issubset(Y))
+print(X < Y)          # True - X is **proper** subset of Y
+print(Y >= X)         # True - Y is superset of X (Y.issuperset(X))
+print(Y > X)          # True - Y is **proper** superset
+print(X <= X)         # True (equal sets are subsets)
+print(X < X)          # False (not proper subset)
+```
+
+### Disjoint sets
+
+```python
+A = {1, 2}
+B = {3, 4}
+C = {2, 5}
+
+print(A.isdisjoint(B))   # True - no common elements
+print(A.isdisjoint(C))   # False - both have 2
+```
+
+## Membership and iteration
+
+```python
+S = {10, 20, 30}
+
+print(20 in S)      # True
+print(99 not in S)  # True
+
+for x in S:
+    print(x, end=" ")   # order is arbitrary
+```
+
+Sets do **not** support indexing: `S[0]` raises `TypeError`.
+
+## Frozenset - immutable set
+
+A `frozenset` is an immutable version of a set - it cannot be modified after creation. It can be used as a dictionary key or an element of another set (unlike regular sets).
+
+```python
+fs = frozenset([1, 2, 3, 3, 2])
+print(fs)                 # frozenset({1, 2, 3})
+print(hash(fs))           # hashable, can be dict key
+
+d = {fs: "immutable key"}
+print(d[fs])              # "immutable key"
+```
+
+## Practical set programs
+
+### Remove duplicates while preserving order (using set for tracking)
+
+```python
+nums = [45, 12, 89, 45, 7, 89, 23]
+seen = set()
+unique = []
+for x in nums:
+    if x not in seen:
+        seen.add(x)
+        unique.append(x)
+print(unique)     # [45, 12, 89, 7, 23]
+```
+
+### Find common elements between two lists
+
+```python
+list1 = [1, 2, 3, 4, 5]
+list2 = [3, 4, 5, 6, 7]
+common = set(list1) & set(list2)
+print(list(common))     # [3, 4, 5]
+```
+
+### Character frequency using set
+
+```python
+text = "programming"
+freq = {ch: text.count(ch) for ch in set(text)}
+print(freq)
+# {'p': 1, 'r': 2, 'o': 1, 'g': 2, 'a': 1, 'm': 2, 'i': 1, 'n': 1}
+```
+
+### Symmetric difference of two lists
+
+```python
+a = [1, 2, 3, 4]
+b = [3, 4, 5, 6]
+diff = set(a) ^ set(b)
+print(sorted(diff))     # [1, 2, 5, 6]
+```
+
+### Set of vowel positions in a string
+
+```python
+word = "education"
+vowels = {"a", "e", "i", "o", "u"}
+positions = {i for i, ch in enumerate(word) if ch in vowels}
+print(positions)    # {0, 2, 4, 6, 8} (e at 0, u at 2, a at 4, i at 6, o at 8)
+```
+
+<details>
+<summary>Try it: Set operations</summary>
+
+```python
+A = {1, 2, 3}
+B = {3, 4, 5}
+print(A | B)
+print(A & B)
+print(A - B)
+print(A ^ B)
+print(A <= B, A < B, B >= A, B > A)
+```
+
+Output:
+```
+{1, 2, 3, 4, 5}
+{3}
+{1, 2}
+{1, 2, 4, 5}
+False False False False
+```
+</details>
+
+<details>
+<summary>Try it: Set methods</summary>
+
+```python
+s = {1, 2, 3, 4}
+s.add(5)
+s.discard(2)
+s.discard(99)    # not present
+print(s)
+print(s.pop())
+print(s)
+```
+
+Output:
+```
+{1, 3, 4, 5}
+1
+{3, 4, 5}
+```
+</details>
+
+<Callout type="warning" title="Common mistakes">
+
+- Writing `{}` for an empty set - it creates a **dict**. Use `set()`.
+- Trying to index a set: `S[0]` → `TypeError`.
+- Using a list or dict as a set element → `TypeError: unhashable type`.
+- Expecting sets to maintain insertion order - they are unordered.
+- Confusing `-` (difference) with `^` (symmetric difference).
+- Assuming `pop()` removes a specific element - it removes an arbitrary one.
+- Writing `A | B` when A is a set and B is a list → `TypeError` (use `A.union(B)` instead).
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Create sets, add/remove elements, check membership.
+- Perform union, intersection, difference, symmetric difference using both operators and methods.
+- Check subset, superset, disjoint.
+- Write programs: remove duplicates, find common/unique elements, character frequency.
+- Know that sets are unordered, unique and mutable; elements must be hashable.
+- Difference between `remove()` and `discard()`.
+- `frozenset` as immutable set and dictionary key.
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is the output?</summary>
+
+```python
+A = {1, 2, 3}
+B = {3, 4, 5}
+print(A | B, A & B, A - B, A ^ B)
+```
+
+`{1, 2, 3, 4, 5} {3} {1, 2} {1, 2, 4, 5}`
+</details>
+
+<details>
+<summary>2. Write a program to find all unique words in a sentence (case-insensitive).</summary>
+
+```python
+sentence = "The quick brown fox jumps over the lazy dog"
+words = sentence.lower().split()
+unique = set(words)
+print("Unique words:", unique)
+print("Count:", len(unique))
+```
+</details>
+
+<details>
+<summary>3. Given two lists `L1 = [1, 2, 3, 4, 5]` and `L2 = [4, 5, 6, 7, 8]`, find: (a) elements in both (b) elements only in L1 (c) elements only in L2 (d) all unique elements.</summary>
+
+```python
+L1 = [1, 2, 3, 4, 5]
+L2 = [4, 5, 6, 7, 8]
+S1, S2 = set(L1), set(L2)
+print("Common:", S1 & S2)           # {4, 5}
+print("Only in L1:", S1 - S2)       # {1, 2, 3}
+print("Only in L2:", S2 - S1)       # {6, 7, 8}
+print("All unique:", S1 | S2)       # {1, 2, 3, 4, 5, 6, 7, 8}
+```
+</details>
+
+<details>
+<summary>4. What is the difference between `remove(x)` and `discard(x)`?</summary>
+
+`remove(x)` raises `KeyError` if x is not in the set. `discard(x)` does nothing (no error) if x is absent. Use `discard()` when you don't know if the element exists.
+</details>
+
+<details>
+<summary>5. What is a `frozenset`? Give one use case.</summary>
+
+A `frozenset` is an immutable set - it cannot be modified after creation. Because it is hashable, it can be used as a **dictionary key** or as an element of another set.
+</details>
+
+## Check yourself
+
+- [ ] Can you create a set and add/remove elements?
+- [ ] Do you know all falsy values for set membership?
+- [ ] Can you perform union, intersection, difference and symmetric difference?
+- [ ] Do you know subset/superset checks (`<=`, `<`, `>=`, `>`)?
+- [ ] Can you explain the difference between `remove()` and `discard()`?
+- [ ] Do you know when to use `frozenset`?
+- [ ] Can you write programs for duplicate removal and common element finding?

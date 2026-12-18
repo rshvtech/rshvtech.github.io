@@ -1,0 +1,365 @@
+---
+title: SQL – DCL & TCL
+class: 12
+unit: Unit 3 · Database Management
+topic: SQL DCL & TCL
+order: 15
+notInSyllabus: true
+description: Data Control Language (GRANT, REVOKE) and Transaction Control Language (COMMIT, ROLLBACK, SAVEPOINT) for security and transaction management.
+---
+
+CBSE Class 12 SQL syllabus covers **DCL (Data Control Language)** for managing user permissions and **TCL (Transaction Control Language)** for managing transactions. These are essential for multi-user database security and data integrity.
+
+---
+
+## TCL – Transaction Control Language
+
+A **transaction** is a logical unit of work containing one or more SQL statements that must all succeed or all fail. TCL commands manage transactions to ensure **ACID** properties.
+
+### ACID properties
+
+| Property | Meaning |
+|---|---|
+| **Atomicity** | All operations in a transaction complete, or none do (all-or-nothing) |
+| **Consistency** | Transaction brings database from one valid state to another |
+| **Isolation** | Concurrent transactions do not interfere with each other |
+| **Durability** | Committed changes survive system failures |
+
+### TCL commands
+
+| Command | Purpose |
+|---|---|
+| `COMMIT` | Permanently save all changes since the last `COMMIT`/`ROLLBACK` |
+| `ROLLBACK` | Undo all changes since the last `COMMIT`/`ROLLBACK` |
+| `SAVEPOINT` | Set a named point within a transaction to allow partial rollback |
+
+---
+
+### COMMIT
+
+Makes all changes in the current transaction **permanent**. After `COMMIT`, changes cannot be rolled back.
+
+```sql
+-- Transfer ₹100 from account 101 to 102
+START TRANSACTION;              -- or BEGIN WORK / BEGIN TRANSACTION
+
+UPDATE accounts SET balance = balance - 100 WHERE acc_no = 101;
+UPDATE accounts SET balance = balance + 100 WHERE acc_no = 102;
+
+COMMIT;                         -- both updates now permanent
+```
+
+> **Auto-commit mode:** Many systems (including MySQL by default) run in auto-commit mode where each statement is committed immediately. Use `SET autocommit = 0;` or `START TRANSACTION` to group statements.
+
+---
+
+### ROLLBACK
+
+Undoes all uncommitted changes in the current transaction, restoring the database to its state at the last `COMMIT`.
+
+```sql
+START TRANSACTION;
+
+UPDATE accounts SET balance = balance - 500 WHERE acc_no = 101;
+
+-- Oops, insufficient funds detected in application logic
+ROLLBACK;                       -- balance of 101 restored to original value
+```
+
+#### ROLLBACK TO SAVEPOINT
+
+Rolls back only to a named savepoint, leaving earlier changes in the transaction intact.
+
+```sql
+START TRANSACTION;
+
+UPDATE accounts SET balance = balance - 100 WHERE acc_no = 101;
+SAVEPOINT after_withdrawal;     -- mark this point
+
+UPDATE accounts SET balance = balance + 100 WHERE acc_no = 102;
+-- Error: account 102 doesn't exist!
+ROLLBACK TO SAVEPOINT after_withdrawal;  -- undo only the deposit
+
+COMMIT;                         -- withdrawal (101) is kept, deposit (102) is undone
+```
+
+---
+
+### SAVEPOINT
+
+Creates a named marker inside a transaction. Multiple savepoints can exist.
+
+```sql
+START TRANSACTION;
+
+UPDATE inventory SET qty = qty - 10 WHERE item_id = 1;
+SAVEPOINT stock_reduced;
+
+UPDATE orders SET status = 'confirmed' WHERE order_id = 501;
+SAVEPOINT order_confirmed;
+
+UPDATE payments SET amount = 500 WHERE order_id = 501;
+-- Payment gateway fails
+ROLLBACK TO SAVEPOINT order_confirmed;  -- undo payment, keep order & stock changes
+
+COMMIT;
+```
+
+> **Savepoint scope:** `ROLLBACK` (without savepoint) undoes everything back to `START TRANSACTION`. `ROLLBACK TO SAVEPOINT name` undoes only to that savepoint.
+
+---
+
+## Transaction example: Bank transfer with error handling
+
+```sql
+START TRANSACTION;
+
+-- Check sufficient balance
+SELECT balance INTO @bal FROM accounts WHERE acc_no = 101;
+
+IF @bal >= 500 THEN
+    UPDATE accounts SET balance = balance - 500 WHERE acc_no = 101;
+    UPDATE accounts SET balance = balance + 500 WHERE acc_no = 102;
+    COMMIT;
+    SELECT 'Transfer successful' AS msg;
+ELSE
+    ROLLBACK;
+    SELECT 'Insufficient funds' AS msg;
+END IF;
+```
+
+---
+
+## DCL – Data Control Language
+
+DCL commands control **user access** and **privileges** in a multi-user database environment.
+
+### Privileges
+
+| Privilege | Allows |
+|---|---|
+| `SELECT` | Read data (`SELECT` queries) |
+| `INSERT` | Add new rows (`INSERT`) |
+| `UPDATE` | Modify existing rows (`UPDATE`) |
+| `DELETE` | Remove rows (`DELETE`) |
+| `EXECUTE` | Run stored procedures/functions |
+| `REFERENCES` | Create foreign keys referencing the table |
+| `CREATE` | Create databases/tables/indexes |
+| `ALTER` | Modify schema (`ALTER TABLE`) |
+| `DROP` | Delete databases/tables |
+| `ALL PRIVILEGES` | All of the above |
+
+---
+
+### GRANT
+
+Gives specific privileges to a user or role.
+
+```sql
+-- Grant SELECT and INSERT on students to user 'teacher'
+GRANT SELECT, INSERT ON school.students TO 'teacher'@'localhost';
+
+-- Grant all privileges on database 'school' to 'admin'
+GRANT ALL PRIVILEGES ON school.* TO 'admin'@'%';
+
+-- Grant with GRANT OPTION (user can grant to others)
+GRANT SELECT ON school.students TO 'teacher'@'localhost' WITH GRANT OPTION;
+
+-- Grant to a role (MySQL 8.0+)
+CREATE ROLE 'read_only';
+GRANT SELECT ON school.* TO 'read_only';
+GRANT 'read_only' TO 'intern'@'localhost';
+```
+
+#### GRANT syntax
+
+```sql
+GRANT privilege_list
+ON object_type object_name
+TO user_or_role
+[WITH GRANT OPTION];
+```
+
+---
+
+### REVOKE
+
+Removes previously granted privileges.
+
+```sql
+-- Revoke INSERT from 'teacher'
+REVOKE INSERT ON school.students FROM 'teacher'@'localhost';
+
+-- Revoke all privileges on school database from 'admin'
+REVOKE ALL PRIVILEGES ON school.* FROM 'admin'@'%';
+
+-- Revoke GRANT OPTION (but keep the base privilege)
+REVOKE GRANT OPTION FOR SELECT ON school.students FROM 'teacher'@'localhost';
+
+-- Revoke from a role
+REVOKE SELECT ON school.* FROM 'read_only';
+```
+
+#### REVOKE syntax
+
+```sql
+REVOKE privilege_list
+ON object_type object_name
+FROM user_or_role;
+```
+
+---
+
+### Users and roles
+
+```sql
+-- Create a user
+CREATE USER 'analyst'@'localhost' IDENTIFIED BY 'securePass123';
+
+-- Drop a user
+DROP USER 'analyst'@'localhost';
+
+-- Change password
+ALTER USER 'analyst'@'localhost' IDENTIFIED BY 'newPass456';
+
+-- Create a role
+CREATE ROLE 'data_entry';
+
+-- Grant role to user
+GRANT 'data_entry' TO 'analyst'@'localhost';
+
+-- Activate role (session)
+SET ROLE 'data_entry';
+
+-- Show grants for a user
+SHOW GRANTS FOR 'teacher'@'localhost';
+```
+
+---
+
+## TCL + DCL combined scenario
+
+```sql
+-- Admin sets up a read-only user for reports
+CREATE USER 'reporter'@'%' IDENTIFIED BY 'reportPass';
+GRANT SELECT ON school.* TO 'reporter'@'%';
+
+-- Reporter runs a query (auto-commit, no transaction needed)
+-- SELECT * FROM school.students;
+
+-- Admin accidentally grants UPDATE, then revokes it
+GRANT UPDATE ON school.students TO 'reporter'@'%';
+-- Realises mistake
+REVOKE UPDATE ON school.students FROM 'reporter'@'%';
+```
+
+---
+
+## Important notes
+
+| Concept | Detail |
+|---|---|
+| **Auto-commit** | Default in MySQL; each statement is a transaction. Disable with `SET autocommit = 0`. |
+| **DDL auto-commit** | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` implicitly `COMMIT` any pending transaction. |
+| **Locking** | Transactions may acquire locks; `COMMIT`/`ROLLBACK` releases them. |
+| **Deadlock** | Two transactions waiting for each other's locks; DBMS detects and rolls back one. |
+| **Isolation levels** | READ UNCOMMITTED, READ COMMITTED, REPEATABLE READ, SERIALIZABLE (controls phantom reads, dirty reads). |
+
+---
+
+<PredictOutput
+  code={`START TRANSACTION;
+UPDATE accounts SET balance = balance - 100 WHERE id = 1;
+SAVEPOINT after_withdrawal;
+UPDATE accounts SET balance = balance + 100 WHERE id = 2;
+-- Simulate error: account 2 does not exist
+ROLLBACK TO SAVEPOINT after_withdrawal;
+COMMIT;`}
+  expectedOutput="Transaction committed. Account 1 balance decreased by 100; account 2 unchanged."
+  explanation="Withdrawal from account 1 is kept. Deposit to account 2 is rolled back to the savepoint. Final COMMIT makes the withdrawal permanent."
+  commonMistake="Thinking ROLLBACK TO SAVEPOINT undoes the whole transaction - it only undoes to that savepoint."
+/>
+
+<PredictOutput
+  code={`GRANT SELECT, INSERT ON school.students TO 'teacher'@'localhost';
+REVOKE INSERT ON school.students FROM 'teacher'@'localhost';
+SHOW GRANTS FOR 'teacher'@'localhost';`}
+  expectedOutput="GRANT SELECT ON `school`.`students` TO `teacher`@`localhost`"
+  explanation="INSERT was granted then revoked, leaving only SELECT privilege."
+  commonMistake="Forgetting that REVOKE only removes specific privileges; it doesn't drop the user."
+/>
+
+<Callout type="warning" title="Common mistakes">
+
+- Forgetting `COMMIT` after DML - changes lost on disconnect (unless auto-commit).
+- Using `ROLLBACK` after a DDL statement (`CREATE`, `DROP`, `ALTER`) - DDL auto-commits, so rollback does nothing.
+- Granting `ALL PRIVILEGES` to application users - violates principle of least privilege.
+- Not specifying host in MySQL user (`'user'@'%' vs `'user'@'localhost'`).
+- Revoking `GRANT OPTION` without realizing it doesn't remove the base privilege.
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- TCL: `COMMIT`, `ROLLBACK`, `SAVEPOINT`, `ROLLBACK TO SAVEPOINT`
+- ACID properties and transaction concept
+- DCL: `GRANT` (with `WITH GRANT OPTION`) and `REVOKE`
+- Privileges: `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `ALL PRIVILEGES`
+- Difference between `ROLLBACK` and `ROLLBACK TO SAVEPOINT`
+- Implicit commit by DDL statements
+- Creating users and roles (MySQL syntax)
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. What is the purpose of SAVEPOINT in a transaction?</summary>
+
+A `SAVEPOINT` marks a point within a transaction to which you can later roll back partially using `ROLLBACK TO SAVEPOINT name`, without undoing earlier changes in the same transaction.
+</details>
+
+<details>
+<summary>2. Write SQL to grant SELECT and UPDATE on table `employees` to user `hr_user`, allowing them to grant these to others.</summary>
+
+```sql
+GRANT SELECT, UPDATE ON company.employees TO 'hr_user'@'localhost' WITH GRANT OPTION;
+```
+</details>
+
+<details>
+<summary>3. A transaction does: UPDATE A, SAVEPOINT s1, UPDATE B, SAVEPOINT s2, UPDATE C, ROLLBACK TO s1, COMMIT. Which updates are permanent?</summary>
+
+Only the first `UPDATE A` is permanent. `UPDATE B` and `UPDATE C` are rolled back to savepoint `s1`. The `COMMIT` makes `UPDATE A` permanent.
+</details>
+
+<details>
+<summary>4. What is the difference between REVOKE privilege and REVOKE GRANT OPTION?</summary>
+
+`REVOKE INSERT ON table FROM user` removes the INSERT privilege entirely. `REVOKE GRANT OPTION FOR INSERT ON table FROM user` keeps the INSERT privilege but removes the user's ability to grant it to others.
+</details>
+
+<details>
+<summary>5. Does a ROLLBACK after a CREATE TABLE statement undo the table creation?</summary>
+
+No. `CREATE TABLE` is a DDL statement and implicitly commits any pending transaction. The table creation cannot be rolled back.
+</details>
+
+<details>
+<summary>6. Write SQL to create a role `data_analyst` with SELECT on all tables in `sales` database, then assign it to user `analyst`.</summary>
+
+```sql
+CREATE ROLE 'data_analyst';
+GRANT SELECT ON sales.* TO 'data_analyst';
+GRANT 'data_analyst' TO 'analyst'@'localhost';
+```
+</details>
+
+## Check yourself
+
+- [ ] Can you explain ACID properties?
+- [ ] Do you know the syntax for COMMIT, ROLLBACK, SAVEPOINT?
+- [ ] Can you write GRANT and REVOKE statements with specific privileges?
+- [ ] Do you understand the difference between ROLLBACK and ROLLBACK TO SAVEPOINT?
+- [ ] Can you explain why DDL statements auto-commit?
+- [ ] Do you know how to create users and roles in MySQL?

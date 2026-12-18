@@ -15,7 +15,7 @@ export interface Practical {
 
 export const practicals: Practical[] = [
   /* ============================================================
-     CLASS 11 — PYTHON PRACTICALS
+     CLASS 11 - PYTHON PRACTICALS
      ============================================================ */
   {
     id: 'p11-greeting',
@@ -179,7 +179,7 @@ Largest number is: 82
     viva: [
       {
         q: 'Can we write this program using nested if?',
-        a: 'Yes — an if inside another if is called a nested if, but if-elif is cleaner and easier to read.',
+        a: 'Yes - an if inside another if is called a nested if, but if-elif is cleaner and easier to read.',
       },
       {
         q: 'What does the % operator check here?',
@@ -215,7 +215,7 @@ Rohan     78  ->  B   (Very good)
 Sneha     88  ->  A   (Excellent)
 Karan     74  ->  B   (Very good)`,
     explanation:
-      'Each tuple in students is unpacked into name and marks. The first matching condition runs and the rest of the ladder is skipped — order matters (check >= 90 before >= 80).',
+      'Each tuple in students is unpacked into name and marks. The first matching condition runs and the rest of the ladder is skipped - order matters (check >= 90 before >= 80).',
     viva: [
       {
         q: 'Why must the highest range be tested first in an if-elif ladder?',
@@ -258,7 +258,7 @@ Multiplication table of 7
     viva: [
       {
         q: 'What does range(1, 11) generate?',
-        a: 'Numbers 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 — the upper limit is excluded.',
+        a: 'Numbers 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 - the upper limit is excluded.',
       },
       {
         q: 'What happens if we forget int() around input()?',
@@ -299,7 +299,7 @@ Even numbers up to N: [2, 4, 6, 8, 10]`,
       },
       {
         q: 'What happens if i += 1 is removed?',
-        a: 'The condition stays True forever — an infinite loop.',
+        a: 'The condition stays True forever - an infinite loop.',
       },
     ],
   },
@@ -338,7 +338,7 @@ Primes up to 50: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]`,
       },
       {
         q: 'Is 1 a prime number?',
-        a: 'No — by definition a prime has exactly two distinct factors, 1 and itself.',
+        a: 'No - by definition a prime has exactly two distinct factors, 1 and itself.',
       },
     ],
   },
@@ -467,7 +467,7 @@ for i in range(1, 6):
     title: 'String Toolkit: Slicing, Case & Palindrome',
     language: 'python',
     concept: 'string methods, slicing, reverse',
-    aim: 'Apply common string operations — slicing, case conversion, reversal and palindrome check.',
+    aim: 'Apply common string operations - slicing, case conversion, reversal and palindrome check.',
     code: `text = "Python Programming"
 
 print("Original  :", text)
@@ -509,7 +509,7 @@ Madam is a palindrome`,
       },
       {
         q: 'What does text[-1] return for "Python"?',
-        a: '"n" — the last character.',
+        a: '"n" - the last character.',
       },
     ],
   },
@@ -552,11 +552,11 @@ Uppercase  : PYTHON 3 IS FUN TO LEARN!`,
     viva: [
       {
         q: 'What does ch.lower() return for a digit or symbol?',
-        a: 'The same character unchanged — non-letters are not affected by case conversion.',
+        a: 'The same character unchanged - non-letters are not affected by case conversion.',
       },
       {
         q: 'How would you count only lowercase vowels?',
-        a: 'Check ch in "aeiou" without calling lower() — uppercase vowels would then be treated as consonants.',
+        a: 'Check ch in "aeiou" without calling lower() - uppercase vowels would then be treated as consonants.',
       },
     ],
   },
@@ -610,7 +610,7 @@ Maximum       : 89  Minimum: 7`,
       },
       {
         q: 'Does copy() create a deep copy?',
-        a: 'It creates a shallow copy — inner nested lists would still be shared if the list were nested.',
+        a: 'It creates a shallow copy - inner nested lists would still be shared if the list were nested.',
       },
     ],
   },
@@ -649,11 +649,11 @@ Rohan       78
 Sneha       88
 Karan       74`,
     explanation:
-      'names and marks are parallel lists — names[i] corresponds to marks[i]. max() and index() locate the topper, while zip() pairs each name with its mark.',
+      'names and marks are parallel lists - names[i] corresponds to marks[i]. max() and index() locate the topper, while zip() pairs each name with its mark.',
     viva: [
       {
         q: 'What happens if names and marks have different lengths?',
-        a: 'zip() stops at the shorter list, silently leaving extra items unmatched — always keep parallel lists in sync.',
+        a: 'zip() stops at the shorter list, silently leaving extra items unmatched - always keep parallel lists in sync.',
       },
       {
         q: 'How else can this be stored more cleanly?',
@@ -803,7 +803,7 @@ Topper: Priya`,
       },
       {
         q: 'Are dictionary keys ordered in modern Python?',
-        a: 'Yes — from Python 3.7 onward, dictionaries preserve insertion order.',
+        a: 'Yes - from Python 3.7 onward, dictionaries preserve insertion order.',
       },
     ],
   },
@@ -858,7 +858,7 @@ Strength : Strong`,
   },
 
   /* ============================================================
-     CLASS 12 — PYTHON PRACTICALS
+     CLASS 12 - PYTHON PRACTICALS
      ============================================================ */
   {
     id: 'p12-factorial',
@@ -933,7 +933,7 @@ Aman: {'class_': 12, 'section': 'A', 'marks': 88}`,
     viva: [
       {
         q: 'Can a default argument come before a non-default parameter?',
-        a: 'No — all parameters with defaults must appear after parameters without defaults.',
+        a: 'No - all parameters with defaults must appear after parameters without defaults.',
       },
       {
         q: 'What type is discounts inside bill()?',
@@ -1195,7 +1195,7 @@ Search roll 2: {'roll': 2, 'name': 'Priya Verma', 'marks': 92}`,
       },
       {
         q: 'Is pickle safe to load from untrusted sources?',
-        a: 'No — pickle can execute arbitrary code during unpickling, so only load files you trust.',
+        a: 'No - pickle can execute arbitrary code during unpickling, so only load files you trust.',
       },
     ],
   },
@@ -1294,7 +1294,7 @@ Stack: [10, 20]
 Top element: 20
 Is empty? False`,
     explanation:
-      'A stack follows Last-In-First-Out. append() pushes at the end, pop() removes from the end, and stack[-1] reads the top — all O(1) operations on a Python list.',
+      'A stack follows Last-In-First-Out. append() pushes at the end, pop() removes from the end, and stack[-1] reads the top - all O(1) operations on a Python list.',
     viva: [
       {
         q: 'Why is pop() preferred over pop(0) for a stack?',
@@ -1398,7 +1398,7 @@ for t in tests:
     viva: [
       {
         q: 'Why is a stack the right data structure here?',
-        a: 'The most recently opened bracket must be closed first — exactly LIFO order.',
+        a: 'The most recently opened bracket must be closed first - exactly LIFO order.',
       },
       {
         q: 'Why does "([)]" return False?',
@@ -1450,7 +1450,7 @@ Binary search 99 -> index -1`,
     viva: [
       {
         q: 'Can binary search work on an unsorted list?',
-        a: 'No — it relies on the list being sorted so it can discard half of the search space.',
+        a: 'No - it relies on the list being sorted so it can discard half of the search space.',
       },
       {
         q: 'Why is mid computed as (low + high) // 2?',
@@ -1539,11 +1539,11 @@ Sorted  : [10, 13, 14, 29, 37]`,
     viva: [
       {
         q: 'When is insertion sort especially efficient?',
-        a: 'On small or nearly sorted lists — each element moves only a few positions.',
+        a: 'On small or nearly sorted lists - each element moves only a few positions.',
       },
       {
         q: 'Is insertion sort stable?',
-        a: 'Yes — equal elements keep their relative order because we shift only when a[j] > key.',
+        a: 'Yes - equal elements keep their relative order because we shift only when a[j] > key.',
       },
     ],
   },
@@ -1655,7 +1655,7 @@ Average: 87.33`,
   },
 
   /* ============================================================
-     CLASS 12 — SQL PRACTICALS
+     CLASS 12 - SQL PRACTICALS
      ============================================================ */
   {
     id: 'sql-select',
@@ -1682,7 +1682,7 @@ ORDER BY marks DESC;`,
       },
       {
         q: 'How do you select all columns?',
-        a: 'Use SELECT * FROM table_name; — the asterisk is a wildcard for all columns.',
+        a: 'Use SELECT * FROM table_name; - the asterisk is a wildcard for all columns.',
       },
     ],
   },
@@ -1745,7 +1745,7 @@ ORDER BY roll_no;`,
     viva: [
       {
         q: 'Are SQL string positions 1-based or 0-based?',
-        a: 'SQL string functions are 1-based — position 1 is the first character.',
+        a: 'SQL string functions are 1-based - position 1 is the first character.',
       },
       {
         q: 'What is the difference between LENGTH and CHAR_LENGTH in MySQL?',

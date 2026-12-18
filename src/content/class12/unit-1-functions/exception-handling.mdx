@@ -7,7 +7,7 @@ order: 4
 description: Syntax vs runtime errors, built-in exceptions, try-except-else-finally, raise, custom exceptions and debugging strategies.
 ---
 
-Even carefully written programs can fail at runtime — a user types text where a number is expected, a file is missing, or a network connection drops. **Exception handling** lets a program respond to errors gracefully instead of crashing with a traceback. CBSE Class 12 regularly asks about `try`, `except`, `else`, `finally`, `raise` and the difference between errors and exceptions.
+Even carefully written programs can fail at runtime - a user types text where a number is expected, a file is missing, or a network connection drops. **Exception handling** lets a program respond to errors gracefully instead of crashing with a traceback. CBSE Class 12 regularly asks about `try`, `except`, `else`, `finally`, `raise` and the difference between errors and exceptions.
 
 ## Syntax errors vs exceptions
 
@@ -15,10 +15,10 @@ Even carefully written programs can fail at runtime — a user types text where 
 |---|---|---|
 | When detected | Before execution (parsing) | During execution |
 | Example | `if x = 5:` (missing `:`, wrong `=`) | `10 / 0`, `int("abc")` |
-| Can be handled? | No — code must be fixed | Yes — with `try`/`except` |
+| Can be handled? | No - code must be fixed | Yes - with `try`/`except` |
 | Python exception class | `SyntaxError` (raised by parser) | `ZeroDivisionError`, `ValueError`, etc. |
 
-**Logical (semantic) errors** are different: the program runs without crashing but produces the wrong result (e.g., using `+` instead of `*` in an average formula). Exception handling cannot catch logical errors — only careful testing does.
+**Logical (semantic) errors** are different: the program runs without crashing but produces the wrong result (e.g., using `+` instead of `*` in an average formula). Exception handling cannot catch logical errors - only careful testing does.
 
 ## Built-in exception hierarchy (common ones)
 
@@ -105,7 +105,7 @@ except Exception as e:
     print("Some other error:", e)
 ```
 
-> **Avoid bare `except:`** — it catches even `KeyboardInterrupt` and `SystemExit` and silently hides bugs. Prefer specific exception classes.
+> **Avoid bare `except:`** - it catches even `KeyboardInterrupt` and `SystemExit` and silently hides bugs. Prefer specific exception classes.
 
 ## try-except-else-finally
 
@@ -127,10 +127,10 @@ finally:
 
 | Block | When it executes |
 |---|---|
-| `try` | Always — the risky statements |
+| `try` | Always - the risky statements |
 | `except` | Only if a matching exception occurs in `try` |
 | `else` | Only if `try` completes **without** any exception (skipped if `except` runs) |
-| `finally` | **Always** — whether an exception occurred or not, even if `return`, `break` or `continue` executes |
+| `finally` | **Always** - whether an exception occurred or not, even if `return`, `break` or `continue` executes |
 
 `finally` is used for **cleanup**: closing files, network connections, database connections or releasing locks.
 
@@ -151,7 +151,7 @@ def read_file(name):
             pass
 ```
 
-> **Prefer `with open(...)`** over manual `finally` for files — Python's context manager closes the file automatically and is cleaner.
+> **Prefer `with open(...)`** over manual `finally` for files - Python's context manager closes the file automatically and is cleaner.
 
 ### finally overrides? Know this subtlety
 
@@ -290,7 +290,7 @@ ok 2
 done 2
 after loop"
   explanation="For i=0 no exception: try prints 'ok 0', except skipped, finally prints 'done 0'. For i=1 raise triggers ValueError: the print is skipped, except prints 'caught 1', finally prints 'done 1'. For i=2 no exception again. finally runs on every iteration."
-  commonMistake="Thinking an exception ends the whole loop — it is handled inside the iteration, so the loop continues."
+  commonMistake="Thinking an exception ends the whole loop - it is handled inside the iteration, so the loop continues."
 />
 
 ## Debugging strategies
@@ -308,13 +308,13 @@ after loop"
 
 <Callout type="warning" title="Common mistakes">
 
-- Writing `except` blocks without checking the exception type — wrong order or overly broad `except Exception`.
-- Thinking `else` runs when an exception is handled — it runs only when **no** exception occurred.
-- Thinking `finally` runs only on errors — it always runs.
+- Writing `except` blocks without checking the exception type - wrong order or overly broad `except Exception`.
+- Thinking `else` runs when an exception is handled - it runs only when **no** exception occurred.
+- Thinking `finally` runs only on errors - it always runs.
 - Confusing `raise` (trigger an exception) with `except` (handle one).
 - Using `try` around huge blocks, hiding unrelated bugs. Keep `try` minimal.
 - Forgetting that `SyntaxError` cannot be caught around the same block of code at runtime.
-- Using bare `except:` — catches keyboard interrupts and system exits.
+- Using bare `except:` - catches keyboard interrupts and system exits.
 - Not using `finally`/`with` to release resources (open files, connections).
 
 </Callout>
@@ -351,7 +351,7 @@ finally:
 <details>
 <summary>2. Explain the purpose of the else and finally blocks in a try statement.</summary>
 
-The `else` block executes only if no exception occurs in the `try` block. The `finally` block always executes — whether or not an exception occurred, and even if a `return`, `break` or `continue` is executed — and is typically used for cleanup such as closing files or database connections.
+The `else` block executes only if no exception occurs in the `try` block. The `finally` block always executes - whether or not an exception occurred, and even if a `return`, `break` or `continue` is executed - and is typically used for cleanup such as closing files or database connections.
 </details>
 
 <details>

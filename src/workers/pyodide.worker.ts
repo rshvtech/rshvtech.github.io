@@ -95,7 +95,7 @@ def __pynotes_input__(prompt=''):
     try:
         value = next(__pynotes_iter__)
     except StopIteration:
-        raise EOFError("No input left — add values in the Input box above.")
+        raise EOFError("No input left - add values in the Input box above.")
     print(prompt + value)
     return value
 

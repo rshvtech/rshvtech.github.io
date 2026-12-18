@@ -1,0 +1,599 @@
+---
+title: Python Libraries Overview
+class: 12
+unit: Unit 1 · Python Programming
+topic: Python Libraries
+order: 11
+description: Essential Python libraries for data science and practical work - NumPy, Pandas, Matplotlib basics with runnable examples.
+---
+
+CBSE Class 12 practicals and projects often use popular third-party libraries. While the core syllabus focuses on the standard library (`math`, `random`, `statistics`, `csv`, `sqlite3`), knowing the basics of **NumPy**, **Pandas** and **Matplotlib** is valuable for practical exams, projects and higher studies. This note gives a concise, runnable introduction.
+
+> **Installation:** These libraries are not in the standard library. Install with pip:
+> ```bash
+> pip install numpy pandas matplotlib
+> ```
+
+---
+
+## NumPy – Numerical Python
+
+NumPy provides **multidimensional arrays** (`ndarray`) and fast mathematical operations on them. It is the foundation of the scientific Python stack.
+
+### Why NumPy over lists?
+
+| Feature | Python List | NumPy Array |
+|---|---|---|
+| Memory | High (objects + pointers) | Low (contiguous C array) |
+| Speed | Slow (loop in Python) | Fast (vectorized C loops) |
+| Operations | Element-wise requires loops | Built-in broadcasting |
+| Data types | Heterogeneous | Homogeneous (single dtype) |
+
+### Creating arrays
+
+```python
+import numpy as np
+
+# From list
+a = np.array([1, 2, 3, 4])
+b = np.array([[1, 2], [3, 4]])          # 2D array (matrix)
+
+# Special arrays
+np.zeros((3, 4))        # 3×4 array of zeros
+np.ones((2, 3))         # 2×3 array of ones
+np.eye(3)               # 3×3 identity matrix
+np.arange(0, 10, 2)     # [0, 2, 4, 6, 8] (like range)
+np.linspace(0, 1, 5)    # [0.0, 0.25, 0.5, 0.75, 1.0] (5 points)
+
+# Random arrays
+np.random.seed(42)
+np.random.rand(2, 3)    # uniform [0, 1)
+np.random.randn(2, 3)   # standard normal
+np.random.randint(1, 7, size=(2, 3))   # dice rolls 1–6
+```
+
+### Array properties
+
+```python
+arr = np.array([[1, 2, 3], [4, 5, 6]])
+print(arr.shape)        # (2, 3) - rows, columns
+print(arr.ndim)         # 2 - number of dimensions
+print(arr.size)         # 6 - total elements
+print(arr.dtype)        # int64 - data type
+print(arr.itemsize)     # 8 - bytes per element
+```
+
+### Indexing and slicing
+
+```python
+arr = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
+
+arr[0]              # first row: [1 2 3]
+arr[1, 2]           # row 1, col 2: 6
+arr[:, 1]           # column 1: [2 5 8]
+arr[0:2, 1:3]       # rows 0-1, cols 1-2: [[2 3], [5 6]]
+arr[arr > 5]        # boolean indexing: [6 7 8 9]
+```
+
+### Vectorized operations (no loops!)
+
+```python
+a = np.array([1, 2, 3, 4])
+b = np.array([10, 20, 30, 40])
+
+a + b               # [11 22 33 44]
+a * b               # [10 40 90 160]  (element-wise)
+a ** 2              # [1 4 9 16]
+np.sqrt(a)          # [1.0 1.414 1.732 2.0]
+np.sum(a)           # 10
+np.mean(a)          # 2.5
+np.std(a)           # 1.118...
+```
+
+### Broadcasting
+
+Operations between arrays of different shapes that are "compatible":
+
+```python
+matrix = np.array([[1, 2, 3], [4, 5, 6]])   # (2, 3)
+vector = np.array([10, 20, 30])             # (3,)
+
+matrix + vector       # adds vector to each row: [[11 22 33], [14 25 36]]
+matrix * 2            # scalar multiplication: [[2 4 6], [8 10 12]]
+```
+
+### Common functions
+
+| Function | Description |
+|---|---|
+| `np.sum(arr, axis=0)` | Column-wise sum |
+| `np.sum(arr, axis=1)` | Row-wise sum |
+| `np.mean(arr)`, `np.median(arr)` | Statistics |
+| `np.min(arr)`, `np.max(arr)` | Min/max |
+| `np.argmax(arr)`, `np.argmin(arr)` | Index of max/min |
+| `np.sort(arr)` | Sort (returns new array) |
+| `np.unique(arr)` | Unique values |
+| `np.where(condition)` | Indices where condition is True |
+| `np.dot(a, b)` / `a @ b` | Matrix multiplication |
+| `np.transpose(arr)` / `arr.T` | Transpose |
+| `np.reshape(arr, (3, 2))` | Change shape |
+| `np.concatenate([a, b])` | Join arrays |
+| `np.vstack([a, b])` | Vertical stack |
+| `np.hstack([a, b])` | Horizontal stack |
+
+<PyPlayground
+  title="NumPy basics"
+  code={`import numpy as np
+
+# Create arrays
+a = np.array([1, 2, 3, 4, 5])
+b = np.array([[1, 2], [3, 4], [5, 6]])
+
+print("1D array:", a)
+print("2D array shape:", b.shape)
+print("2D array:\n", b)
+
+# Vectorized operations
+print("a * 2:", a * 2)
+print("a + 10:", a + 10)
+print("sqrt(a):", np.sqrt(a))
+print("sum(a):", np.sum(a))
+print("mean(a):", np.mean(a))
+
+# Indexing
+print("b[1]:", b[1])
+print("b[:, 0]:", b[:, 0])  # first column
+print("b[b > 3]:", b[b > 3])
+
+# Broadcasting
+print("b + 100:\n", b + 100)
+print("b * [10, 100]:\n", b * [10, 100])`}
+  />
+/>
+
+---
+
+## Pandas – Data Analysis
+
+Pandas provides **Series** (1D) and **DataFrame** (2D) for labeled, tabular data. It is the standard tool for data manipulation in Python.
+
+### Core objects
+
+| Object | Dimensions | Description |
+|---|---|---|
+| **Series** | 1D | Labeled array (like a column) |
+| **DataFrame** | 2D | Table with rows and columns (like Excel/SQL table) |
+
+### Creating DataFrames
+
+```python
+import pandas as pd
+
+# From dictionary of lists (columns)
+df = pd.DataFrame({
+    'Name': ['Aman', 'Priya', 'Rohan', 'Sneha'],
+    'Class': [12, 12, 11, 12],
+    'Marks': [85, 92, 78, 88],
+    'Subject': ['CS', 'CS', 'CS', 'CS']
+})
+
+# From list of dictionaries (rows)
+data = [
+    {'Name': 'Aman', 'Class': 12, 'Marks': 85},
+    {'Name': 'Priya', 'Class': 12, 'Marks': 92},
+]
+df2 = pd.DataFrame(data)
+
+# From NumPy array
+import numpy as np
+arr = np.array([[1, 2], [3, 4], [5, 6]])
+df3 = pd.DataFrame(arr, columns=['A', 'B'])
+
+# From CSV (most common)
+# df = pd.read_csv('students.csv')
+```
+
+### Inspecting DataFrames
+
+```python
+df.head()          # first 5 rows
+df.tail(3)         # last 3 rows
+df.shape           # (rows, columns)
+df.columns         # column names
+df.dtypes          # data types
+df.info()          # summary (non-null counts, types, memory)
+df.describe()      # statistics for numeric columns
+```
+
+### Selecting data
+
+```python
+# Column selection
+df['Name']              # Series
+df[['Name', 'Marks']]   # DataFrame (note double brackets)
+
+# Row selection by position
+df.iloc[0]              # first row (Series)
+df.iloc[0:2]            # rows 0, 1
+df.iloc[:, 1]           # column at index 1
+
+# Row selection by label (if index is meaningful)
+df.loc[0]               # row with index 0
+df.loc[0:2, 'Name':'Marks']  # rows 0-2, columns Name to Marks
+
+# Boolean indexing
+df[df['Marks'] > 80]           # rows where Marks > 80
+df[(df['Class'] == 12) & (df['Marks'] > 85)]
+```
+
+### Modifying DataFrames
+
+```python
+# Add column
+df['Grade'] = ['A', 'A+', 'B', 'A']
+
+# Add computed column
+df['Percentage'] = df['Marks'] / 100 * 100
+
+# Rename columns
+df.rename(columns={'Marks': 'Score'}, inplace=True)
+
+# Drop column
+df.drop('Percentage', axis=1, inplace=True)
+
+# Drop rows
+df.drop([2], inplace=True)  # drop row index 2
+```
+
+### Handling missing data
+
+```python
+df.isnull().sum()     # count missing per column
+df.dropna()           # drop rows with any NaN
+df.fillna(0)          # replace NaN with 0
+df['Age'].fillna(df['Age'].mean(), inplace=True)  # fill with mean
+```
+
+### Grouping and aggregation
+
+```python
+# Group by one column
+df.groupby('Class')['Marks'].mean()
+df.groupby('Class')['Marks'].agg(['mean', 'min', 'max', 'count'])
+
+# Group by multiple columns
+df.groupby(['Class', 'Subject'])['Marks'].mean()
+```
+
+### Sorting
+
+```python
+df.sort_values('Marks', ascending=False)
+df.sort_values(['Class', 'Marks'], ascending=[True, False])
+```
+
+### Merging (like SQL JOIN)
+
+```python
+df1 = pd.DataFrame({'RollNo': [1, 2, 3], 'Name': ['A', 'B', 'C']})
+df2 = pd.DataFrame({'RollNo': [1, 2, 3], 'Marks': [85, 92, 78]})
+
+pd.merge(df1, df2, on='RollNo')           # inner join (default)
+pd.merge(df1, df2, on='RollNo', how='left')   # left join
+pd.merge(df1, df2, on='RollNo', how='outer')  # full outer join
+```
+
+### Reading/writing files
+
+```python
+# CSV
+df.to_csv('output.csv', index=False)
+df = pd.read_csv('input.csv')
+
+# Excel
+df.to_excel('output.xlsx', index=False)
+df = pd.read_excel('input.xlsx')
+
+# JSON
+df.to_json('output.json', orient='records')
+df = pd.read_json('input.json')
+```
+
+<PyPlayground
+  title="Pandas basics"
+  code={`import pandas as pd
+import numpy as np
+
+# Create DataFrame
+df = pd.DataFrame({
+    'Name': ['Aman', 'Priya', 'Rohan', 'Sneha', 'Karan'],
+    'Class': [12, 12, 11, 12, 11],
+    'Marks': [85, 92, 78, 88, 74],
+    'Subject': ['CS', 'CS', 'CS', 'CS', 'CS']
+})
+
+print("Original:")
+print(df)
+
+print("\nClass 12 students:")
+print(df[df['Class'] == 12])
+
+print("\nMarks > 80:")
+print(df[df['Marks'] > 80])
+
+print("\nAverage marks by class:")
+print(df.groupby('Class')['Marks'].mean())
+
+print("\nSorted by marks (desc):")
+print(df.sort_values('Marks', ascending=False))
+
+# Add a grade column
+df['Grade'] = pd.cut(df['Marks'], bins=[0, 60, 70, 80, 90, 100],
+                     labels=['F', 'D', 'C', 'B', 'A'])
+print("\nWith grades:")
+print(df[['Name', 'Marks', 'Grade']])`}
+  />
+/>
+
+---
+
+## Matplotlib – Plotting
+
+Matplotlib is the foundational plotting library. It provides a MATLAB-like interface (`pyplot`) for creating static, animated and interactive visualizations.
+
+### Basic plot types
+
+```python
+import matplotlib.pyplot as plt
+import numpy as np
+
+x = np.linspace(0, 10, 100)
+y = np.sin(x)
+
+# Line plot
+plt.plot(x, y, label='sin(x)', color='blue', linewidth=2)
+plt.xlabel('x')
+plt.ylabel('y')
+plt.title('Sine Wave')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.show()
+```
+
+### Figure and Axes (object-oriented API)
+
+```python
+fig, ax = plt.subplots()          # create figure and axes
+ax.plot(x, y, 'r--', label='sin')
+ax.set_xlabel('x')
+ax.set_ylabel('y')
+ax.set_title('Sine Wave')
+ax.legend()
+ax.grid(True, alpha=0.3)
+plt.show()
+```
+
+### Multiple plots
+
+```python
+# Subplots
+fig, axes = plt.subplots(2, 2, figsize=(10, 8))
+axes[0, 0].plot(x, np.sin(x))
+axes[0, 1].plot(x, np.cos(x))
+axes[1, 0].plot(x, np.tan(x))
+axes[1, 1].plot(x, np.exp(-x))
+plt.tight_layout()
+plt.show()
+```
+
+### Common plot types
+
+| Plot | Function | Use case |
+|---|---|---|
+| Line | `plt.plot(x, y)` | Trends, functions |
+| Scatter | `plt.scatter(x, y)` | Correlation, distributions |
+| Bar | `plt.bar(categories, values)` | Categorical comparisons |
+| Horizontal bar | `plt.barh(categories, values)` | Long category names |
+| Histogram | `plt.hist(data, bins=20)` | Distribution of values |
+| Box plot | `plt.boxplot(data)` | Quartiles, outliers |
+| Pie | `plt.pie(sizes, labels=labels)` | Proportions |
+
+### Customizing plots
+
+```python
+plt.plot(x, y,
+         color='blue',       # or 'b', '#1f77b4'
+         linestyle='--',     # '-', '--', '-.', ':', 'none'
+         linewidth=2,
+         marker='o',         # 'o', 's', '^', 'D', '*'
+         markersize=6,
+         label='Data')
+
+plt.xlabel('X Axis')
+plt.ylabel('Y Axis')
+plt.title('Plot Title')
+plt.legend(loc='upper right')
+plt.grid(True, linestyle=':', alpha=0.5)
+plt.xlim(0, 10)
+plt.ylim(-1.5, 1.5)
+plt.xticks([0, 2, 4, 6, 8, 10])
+plt.tight_layout()          # prevent label cutoff
+plt.savefig('plot.png', dpi=300)  # save to file
+plt.show()
+```
+
+### Multiple lines with legend
+
+```python
+x = np.linspace(0, 10, 50)
+plt.plot(x, np.sin(x), label='sin(x)', color='blue')
+plt.plot(x, np.cos(x), label='cos(x)', color='red', linestyle='--')
+plt.plot(x, np.sin(x) * np.cos(x), label='sin·cos', color='green')
+plt.legend()
+plt.show()
+```
+
+<PyPlayground
+  title="Matplotlib basics"
+  code={`import matplotlib.pyplot as plt
+import numpy as np
+
+# Sample data
+students = ['Aman', 'Priya', 'Rohan', 'Sneha', 'Karan']
+marks = [85, 92, 78, 88, 74]
+
+# Bar chart
+plt.figure(figsize=(8, 5))
+bars = plt.bar(students, marks, color=['skyblue', 'lightgreen', 'salmon', 'gold', 'violet'])
+plt.title('Class 12 CS Marks')
+plt.xlabel('Student')
+plt.ylabel('Marks')
+plt.ylim(0, 100)
+
+# Add value labels on bars
+for bar, mark in zip(bars, marks):
+    plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1,
+             str(mark), ha='center', va='bottom', fontweight='bold')
+
+plt.grid(axis='y', alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+# Line plot
+x = np.linspace(0, 4*np.pi, 100)
+plt.figure(figsize=(8, 4))
+plt.plot(x, np.sin(x), label='sin(x)', color='blue')
+plt.plot(x, np.cos(x), label='cos(x)', color='red', linestyle='--')
+plt.xlabel('x')
+plt.ylabel('y')
+plt.title('Trigonometric Functions')
+plt.legend()
+plt.grid(True, alpha=0.3)
+plt.show()`}
+  />
+/>
+
+---
+
+## Quick reference: when to use which
+
+| Task | Library |
+|---|---|
+| Fast numerical arrays, math | **NumPy** |
+| Data cleaning, filtering, grouping, CSV | **Pandas** |
+| Visualization, charts, plots | **Matplotlib** |
+| Statistical tests, distributions | **SciPy** (`scipy.stats`) |
+| Machine learning | **scikit-learn** |
+| Interactive plots | **Plotly**, **Seaborn** (built on Matplotlib) |
+
+---
+
+## Installation and environment
+
+```bash
+# Recommended: use a virtual environment
+python -m venv venv
+source venv/bin/activate  # Linux/Mac
+venv\Scripts\activate     # Windows
+
+pip install numpy pandas matplotlib
+
+# For Jupyter notebooks (great for exploration)
+pip install jupyter
+jupyter notebook
+```
+
+---
+
+<Callout type="warning" title="Common mistakes">
+
+- Using Python loops on NumPy arrays instead of vectorized operations
+- Modifying a DataFrame slice without `.copy()` (SettingWithCopyWarning)
+- Forgetting `inplace=True` or reassigning after `drop()`, `rename()`, `fillna()`
+- Mixing up `iloc` (position) and `loc` (label) in Pandas
+- Not calling `plt.show()` or `plt.savefig()` - nothing appears
+- Installing packages globally instead of in a virtual environment
+
+</Callout>
+
+<Callout type="exam" title="Exam focus (practicals/projects)">
+
+- Create NumPy arrays, perform vectorized operations
+- Load CSV with Pandas, filter, group, sort, add columns
+- Create basic plots: line, bar, scatter, histogram
+- Label axes, add title, legend, grid
+- Save plots to file (`plt.savefig()`)
+- Basic data cleaning: handle missing values, rename columns
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Create a NumPy array of 10 random integers between 1 and 100, then find the mean, median and standard deviation.</summary>
+
+```python
+import numpy as np
+np.random.seed(42)
+arr = np.random.randint(1, 101, 10)
+print("Array:", arr)
+print("Mean:", np.mean(arr))
+print("Median:", np.median(arr))
+print("Std:", np.std(arr))
+```
+</details>
+
+<details>
+<summary>2. Load a CSV with Pandas, display first 5 rows, check for missing values, and compute average of a numeric column.</summary>
+
+```python
+import pandas as pd
+df = pd.read_csv('students.csv')
+print(df.head())
+print(df.isnull().sum())
+print("Average Marks:", df['Marks'].mean())
+```
+</details>
+
+<details>
+<summary>3. Create a bar chart of student names vs marks with Matplotlib, add value labels on bars.</summary>
+
+```python
+import matplotlib.pyplot as plt
+names = ['Aman', 'Priya', 'Rohan']
+marks = [85, 92, 78]
+bars = plt.bar(names, marks, color=['skyblue', 'lightgreen', 'salmon'])
+for bar, mark in zip(bars, marks):
+    plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 1,
+             str(mark), ha='center', va='bottom')
+plt.title('Student Marks')
+plt.ylabel('Marks')
+plt.show()
+```
+</details>
+
+<details>
+<summary>4. What is the difference between `df.iloc` and `df.loc` in Pandas?</summary>
+
+`df.iloc` uses **integer position** (like list indexing). `df.loc` uses **index labels** (row/column names). `iloc[0]` = first row regardless of index; `loc[0]` = row with index label 0.
+</details>
+
+<details>
+<summary>5. How do you handle missing values in a Pandas DataFrame?</summary>
+
+- `df.isnull().sum()` – count missing per column
+- `df.dropna()` – drop rows with any NaN
+- `df.fillna(value)` – replace NaN with a value
+- `df['col'].fillna(df['col'].mean(), inplace=True)` – fill with column mean
+</details>
+
+## Check yourself
+
+- [ ] Can you create NumPy arrays and use vectorized operations?
+- [ ] Do you know indexing, slicing and broadcasting in NumPy?
+- [ ] Can you load CSV/Excel with Pandas and inspect data?
+- [ ] Can you filter, group, sort and add columns in Pandas?
+- [ ] Do you know `iloc` vs `loc`?
+- [ ] Can you create line plots, bar charts, scatter plots with Matplotlib?
+- [ ] Can you customize plots (labels, legend, grid, colors, markers)?
+- [ ] Can you save plots to files?

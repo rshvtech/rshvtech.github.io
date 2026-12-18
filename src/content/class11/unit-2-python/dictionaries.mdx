@@ -4,7 +4,7 @@ class: 11
 unit: Unit 2 · Computational Thinking & Programming
 topic: Dictionaries
 order: 10
-description: Key-value mappings — accessing, adding, updating, deleting, looping, nested dictionaries, comprehensions and frequency-counting programs.
+description: Key-value mappings - accessing, adding, updating, deleting, looping, nested dictionaries, comprehensions and frequency-counting programs.
 ---
 
 A **dictionary** is an unordered collection of **key–value pairs** written with curly braces `{ }`. Instead of accessing values by numeric index, you look them up by a **key**. Keys must be unique and immutable (strings, numbers, tuples); values can be any type. Dictionaries are mutable and, from Python 3.7 onward, preserve insertion order.
@@ -122,7 +122,7 @@ for i, (subject, mark) in enumerate(marks.items(), start=1):
 
 ## Nested dictionaries
 
-Dictionaries can store other dictionaries — ideal for records keyed by roll number:
+Dictionaries can store other dictionaries - ideal for records keyed by roll number:
 
 <PyPlayground
   title="Nested student directory"
@@ -218,11 +218,11 @@ lengths = {w: len(w) for w in ["Python", "is", "fun"]}
 d1 = {"a": 1}
 d2 = d1             # alias
 d2["b"] = 2
-print(d1)           # {'a': 1, 'b': 2} — changed too!
+print(d1)           # {'a': 1, 'b': 2} - changed too!
 
 d3 = d1.copy()      # shallow copy
 d3["c"] = 3
-print(d1)           # {'a': 1, 'b': 2} — unchanged
+print(d1)           # {'a': 1, 'b': 2} - unchanged
 ```
 
 ## Quick operation table
@@ -269,17 +269,17 @@ Priya 0"
 - Accessing a missing key with `d[key]` → `KeyError`; use `d.get(key, default)`.
 - Using a list or dictionary as a key → `TypeError: unhashable type`.
 - Adding or deleting keys while iterating over the dictionary → `RuntimeError`. Iterate over `list(d.keys())` if you must modify.
-- Thinking `d.get(k, default)` inserts the key — it does not.
+- Thinking `d.get(k, default)` inserts the key - it does not.
 - `keys()`, `values()` and `items()` return dynamic **views**, not lists; convert with `list()` if you need an indexable list.
 - Forgetting that duplicate keys keep only the last assigned value.
-- Using `dict1 = dict2` thinking it copies — both names share one dictionary. Use `.copy()`.
+- Using `dict1 = dict2` thinking it copies - both names share one dictionary. Use `.copy()`.
 
 </Callout>
 
 <Callout type="exam" title="Exam focus">
 
 - Access with `[]` vs `get()` and the `KeyError` difference.
-- Iterating with `keys()`, `values()` and `items()` — predict the outputs.
+- Iterating with `keys()`, `values()` and `items()` - predict the outputs.
 - Frequency counting using `freq[ch] = freq.get(ch, 0) + 1` is a favourite program.
 - Nested dictionaries: update and access inner keys.
 - Dictionary is mutable and ordered (insertion order), keys unique and immutable.
@@ -291,7 +291,7 @@ Priya 0"
 <details>
 <summary>1. Predict the output: `d = {1: "A", 2: "B"}; print(d.get(3, "C"), d, len(d))`</summary>
 
-`C {1: 'A', 2: 'B'} 2` — `get(3, "C")` returns the default without adding key 3, so length stays 2.
+`C {1: 'A', 2: 'B'} 2` - `get(3, "C")` returns the default without adding key 3, so length stays 2.
 </details>
 
 <details>
@@ -321,7 +321,7 @@ print("Second highest:", ranked[1])
 <details>
 <summary>4. What is the output? `d = {"a": 1, "b": 2}; print(d.pop("a"), d.pop("z", 0), d)`</summary>
 
-`1 0 {'b': 2}` — `pop("a")` removes `'a'` and returns 1; `pop("z", 0)` returns the default 0 because `'z'` is absent; `d` now contains only `'b'`.
+`1 0 {'b': 2}` - `pop("a")` removes `'a'` and returns 1; `pop("z", 0)` returns the default 0 because `'z'` is absent; `d` now contains only `'b'`.
 </details>
 
 <details>

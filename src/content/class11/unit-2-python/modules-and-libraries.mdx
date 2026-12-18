@@ -7,7 +7,7 @@ order: 11
 description: Importing modules, the Python standard library (math, random, statistics, string), creating your own modules, and an overview of pip and popular libraries.
 ---
 
-A **module** is a Python file containing variables, functions and classes that can be reused by other programs. A **library** (or package) is a collection of related modules. Instead of writing everything from scratch, Python lets you import modules — this is the engine behind both simple exam programs and real-world applications.
+A **module** is a Python file containing variables, functions and classes that can be reused by other programs. A **library** (or package) is a collection of related modules. Instead of writing everything from scratch, Python lets you import modules - this is the engine behind both simple exam programs and real-world applications.
 
 ## Importing a module
 
@@ -15,9 +15,9 @@ There are several equivalent ways to import:
 
 | Syntax | Usage |
 |---|---|
-| `import math` | `math.sqrt(25)` — module name prefix required |
-| `import math as m` | `m.sqrt(25)` — alias for convenience |
-| `from math import sqrt, pi` | `sqrt(25)`, `pi` — direct names |
+| `import math` | `math.sqrt(25)` - module name prefix required |
+| `import math as m` | `m.sqrt(25)` - alias for convenience |
+| `from math import sqrt, pi` | `sqrt(25)`, `pi` - direct names |
 | `from math import *` | imports all public names (avoid in large code) |
 
 ```python
@@ -28,7 +28,7 @@ print(math.pi)            # 3.141592653589793
 print(math.factorial(5))  # 120
 ```
 
-> **Best practice:** Prefer `import math` or `from math import sqrt, factorial` over `from math import *` — wildcard imports make it hard to know where names come from and can overwrite your variables (e.g., `from math import *` replaces a variable named `e`).
+> **Best practice:** Prefer `import math` or `from math import sqrt, factorial` over `from math import *` - wildcard imports make it hard to know where names come from and can overwrite your variables (e.g., `from math import *` replaces a variable named `e`).
 
 ## The math module
 
@@ -218,8 +218,8 @@ pip uninstall requests
 - `random.shuffle(lst)` modifies the list in place and returns `None`; writing `lst = random.shuffle(lst)` loses the list.
 - Naming your own file the same as a standard module (e.g., `math.py`) shadows the real module and causes import errors.
 - Using `from math import *` and overwriting your variables.
-- Thinking `math.factorial()` accepts negative numbers or floats — it raises `ValueError`.
-- Treating a library as a built-in — many libraries must be installed with pip first.
+- Thinking `math.factorial()` accepts negative numbers or floats - it raises `ValueError`.
+- Treating a library as a built-in - many libraries must be installed with pip first.
 
 </Callout>
 

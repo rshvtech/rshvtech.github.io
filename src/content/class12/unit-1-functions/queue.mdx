@@ -4,6 +4,7 @@ class: 12
 unit: Unit 1 · Python Programming
 topic: Queue
 order: 8
+notInSyllabus: true
 description: FIFO principle, linear queue operations, list and deque implementations, underflow/overflow, circular queues and applications.
 ---
 
@@ -17,7 +18,7 @@ A **queue** is a linear data structure that allows insertion at one end called t
                   front            rear
 ```
 
-If we enqueue A, B, C, D and dequeue twice, the outputs are A and B — the **same** order as insertion.
+If we enqueue A, B, C, D and dequeue twice, the outputs are A and B - the **same** order as insertion.
 
 ## Basic queue operations
 
@@ -222,7 +223,7 @@ For CBSE exams, understanding the concept and conditions of a circular queue is 
 
 ## Output prediction traps
 
-### Trap 1 — FIFO vs LIFO
+### Trap 1 - FIFO vs LIFO
 
 ```python
 q = []
@@ -233,7 +234,7 @@ print(q.pop(0), q.pop(0), q)
 
 Output: `1 2 [3, 4]`. Front removal takes the earliest inserted items.
 
-### Trap 2 — `pop()` without index is NOT dequeue
+### Trap 2 - `pop()` without index is NOT dequeue
 
 ```python
 q = ["A", "B", "C"]
@@ -243,7 +244,7 @@ print(q)             # ['A', 'B']
 
 `q.pop()` removes from the **rear**, which violates FIFO. Use `pop(0)` for lists or `popleft()` for a deque.
 
-### Trap 3 — empty queue
+### Trap 3 - empty queue
 
 ```python
 q = []
@@ -278,16 +279,16 @@ print(first, queue)`}
 
 ## Applications of queues
 
-1. **Print spooling** — documents are printed in the order submitted.
-2. **CPU/process scheduling** — ready processes wait in a queue (round-robin scheduling).
-3. **Keyboard buffer** — keystrokes are processed in the order typed.
-4. **Call centre / customer service** — first caller is served first.
+1. **Print spooling** - documents are printed in the order submitted.
+2. **CPU/process scheduling** - ready processes wait in a queue (round-robin scheduling).
+3. **Keyboard buffer** - keystrokes are processed in the order typed.
+4. **Call centre / customer service** - first caller is served first.
 5. **Breadth-First Search (BFS)** of graphs and trees uses a queue.
 6. **Token systems, ticket counters and reservation systems**.
 7. **Message queues** in operating systems and web servers.
 8. **Network packet buffering** in routers and switches.
 
-## Deque — double-ended queue (bonus)
+## Deque - double-ended queue (bonus)
 
 A **deque** allows insertion and deletion at **both** ends:
 
@@ -303,13 +304,13 @@ A deque can act as both a stack (`append` + `pop`) and a queue (`append` + `popl
 
 <Callout type="warning" title="Common mistakes">
 
-- Using `pop()` to dequeue — that removes from the rear. Use `pop(0)` or `deque.popleft()`.
+- Using `pop()` to dequeue - that removes from the rear. Use `pop(0)` or `deque.popleft()`.
 - Forgetting to check underflow before `dequeue()` / peek.
 - Peeking with `q[-1]` instead of `q[0]` in a queue.
 - Confusing FIFO (queue) with LIFO (stack).
 - In circular queues, forgetting the modulo wrap or the special case when the last element is removed (`front == rear` → reset both to -1).
-- In circular queues, confusing full and empty conditions — check empty first.
-- Assuming list `pop(0)` is O(1) — it is O(n); know the deque alternative.
+- In circular queues, confusing full and empty conditions - check empty first.
+- Assuming list `pop(0)` is O(1) - it is O(n); know the deque alternative.
 
 </Callout>
 
@@ -329,7 +330,7 @@ A deque can act as both a stack (`append` + `pop`) and a queue (`append` + `popl
 <details>
 <summary>1. How is a queue different from a stack?</summary>
 
-A stack inserts and deletes at the same end (top) and follows LIFO — the most recently added element is removed first. A queue inserts at the rear and deletes at the front and follows FIFO — the earliest added element is removed first. Examples: stack = undo history; queue = printer job list.
+A stack inserts and deletes at the same end (top) and follows LIFO - the most recently added element is removed first. A queue inserts at the rear and deletes at the front and follows FIFO - the earliest added element is removed first. Examples: stack = undo history; queue = printer job list.
 </details>
 
 <details>

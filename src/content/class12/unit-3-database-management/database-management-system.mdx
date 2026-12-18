@@ -4,24 +4,24 @@ class: 12
 unit: Unit 3 · Database Management
 topic: Database Management System
 order: 13
-description: Database concepts — DBMS, file system vs DBMS, data models, relational terminology, keys, integrity constraints, normalisation and relational algebra.
+description: Database concepts - DBMS, file system vs DBMS, data models, relational terminology, keys, integrity constraints, normalisation and relational algebra.
 ---
 
-A **database** is an organised collection of related data stored so that it can be easily accessed, managed and updated. A **Database Management System (DBMS)** is software that creates, maintains and controls access to databases — acting as an interface between users/applications and the stored data. Examples: MySQL, PostgreSQL, SQLite, Oracle, Microsoft SQL Server, MS Access and MariaDB. CBSE Class 12 focuses on **relational databases** and SQL.
+A **database** is an organised collection of related data stored so that it can be easily accessed, managed and updated. A **Database Management System (DBMS)** is software that creates, maintains and controls access to databases - acting as an interface between users/applications and the stored data. Examples: MySQL, PostgreSQL, SQLite, Oracle, Microsoft SQL Server, MS Access and MariaDB. CBSE Class 12 focuses on **relational databases** and SQL.
 
 ## File system vs DBMS
 
 | Basis | File System | DBMS |
 |---|---|---|
 | Data storage | Separate files maintained by applications | Centralised database managed by DBMS |
-| Redundancy | High — same data duplicated across files | Controlled via normalisation and keys |
-| Inconsistency | Likely — copies get out of sync | Minimised — single source of truth |
-| Data sharing | Difficult across applications | Easy — concurrent multi-user access |
+| Redundancy | High - same data duplicated across files | Controlled via normalisation and keys |
+| Inconsistency | Likely - copies get out of sync | Minimised - single source of truth |
+| Data sharing | Difficult across applications | Easy - concurrent multi-user access |
 | Security | File-level, limited | Granular user privileges and roles |
 | Querying | Custom code needed for every query | Standard query language (SQL) |
 | Integrity & constraints | Must be programmed manually | Enforced by DBMS (primary key, foreign key, checks) |
 | Backup/recovery | Manual | Built-in backup, transaction recovery |
-| Concurrency | Poor — locking handled ad hoc | Transaction management (ACID) |
+| Concurrency | Poor - locking handled ad hoc | Transaction management (ACID) |
 
 **Advantages of DBMS:** controlled redundancy, data consistency and integrity, data sharing, better security, backup and recovery, concurrent access, data independence (change storage without changing programs), efficient querying through SQL.
 
@@ -38,14 +38,14 @@ A **data model** defines how data is structured, stored and related.
 | **Relational** | Collection of two-dimensional tables (relations) | Most widely used; data represented as rows and columns; uses keys and SQL |
 | **Object-oriented** | Objects/classes with inheritance | Stores complex data and methods |
 
-**RDBMS (Relational Database Management System)** is a DBMS based on the relational model — e.g., MySQL, Oracle, PostgreSQL, SQLite, SQL Server. The relational model was proposed by **E. F. Codd** in 1970.
+**RDBMS (Relational Database Management System)** is a DBMS based on the relational model - e.g., MySQL, Oracle, PostgreSQL, SQLite, SQL Server. The relational model was proposed by **E. F. Codd** in 1970.
 
 ## Relational database terminology
 
 | Term | Meaning | Example in `students` table |
 |---|---|---|
 | **Relation** | A two-dimensional table | `students` |
-| **Tuple / Record / Row** | One horizontal entry — data about one entity | `(2, 'Priya Verma', 12, 92)` |
+| **Tuple / Record / Row** | One horizontal entry - data about one entity | `(2, 'Priya Verma', 12, 92)` |
 | **Attribute / Field / Column** | One property/column of a relation | `name`, `marks` |
 | **Domain** | Set of permitted atomic values for an attribute | `class` ∈ {9, 10, 11, 12} |
 | **Degree** | Number of attributes (columns) | 4 |
@@ -104,7 +104,7 @@ Constraints are rules enforced by the DBMS on table data:
 
 ## Relational operations (relational algebra)
 
-Relational algebra is a procedural query language — the theoretical basis of SQL.
+Relational algebra is a procedural query language - the theoretical basis of SQL.
 
 | Operation | Symbol | Meaning | SQL analogue |
 |---|---|---|---|
@@ -128,7 +128,7 @@ Example: `π_name(σ_marks >= 80(students))` means \"select names of students wh
 | **2NF** | 1NF + no partial dependency of non-key attributes on part of a composite key |
 | **3NF** | 2NF + no transitive dependency (non-key attribute depending on another non-key attribute) |
 
-Example: storing student and subject marks in one table repeats student details for every subject — split into `students` and `scores` linked by `roll_no`.
+Example: storing student and subject marks in one table repeats student details for every subject - split into `students` and `scores` linked by `roll_no`.
 
 ## SQL categories (overview)
 
@@ -165,7 +165,7 @@ A primary key is an attribute (or set of attributes) that uniquely identifies ea
 <details>
 <summary>4. A table Student has columns (AdmNo, Name, Class, Marks). Which can be a candidate key, primary key and alternate key?</summary>
 
-`AdmNo` uniquely identifies each student and is suitable as the **primary key**. If `Name` is unique in the given data, it could be another **candidate key**; otherwise only `AdmNo` is the candidate key. Any candidate key not selected as primary key is an **alternate key** — here, if `Name` is also unique, `Name` is the alternate key; otherwise there is no alternate key. `Class` and `Marks` repeat and cannot be keys.
+`AdmNo` uniquely identifies each student and is suitable as the **primary key**. If `Name` is unique in the given data, it could be another **candidate key**; otherwise only `AdmNo` is the candidate key. Any candidate key not selected as primary key is an **alternate key** - here, if `Name` is also unique, `Name` is the alternate key; otherwise there is no alternate key. `Class` and `Marks` repeat and cannot be keys.
 </details>
 
 <details>
@@ -177,7 +177,7 @@ DDL (Data Definition Language) defines or changes the structure/schema of databa
 <details>
 <summary>6. Explain three types of integrity constraints with examples.</summary>
 
-1. **Entity integrity:** the primary key must be unique and NOT NULL, e.g., `roll_no INT PRIMARY KEY` — no two students can share a roll number. 2. **Referential integrity:** a foreign key's non-NULL value must exist in the referenced table, e.g., `FOREIGN KEY (roll_no) REFERENCES students(roll_no)` ensures a score cannot belong to a non-existent student. 3. **Domain integrity:** column values must match the allowed type/range, e.g., `CHECK (marks BETWEEN 0 AND 100)` or `NOT NULL`.
+1. **Entity integrity:** the primary key must be unique and NOT NULL, e.g., `roll_no INT PRIMARY KEY` - no two students can share a roll number. 2. **Referential integrity:** a foreign key's non-NULL value must exist in the referenced table, e.g., `FOREIGN KEY (roll_no) REFERENCES students(roll_no)` ensures a score cannot belong to a non-existent student. 3. **Domain integrity:** column values must match the allowed type/range, e.g., `CHECK (marks BETWEEN 0 AND 100)` or `NOT NULL`.
 </details>
 
 <details>

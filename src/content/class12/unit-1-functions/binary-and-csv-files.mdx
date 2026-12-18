@@ -4,14 +4,14 @@ class: 12
 unit: Unit 1 · Python Programming
 topic: Binary & CSV Files
 order: 6
-description: Binary files with the pickle module and CSV files with the csv module — reading, writing, searching, updating and board-style programs.
+description: Binary files with the pickle module and CSV files with the csv module - reading, writing, searching, updating and board-style programs.
 ---
 
-Text files store human-readable characters. **Binary files** store raw bytes — ideal for Python objects like lists and dictionaries via the `pickle` module. **CSV (Comma Separated Values)** files store tabular data as plain text and are handled with Python's `csv` module. Both are explicitly listed in the CBSE Class 12 syllabus, and practicals frequently require storing and searching records.
+Text files store human-readable characters. **Binary files** store raw bytes - ideal for Python objects like lists and dictionaries via the `pickle` module. **CSV (Comma Separated Values)** files store tabular data as plain text and are handled with Python's `csv` module. Both are explicitly listed in the CBSE Class 12 syllabus, and practicals frequently require storing and searching records.
 
 ## Binary files
 
-A **binary file** stores data exactly as it is represented in memory — no character encoding or newline translation. Common binary modes:
+A **binary file** stores data exactly as it is represented in memory - no character encoding or newline translation. Common binary modes:
 
 | Mode | Meaning |
 |---|---|
@@ -33,7 +33,7 @@ Binary files are used for images, audio, video and **serialised Python objects**
 | `pickle.dumps(object)` | Return the pickled object as `bytes` (in-memory) |
 | `pickle.loads(data)` | Reconstruct an object from `bytes` |
 
-> **Rules:** Always open pickle files in **binary mode** (`"wb"`, `"rb"`, `"ab"`). `pickle.load()` raises `EOFError` when there are no more objects to read. Never unpickle data from an untrusted source — it can execute arbitrary code.
+> **Rules:** Always open pickle files in **binary mode** (`"wb"`, `"rb"`, `"ab"`). `pickle.load()` raises `EOFError` when there are no more objects to read. Never unpickle data from an untrusted source - it can execute arbitrary code.
 
 ### Writing objects: pickle.dump()
 
@@ -65,7 +65,7 @@ print(data)       # the exact list of dictionaries that was stored
 
 ### Storing and reading multiple objects
 
-If you call `pickle.dump()` several times into the same file, you must call `pickle.load()` the same number of times — or read in a loop until `EOFError`:
+If you call `pickle.dump()` several times into the same file, you must call `pickle.load()` the same number of times - or read in a loop until `EOFError`:
 
 ```python
 import pickle
@@ -163,7 +163,7 @@ print(pickle.loads(pickle.dumps((3, 4))))`}
 3
 (3, 4)"
   explanation="pickle preserves the exact type and structure: a list of two dictionaries. Indexing and key access work normally. dumps() returns bytes and loads() reconstructs the original tuple (3, 4)."
-  commonMistake="Thinking pickle.load() returns a string or bytes that must be parsed manually — it returns the original Python object."
+  commonMistake="Thinking pickle.load() returns a string or bytes that must be parsed manually - it returns the original Python object."
 />
 
 ## CSV files
@@ -190,7 +190,7 @@ roll_no,name,class,marks
 | `csv.DictReader(file)` | Uses the header row; yields each row as a **dictionary** (keys = column names) |
 | `csv.DictWriter(file, fieldnames=...)` | Writes dictionaries as rows; call `writeheader()` first |
 
-> **Always open CSV files with `newline=""`** (especially when writing) so the `csv` module handles line endings correctly and avoids blank lines on Windows. Fields read by `csv` are always **strings** — convert numbers with `int()` or `float()`.
+> **Always open CSV files with `newline=""`** (especially when writing) so the `csv` module handles line endings correctly and avoids blank lines on Windows. Fields read by `csv` are always **strings** - convert numbers with `int()` or `float()`.
 
 ### Reading with csv.reader()
 
@@ -347,16 +347,16 @@ Aman Sharma 5
 str
 11"
   explanation="csv.reader returns the header as the first list and each record as a list of strings. There are 5 data rows after the header. row[3] is the string '85', not an int. len('Aman Sharma') is 11, including the space."
-  commonMistake="Assuming numeric CSV fields become int automatically — they remain str until converted."
+  commonMistake="Assuming numeric CSV fields become int automatically - they remain str until converted."
 />
 
 <Callout type="warning" title="Common mistakes">
 
-- Opening pickle files in text mode (`"r"`/`"w"`) — always use `"rb"`, `"wb"`, `"ab"`.
+- Opening pickle files in text mode (`"r"`/`"w"`) - always use `"rb"`, `"wb"`, `"ab"`.
 - Forgetting to handle `EOFError` when loading multiple pickled objects in a loop.
-- Trying to edit a record directly inside a pickle file — read, modify, rewrite.
+- Trying to edit a record directly inside a pickle file - read, modify, rewrite.
 - Opening CSV files without `newline=""` (can cause blank rows on write).
-- Forgetting that `csv` returns all fields as strings — compare `int(row["marks"])`, not `row["marks"] > 80`.
+- Forgetting that `csv` returns all fields as strings - compare `int(row["marks"])`, not `row["marks"] > 80`.
 - Using `csv.reader` field names as dictionary keys when the header differs in case/spelling; `DictReader` uses the header exactly.
 - Forgetting `writer.writeheader()` with `DictWriter`, causing the first data row to be treated incorrectly.
 - Appending to a CSV without checking whether the file already has a header.

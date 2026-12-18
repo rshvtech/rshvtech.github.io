@@ -4,7 +4,7 @@ class: 12
 unit: Unit 3 · Database Management
 topic: SQL
 order: 14
-description: Complete SQL for CBSE Class 12 — DDL/DML commands, constraints, SELECT with WHERE/ordering/aggregates/grouping/joins, functions, subqueries, updates and deletions.
+description: Complete SQL for CBSE Class 12 - DDL/DML commands, constraints, SELECT with WHERE/ordering/aggregates/grouping/joins, functions, subqueries, updates and deletions.
 ---
 
 **SQL (Structured Query Language)** is the standard language for creating, manipulating and querying relational databases. It is declarative: you describe **what** data you want and the DBMS decides how to fetch it. CBSE Class 12 tests SQL syntax, query output prediction, and writing queries against given tables (often `Student`, `Teachers`, `Scores`).
@@ -15,11 +15,11 @@ description: Complete SQL for CBSE Class 12 — DDL/DML commands, constraints, S
 
 | Category | Commands | Purpose |
 |---|---|---|
-| **DDL** — Data Definition Language | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` | Define and change database/table structure |
-| **DML** — Data Manipulation Language | `INSERT`, `UPDATE`, `DELETE` | Change the data in tables |
-| **DQL** — Data Query Language | `SELECT` | Retrieve data |
-| **TCL** — Transaction Control | `COMMIT`, `ROLLBACK`, `SAVEPOINT` | Control transactions |
-| **DCL** — Data Control | `GRANT`, `REVOKE` | Manage access rights |
+| **DDL** - Data Definition Language | `CREATE`, `ALTER`, `DROP`, `TRUNCATE` | Define and change database/table structure |
+| **DML** - Data Manipulation Language | `INSERT`, `UPDATE`, `DELETE` | Change the data in tables |
+| **DQL** - Data Query Language | `SELECT` | Retrieve data |
+| **TCL** - Transaction Control | `COMMIT`, `ROLLBACK`, `SAVEPOINT` | Control transactions |
+| **DCL** - Data Control | `GRANT`, `REVOKE` | Manage access rights |
 
 **DDL vs DML:** DDL changes the schema (structure), DML changes the instance (rows). `TRUNCATE` removes all rows but keeps the table structure (DDL); `DELETE` removes rows with optional `WHERE` (DML).
 
@@ -148,9 +148,9 @@ LIMIT    n [OFFSET m];
 
 The seeded practice database has:
 
-- `students(roll_no, name, class, marks)` — Aman 12 85, Priya 12 92, Rohan 11 78, Sneha 12 88, Karan 11 74
-- `teachers(teacher_id, name, subject, department)` — 101 Raghav CS, 102 Anjali Maths, 103 Kavita English
-- `scores(score_id, roll_no, subject, score)` — 5 rows linking students to subject scores
+- `students(roll_no, name, class, marks)` - Aman 12 85, Priya 12 92, Rohan 11 78, Sneha 12 88, Karan 11 74
+- `teachers(teacher_id, name, subject, department)` - 101 Raghav CS, 102 Anjali Maths, 103 Kavita English
+- `scores(score_id, roll_no, subject, score)` - 5 rows linking students to subject scores
 
 <SqlPlayground
   title="Explore the seeded students table"
@@ -267,7 +267,7 @@ ORDER BY avg_marks DESC;`}
 
 **Query execution reasoning:** for `WHERE class = 12` with `GROUP BY class` and `HAVING COUNT(*) > 1`: first exclude non-12 rows (`WHERE`), then group the remaining rows, then keep groups satisfying the count condition (`HAVING`).
 
-### Joins — querying related tables
+### Joins - querying related tables
 
 The `scores` table references `students.roll_no`. To display data from both tables, **join** them.
 
@@ -297,7 +297,7 @@ LEFT JOIN scores sc ON s.roll_no = sc.roll_no;
 | `FULL OUTER JOIN` | All rows from both tables (not directly supported by MySQL/SQLite) |
 | `CROSS JOIN` | Cartesian product (every row of A with every row of B) |
 
-**Old-style join syntax:** `SELECT ... FROM students s, scores sc WHERE s.roll_no = sc.roll_no;` — works but explicit `JOIN ... ON` is recommended.
+**Old-style join syntax:** `SELECT ... FROM students s, scores sc WHERE s.roll_no = sc.roll_no;` - works but explicit `JOIN ... ON` is recommended.
 
 **GROUP BY with join:** average score per subject:
 
@@ -325,7 +325,7 @@ SELECT name, marks FROM students
 WHERE marks = (SELECT MAX(marks) FROM students);
 ```
 
-> Note: `SELECT name, marks FROM students WHERE marks = MAX(marks)` fails because aggregate functions cannot appear in `WHERE` like that — use a subquery or `ORDER BY marks DESC LIMIT 1`.
+> Note: `SELECT name, marks FROM students WHERE marks = MAX(marks)` fails because aggregate functions cannot appear in `WHERE` like that - use a subquery or `ORDER BY marks DESC LIMIT 1`.
 
 ### Built-in functions
 
@@ -348,7 +348,7 @@ WHERE marks = (SELECT MAX(marks) FROM students);
 | | `DATE_FORMAT(date, fmt)` | Format date |
 | Null | `IFNULL(x, value)` / `COALESCE(a, b, ...)` | Replace NULL with fallback |
 
-**Important:** SQL string positions in `SUBSTR`/`INSTR` are **1-based**, unlike Python's 0-based indexing. MySQL uses `SUBSTRING`/`MID`, `LENGTH` returns bytes while `CHAR_LENGTH` returns characters — for ASCII text they match.
+**Important:** SQL string positions in `SUBSTR`/`INSTR` are **1-based**, unlike Python's 0-based indexing. MySQL uses `SUBSTRING`/`MID`, `LENGTH` returns bytes while `CHAR_LENGTH` returns characters - for ASCII text they match.
 
 <SqlPlayground
   title="String functions and pattern matching"
@@ -400,7 +400,7 @@ GROUP BY class
 HAVING total > 2;`}
   expectedOutput="12 3"
   explanation="Rows are grouped by class: class 11 has 2 students (Rohan, Karan), class 12 has 3 (Aman, Priya, Sneha). HAVING keeps only groups with count > 2, so only class 12 with total 3 is returned. (MySQL/SQLite allow using the alias 'total' in HAVING.)"
-  commonMistake="Using WHERE COUNT(*) > 2, which raises an error — aggregate filtering belongs in HAVING."
+  commonMistake="Using WHERE COUNT(*) > 2, which raises an error - aggregate filtering belongs in HAVING."
 />
 
 <PredictOutput
@@ -424,9 +424,9 @@ Karan Singh 74"
 - Omitting `WHERE` in `UPDATE` or `DELETE`, modifying/deleting every row.
 - Confusing `DELETE FROM table` (keeps structure) with `DROP TABLE` (removes table).
 - Mixing up `CHAR` (fixed length, padded) and `VARCHAR` (variable length, max length).
-- Using double quotes for string literals in standard SQL — use single quotes `'text'` (double quotes usually denote identifiers).
-- Writing 0-based `SUBSTR(s, 0, 3)` thinking it is like Python slicing — SQL positions start at 1.
-- Using `ORDER BY` before `WHERE` in written query syntax — clause order matters.
+- Using double quotes for string literals in standard SQL - use single quotes `'text'` (double quotes usually denote identifiers).
+- Writing 0-based `SUBSTR(s, 0, 3)` thinking it is like Python slicing - SQL positions start at 1.
+- Using `ORDER BY` before `WHERE` in written query syntax - clause order matters.
 - Forgetting `DISTINCT` when listing repeated values, or expecting it to apply to only one column.
 
 </Callout>

@@ -4,7 +4,7 @@ class: 12
 unit: Unit 3 · Database Management
 topic: Python–SQL Connectivity
 order: 15
-description: Connecting Python programs to databases with mysql-connector-python and sqlite3 — connections, cursors, execute, fetch methods, commit, parameterised queries and complete programs.
+description: Connecting Python programs to databases with mysql-connector-python and sqlite3 - connections, cursors, execute, fetch methods, commit, parameterised queries and complete programs.
 ---
 
 A Python program can read and modify a database using a **database connector** (driver). CBSE Class 12 specifies connecting Python with **MySQL** using the `mysql.connector` module (and many labs use the built-in `sqlite3` module). The pattern is always the same:
@@ -134,7 +134,7 @@ print(cursor.fetchone())
 **Never do this:**
 
 ```python
-# DANGEROUS — SQL injection risk
+# DANGEROUS - SQL injection risk
 query = "SELECT * FROM students WHERE name = '" + name + "'"
 cursor.execute(query)
 ```
@@ -370,21 +370,21 @@ conn.close()`}
 1
 [(80,), (90,)]`}
   explanation="The parameterised WHERE keeps only B (90 > 80). The UPDATE changes A's score from 70 to 80 and rowcount is 1. After commit, selecting scores ordered by name returns A's 80 then B's 90."
-  commonMistake="Using Python string concatenation with user input, or forgetting commit() — though in-memory sqlite may still show changes within the same connection before close, real MySQL requires commit()."
+  commonMistake="Using Python string concatenation with user input, or forgetting commit() - though in-memory sqlite may still show changes within the same connection before close, real MySQL requires commit()."
 />
 
 <Callout type="warning" title="Common mistakes">
 
-- Forgetting `conn.commit()` after `INSERT`/`UPDATE`/`DELETE` — changes are lost when the connection closes.
+- Forgetting `conn.commit()` after `INSERT`/`UPDATE`/`DELETE` - changes are lost when the connection closes.
 - Using `%s` placeholders with `sqlite3` (should be `?`) or `?` with MySQL (should be `%s`).
 - Passing a single value without a tuple: `cursor.execute(q, roll)` instead of `(roll,)`.
-- Calling `fetchall()` twice on the same `SELECT` and expecting rows again — the cursor is exhausted; run `execute()` again.
+- Calling `fetchall()` twice on the same `SELECT` and expecting rows again - the cursor is exhausted; run `execute()` again.
 - Not closing the cursor and connection, leaking resources; use `try/finally` or `with`.
 - Forgetting the database name/user/password in `mysql.connector.connect()` or not installing `mysql-connector-python`.
 - Formatting user input directly into SQL strings, allowing SQL injection.
-- Expecting `cursor.fetchone()` to return a scalar — it always returns a tuple (or `None`).
+- Expecting `cursor.fetchone()` to return a scalar - it always returns a tuple (or `None`).
 - Confusing `cursor.rowcount` with selected row count: for `SELECT`, rowcount may be unreliable; it is mainly for DML.
-- Using `cursor.execute()` to run multiple SQL statements separated by `;` — most drivers require one statement per call (use `executescript` in sqlite3 for multiple statements).
+- Using `cursor.execute()` to run multiple SQL statements separated by `;` - most drivers require one statement per call (use `executescript` in sqlite3 for multiple statements).
 
 </Callout>
 
@@ -472,7 +472,7 @@ Placeholders keep user input as data, never as executable SQL, preventing **SQL 
 <details>
 <summary>7. What is the difference between commit() and rollback()?</summary>
 
-`commit()` permanently saves all changes of the current transaction to the database. `rollback()` undoes all uncommitted changes since the last commit (or transaction start), restoring the previous state — useful when an error occurs.
+`commit()` permanently saves all changes of the current transaction to the database. `rollback()` undoes all uncommitted changes since the last commit (or transaction start), restoring the previous state - useful when an error occurs.
 </details>
 
 <details>

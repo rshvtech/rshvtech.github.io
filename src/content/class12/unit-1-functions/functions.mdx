@@ -37,7 +37,7 @@ def function_name(parameters):
 
 - `return` sends a value back to the caller and **immediately terminates** the function.
 - A function without `return` (or with bare `return`) returns `None`.
-- `return` can send multiple values — they are packed into a **tuple**.
+- `return` can send multiple values - they are packed into a **tuple**.
 - Code after `return` in the same block is unreachable.
 
 ```python
@@ -108,7 +108,7 @@ print(greet("Priya", "Good evening")) # Good evening, Priya!
 Rules:
 
 - Parameters with defaults must come **after** all parameters without defaults.
-- Default values are evaluated **once at definition time** — never use a mutable default like `[]` or `{}` unless you understand the shared-state trap.
+- Default values are evaluated **once at definition time** - never use a mutable default like `[]` or `{}` unless you understand the shared-state trap.
 - A default argument can be overridden with a positional or keyword argument.
 
 ```python
@@ -236,7 +236,7 @@ print(count)           # 2
 
 Without `global count`, `count += 1` raises `UnboundLocalError` because Python treats `count` as local throughout the function once it is assigned.
 
-> **Avoid overusing `global`** — pass values as arguments and return results instead. Use `global` only when truly needed.
+> **Avoid overusing `global`** - pass values as arguments and return results instead. Use `global` only when truly needed.
 
 ### Nested functions and nonlocal
 
@@ -312,7 +312,7 @@ print(gcd(48, 18))        # 6
 |---|---|---|
 | Mechanism | Function calls itself | Loop repeats the block |
 | Base/termination | Base case | Loop condition |
-| Memory | Uses call stack — more memory | Uses constant extra memory |
+| Memory | Uses call stack - more memory | Uses constant extra memory |
 | Speed | Slower due to call overhead | Faster |
 | Best for | Tree/graph traversal, divide-and-conquer, Tower of Hanoi | Simple repetition, linear scans |
 
@@ -395,14 +395,14 @@ print(add_item("a"), add_item("b"), add_item("c", ["z"]))`}
 
 <Callout type="warning" title="Common mistakes">
 
-- Forgetting `return` when the caller expects a value — the function returns `None`.
+- Forgetting `return` when the caller expects a value - the function returns `None`.
 - Placing a default parameter before a non-default parameter → `SyntaxError`.
 - Using a mutable default (`lst=[]`) and being surprised that it persists across calls.
 - Trying to modify a global variable inside a function without `global` → `UnboundLocalError`.
 - Confusing parameters and arguments in definitions; mixing positional after keyword arguments.
 - Missing base case in recursion, or not reducing the argument toward the base case.
 - Defining a function after the code that calls it in script mode → `NameError`.
-- Assuming `return` prints the value — it only sends it back; use `print()` to display.
+- Assuming `return` prints the value - it only sends it back; use `print()` to display.
 
 </Callout>
 

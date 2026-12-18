@@ -7,7 +7,7 @@ order: 7
 description: Creating strings, indexing, slicing, immutability, string operators, methods, traversal and solved string problems.
 ---
 
-A **string** is an ordered sequence of characters used to store text. In Python, strings are enclosed in single quotes (`'hello'`), double quotes (`"hello"`) or triple quotes (`'''...'''` / `"""..."""`) for multi-line text. Strings are **immutable** — once created, the characters inside a string object cannot be changed.
+A **string** is an ordered sequence of characters used to store text. In Python, strings are enclosed in single quotes (`'hello'`), double quotes (`"hello"`) or triple quotes (`'''...'''` / `"""..."""`) for multi-line text. Strings are **immutable** - once created, the characters inside a string object cannot be changed.
 
 ## Creating strings
 
@@ -72,7 +72,7 @@ s[start : stop : step]
 | `s[::-1]` | `nohtyP` | reversed string |
 | `s[5:1:-1]` | `noht` | reverse from index 5 down to 2 |
 
-Out-of-range slice bounds do **not** raise errors — Python simply returns what is available: `s[2:100]` → `"thon"`.
+Out-of-range slice bounds do **not** raise errors - Python simply returns what is available: `s[2:100]` → `"thon"`.
 
 <PyPlayground
   title="Indexing and slicing explorer"
@@ -306,16 +306,16 @@ print(len(a), a.count("!"))`}
 P y
 7 1"
   explanation="Strings are immutable: a + '!' creates a new string 'Python!' bound to a, while b still refers to 'Python'. In the new 7-character string, a[0] is 'P' and a[-6] counts back six places from the end to 'y'. len counts characters, count counts occurrences."
-  commonMistake="Thinking b also becomes 'Python!' — that would only happen for a mutable object."
+  commonMistake="Thinking b also becomes 'Python!' - that would only happen for a mutable object."
 />
 
 <Callout type="warning" title="Common mistakes">
 
 - Trying to change a string in place: `s[0] = 'H'` raises `TypeError`. Build a new string instead.
-- Assuming slicing changes the original string — it returns a new string.
+- Assuming slicing changes the original string - it returns a new string.
 - Forgetting that boundaries are inclusive–exclusive (`[start:stop)`).
 - Using `find()` and expecting an exception; it returns `-1`. `index()` raises `ValueError`.
-- Using `split(" ")` instead of `split()` on text with multiple spaces — it creates empty strings.
+- Using `split(" ")` instead of `split()` on text with multiple spaces - it creates empty strings.
 - Comparing a character with `"aeiou"` using `in` on the wrong side: use `if ch in "aeiou"`.
 - Using `+` with a non-string (`"Age: " + 16`) → `TypeError`; convert with `str(16)` or use an f-string.
 
@@ -324,7 +324,7 @@ P y
 <Callout type="exam" title="Exam focus">
 
 - Slicing with positive and negative indices, including step and reverse (`[::-1]`).
-- Output of string methods — especially `split()`, `join()`, `find()`, `replace()`, `strip()`, `count()`.
+- Output of string methods - especially `split()`, `join()`, `find()`, `replace()`, `strip()`, `count()`.
 - Write programs: palindrome, vowels/consonants/digits count, frequency, reverse words, string pattern.
 - Remember strings are **immutable** and iterable.
 - Know the difference between `find()` and `index()`.
@@ -372,7 +372,7 @@ Both return the index of the first occurrence of a substring. If the substring i
 <details>
 <summary>5. What does <code>"  hello  ".strip().upper()</code> return?</summary>
 
-`"HELLO"` — `strip()` removes leading/trailing spaces and `upper()` converts to uppercase. Method calls are chained left to right, with each call returning a new string.
+`"HELLO"` - `strip()` removes leading/trailing spaces and `upper()` converts to uppercase. Method calls are chained left to right, with each call returning a new string.
 </details>
 
 ## Check yourself

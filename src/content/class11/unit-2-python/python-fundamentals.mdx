@@ -25,8 +25,8 @@ Python is a **high-level, interpreted, general-purpose programming language** de
 
 ### Interactive mode vs script mode
 
-- **Interactive mode** — open the Python shell (`>>>`), type a statement and press Enter to see the result immediately. Best for quick experiments.
-- **Script mode** — write code in a file such as `program.py` and run it with `python program.py`. Best for complete programs.
+- **Interactive mode** - open the Python shell (`>>>`), type a statement and press Enter to see the result immediately. Best for quick experiments.
+- **Script mode** - write code in a file such as `program.py` and run it with `python program.py`. Best for complete programs.
 
 ## Python tokens
 
@@ -43,7 +43,7 @@ The smallest meaningful units of a Python program are called **tokens**. There a
 ### Rules for identifiers
 
 1. May contain letters (`a–z`, `A–Z`), digits (`0–9`) and underscore (`_`).
-2. Must **start** with a letter or underscore — never a digit.
+2. Must **start** with a letter or underscore - never a digit.
 3. Cannot be a **keyword**.
 4. Case-sensitive: `Name`, `name` and `NAME` are three different identifiers.
 5. Cannot contain spaces or punctuation.
@@ -62,7 +62,7 @@ The smallest meaningful units of a Python program are called **tokens**. There a
 
 ## Variables and assignment
 
-A **variable** is a name that refers to a value stored in memory. Python creates the variable automatically when it is assigned a value — no declaration is needed.
+A **variable** is a name that refers to a value stored in memory. Python creates the variable automatically when it is assigned a value - no declaration is needed.
 
 ```python
 name = "Aarav"
@@ -93,7 +93,7 @@ The *type* belongs to the **value**, not the variable name.
 ## Comments and indentation
 
 - **Comments** start with `#` and are ignored by the interpreter. Use them to explain *why*, not *what*.
-- **Indentation** (spaces at the start of a line) defines blocks in Python — there are no braces `{}`. Standard practice is **4 spaces** per level.
+- **Indentation** (spaces at the start of a line) defines blocks in Python - there are no braces `{}`. Standard practice is **4 spaces** per level.
 - Do not mix tabs and spaces; Python raises `IndentationError` or `TabError`.
 
 ```python
@@ -158,7 +158,7 @@ An **expression** combines values, variables and operators to produce a new valu
 
 ### Relational (comparison) operators
 
-`==`, `!=`, `>`, `<`, `>=`, `<=` — always return a `bool` (`True` or `False`).
+`==`, `!=`, `>`, `<`, `>=`, `<=` - always return a `bool` (`True` or `False`).
 
 > **Watch out:** `=` is assignment; `==` is comparison. `a = 5` stores 5; `a == 5` tests equality.
 
@@ -177,7 +177,7 @@ An **expression** combines values, variables and operators to produce a new valu
 
 ### Assignment operators
 
-`=`, `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `**=` — shortcuts that update a variable:
+`=`, `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `**=` - shortcuts that update a variable:
 
 ```python
 count = 5
@@ -208,7 +208,7 @@ From **highest to lowest**:
 | 11 | `and` | Left to right |
 | 12 | `or` | Left to right |
 
-When in doubt, use **parentheses** — they make intention clear and override precedence.
+When in doubt, use **parentheses** - they make intention clear and override precedence.
 
 <PredictOutput
   code={`a, b, c = 2, 3, 4
@@ -302,7 +302,7 @@ print(f"Percent : {marks:.1f}%")`}
 - Using `=` instead of `==` in conditions.
 - Starting an identifier with a digit (`2marks = 50`) → `SyntaxError`.
 - Using Python keywords as variable names (`class = 12`). Use `class_` or `cls` instead.
-- Assuming `/` gives an integer — it always returns a float (`8 / 2` → `4.0`).
+- Assuming `/` gives an integer - it always returns a float (`8 / 2` → `4.0`).
 - Mixing tabs and spaces for indentation.
 
 </Callout>
@@ -312,7 +312,7 @@ print(f"Percent : {marks:.1f}%")`}
 - Define **tokens** and list their five types with examples.
 - Explain **dynamic typing** and **mutable vs immutable** types.
 - Know the precedence table, especially `**` right-to-left and `//`, `%` with negative numbers.
-- Convert input with `int()`/`float()` — this is the most common 1-mark error question.
+- Convert input with `int()`/`float()` - this is the most common 1-mark error question.
 - Practice `print()` with `sep`, `end` and f-string format specifiers.
 
 </Callout>
@@ -322,7 +322,7 @@ print(f"Percent : {marks:.1f}%")`}
 <details>
 <summary>1. Identify the error and rewrite: <code>name = input("Name: "); print(name + 5)</code></summary>
 
-Error: `TypeError` — `input()` returns a string and `name + 5` cannot concatenate a string with an integer. Correct: `print(name + str(5))` or, if a number is intended, `age = int(input("Age: ")); print(age + 5)`.
+Error: `TypeError` - `input()` returns a string and `name + 5` cannot concatenate a string with an integer. Correct: `print(name + str(5))` or, if a number is intended, `age = int(input("Age: ")); print(age + 5)`.
 </details>
 
 <details>
@@ -340,7 +340,7 @@ An expression produces a value (e.g., `a + b`, `10 > 5`). A statement is an inst
 <details>
 <summary>4. Explain the difference between interactive mode and script mode.</summary>
 
-In interactive mode, Python statements are typed at the `>>>` prompt and executed immediately one at a time — useful for testing. In script mode, a complete program is saved in a `.py` file and executed as a whole — needed for reusable programs. Script mode supports multi-line blocks naturally and persists code.
+In interactive mode, Python statements are typed at the `>>>` prompt and executed immediately one at a time - useful for testing. In script mode, a complete program is saved in a `.py` file and executed as a whole - needed for reusable programs. Script mode supports multi-line blocks naturally and persists code.
 </details>
 
 ## Check yourself

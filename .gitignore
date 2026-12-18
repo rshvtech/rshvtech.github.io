@@ -6,11 +6,15 @@ dist/
 .astro/
 .cache/
 
+# Wrangler local cache
+.wrangler/
+
 # IDE / OS
 .vscode/
 .idea/
 *.swp
 .DS_Store
+.history
 
 # Kilo / agent config
 .kilo/

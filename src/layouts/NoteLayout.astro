@@ -16,6 +16,7 @@ interface Props {
   topic?: string;
   slug: string;
   headings?: Heading[];
+  notInSyllabus?: boolean;
 }
 
 const {
@@ -26,6 +27,7 @@ const {
   topic,
   slug,
   headings = [],
+  notInSyllabus = false,
 } = Astro.props;
 
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
@@ -70,6 +72,11 @@ const nextNote = currentIndex >= 0 && currentIndex < ordered.length - 1 ? ordere
           <h1 class="font-display text-[2rem] font-semibold leading-[1.12] tracking-tight text-ink md:text-[2.6rem]">
             {title}
           </h1>
+          {notInSyllabus && (
+            <span class="mt-2 inline-flex items-center rounded-full bg-red-500/10 px-2 py-0.5 text-[10px] font-medium text-red-600">
+              Not in CBSE 2026-27 syllabus
+            </span>
+          )}
           {description && (
             <p class="mt-4 text-[15px] leading-relaxed text-muted md:text-base">
               {description}

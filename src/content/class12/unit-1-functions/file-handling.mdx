@@ -4,7 +4,7 @@ class: 12
 unit: Unit 1 · Python Programming
 topic: File Handling
 order: 5
-description: Text files in Python — open modes, reading and writing methods, the with statement, file pointer, and standard board programs.
+description: Text files in Python - open modes, reading and writing methods, the with statement, file pointer, and standard board programs.
 ---
 
 Variables and lists live only in memory and disappear when a program ends. A **file** stores data **permanently** on secondary storage. Python's built-in `open()` function lets programs create, read, write and modify files. CBSE Class 12 asks practical and theory questions on text file operations, modes, methods and common file-processing programs.
@@ -20,7 +20,7 @@ This note covers **text files**; the next note covers binary files (pickle) and 
 
 ## Opening a file: open()
 
-Syntax: `open(file_name, mode='r')` — returns a **file object** (also called file handle).
+Syntax: `open(file_name, mode='r')` - returns a **file object** (also called file handle).
 
 | Mode | Meaning | If file exists | If file missing |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Syntax: `open(file_name, mode='r')` — returns a **file object** (also called f
 | `"w+"` | Read and write | Truncates existing file | Creates new file |
 | `"a"` | Append only | Writes at the **end**; pointer at end | Creates new file |
 | `"a+"` | Append and read | Pointer at end for writing; can seek to read | Creates new file |
-| `"rb"`, `"wb"`, `"ab"`, `"rb+"` | Binary variants | — | — |
+| `"rb"`, `"wb"`, `"ab"`, `"rb+"` | Binary variants | - | - |
 
 > **Critical:** `"w"` destroys existing content even if you write nothing! To add to a file, use `"a"`.
 
@@ -52,7 +52,7 @@ with open("data.txt", "r") as f:
 # file is closed automatically here, even if an exception occurs
 ```
 
-`with` guarantees `close()` is called when the block exits — this is the recommended style in the board exam and in real code.
+`with` guarantees `close()` is called when the block exits - this is the recommended style in the board exam and in real code.
 
 ## Reading from a text file
 
@@ -64,7 +64,7 @@ File handling is fun
 Practice daily
 ```
 
-### read() — read characters
+### read() - read characters
 
 `f.read()` reads the entire file into one string. `f.read(n)` reads at most **n characters**.
 
@@ -78,7 +78,7 @@ with open("data.txt", "r") as f:
     print(repr(f.read(6)))   # 'Python'
 ```
 
-### readline() — read one line
+### readline() - read one line
 
 `f.readline()` reads **one line** including the trailing `\n` (except possibly the last line). It returns `""` (empty string) at end of file.
 
@@ -88,7 +88,7 @@ with open("data.txt", "r") as f:
     print(repr(f.readline()))   # 'File handling is fun\n'
 ```
 
-### readlines() — read all lines into a list
+### readlines() - read all lines into a list
 
 `f.readlines()` returns a **list of strings**, one per line, each retaining its newline character.
 
@@ -125,7 +125,7 @@ with open("data.txt", "r") as f:
 
 ### write()
 
-`f.write(string)` writes a **single string** and returns the number of characters written. It does **not** add a newline automatically — include `"\n"` yourself. You can pass only a string (convert numbers with `str()` or f-strings).
+`f.write(string)` writes a **single string** and returns the number of characters written. It does **not** add a newline automatically - include `"\n"` yourself. You can pass only a string (convert numbers with `str()` or f-strings).
 
 ```python
 with open("diary.txt", "w") as f:
@@ -379,16 +379,16 @@ with open("story.txt", "r") as f:
 'Once upon a tim'
 'Once upon a tim'
 73"
-  explanation="readlines() returns a list of 4 strings, each retaining its newline. Slicing the first 15 characters gives 'Once upon a tim' (15 characters). readline() reads the entire first line (including its newline); slicing displays only 15 characters, but the file pointer actually moves to the end of line 1 — 73 characters — so tell() returns 73."
+  explanation="readlines() returns a list of 4 strings, each retaining its newline. Slicing the first 15 characters gives 'Once upon a tim' (15 characters). readline() reads the entire first line (including its newline); slicing displays only 15 characters, but the file pointer actually moves to the end of line 1 - 73 characters - so tell() returns 73."
   commonMistake="Expecting readlines() to return one string, or forgetting each line includes the trailing newline."
 />
 
 <Callout type="warning" title="Common mistakes">
 
-- Opening a file in `"w"` mode when you mean `"a"` — this erases all existing content.
+- Opening a file in `"w"` mode when you mean `"a"` - this erases all existing content.
 - Forgetting to close files or forgetting `with`.
 - Using `read()` twice: the second call returns `""` because the pointer is at the end. Use `seek(0)` or reopen.
-- Expecting `write()` or `writelines()` to add newline characters — you must add `\n`.
+- Expecting `write()` or `writelines()` to add newline characters - you must add `\n`.
 - Forgetting that `readline()`/`readlines()` keep the trailing `\n`, causing extra blank lines in output.
 - Calling `write()` with an integer (e.g., `f.write(5)`) → `TypeError`; convert with `str()` or use an f-string.
 - Trying to write to a file opened in `"r"` mode → `io.UnsupportedOperation`.

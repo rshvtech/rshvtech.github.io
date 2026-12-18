@@ -4,10 +4,10 @@ class: 11
 unit: Unit 2 · Computational Thinking & Programming
 topic: Tuples
 order: 9
-description: Creating and using immutable tuples — indexing, packing, unpacking, methods, nested tuples and tuple vs list.
+description: Creating and using immutable tuples - indexing, packing, unpacking, methods, nested tuples and tuple vs list.
 ---
 
-A **tuple** is an ordered, **immutable** sequence of elements. Tuples are written with parentheses `( )` and comma-separated values. Like lists, tuples can hold mixed data types and support indexing and slicing — but once created, their elements **cannot be changed**. This immutability makes tuples useful for fixed records, dictionary keys and multiple return values.
+A **tuple** is an ordered, **immutable** sequence of elements. Tuples are written with parentheses `( )` and comma-separated values. Like lists, tuples can hold mixed data types and support indexing and slicing - but once created, their elements **cannot be changed**. This immutability makes tuples useful for fixed records, dictionary keys and multiple return values.
 
 ## Creating tuples
 
@@ -66,7 +66,7 @@ You cannot add, delete or reassign tuple items. However, if a tuple contains a *
 ```python
 T = (1, [2, 3])
 T[1].append(4)
-print(T)        # (1, [2, 3, 4]) — the tuple's reference didn't change
+print(T)        # (1, [2, 3, 4]) - the tuple's reference didn't change
 ```
 
 ## Tuple operators
@@ -131,7 +131,7 @@ print(name, marks)   # Aman 88.5
 
 ## Returning multiple values from functions
 
-A Python function actually returns **one object** — a tuple. Multiple return values are packed into a tuple automatically:
+A Python function actually returns **one object** - a tuple. Multiple return values are packed into a tuple automatically:
 
 ```python
 def stats(nums):
@@ -185,7 +185,7 @@ print("Sorted list  :", sorted(days))
 print("Concatenated :", (1, 2) + (3, 4))
 print("Repeated     :", ("Hi",) * 3)
 
-# Tuple of tuples — marks table
+# Tuple of tuples - marks table
 records = (("Aman", 85), ("Priya", 92), ("Rohan", 78))
 for n, m in records:
     print(f"  {n:<6} {m}")
@@ -212,12 +212,12 @@ print(lst2, len(lst))`}
 
 <Callout type="warning" title="Common mistakes">
 
-- Writing `(5)` for a single-element tuple — it is an `int`. Use `(5,)`.
+- Writing `(5)` for a single-element tuple - it is an `int`. Use `(5,)`.
 - Trying to modify a tuple: `T[0] = x`, `T.append(x)`, `del T[0]` all fail with errors.
-- Using `sorted(T)` and expecting a tuple — it returns a **list**.
-- Using `tuple.sort()` — tuples have no `sort()` method.
+- Using `sorted(T)` and expecting a tuple - it returns a **list**.
+- Using `tuple.sort()` - tuples have no `sort()` method.
 - Unpacking the wrong number of variables → `ValueError`.
-- Assuming a tuple is always deep-immutable — a list inside a tuple can still be mutated.
+- Assuming a tuple is always deep-immutable - a list inside a tuple can still be mutated.
 - Using a list as a dictionary key → `TypeError: unhashable type: 'list'`.
 
 </Callout>
@@ -225,7 +225,7 @@ print(lst2, len(lst))`}
 <Callout type="exam" title="Exam focus">
 
 - Why tuples are immutable and when to prefer them over lists.
-- Single-element tuple syntax `(5,)` — a classic 1-mark question.
+- Single-element tuple syntax `(5,)` - a classic 1-mark question.
 - Tuple unpacking, swapping and functions returning tuples.
 - Output questions mixing slicing, concatenation and unpacking.
 - Distinguish tuple from list across syntax, mutability, methods and use cases.
@@ -237,7 +237,7 @@ print(lst2, len(lst))`}
 <details>
 <summary>1. Predict the output: <code>t = (1, 2, 3, 2, 1); print(t.index(2), t.count(1), len(t))</code></summary>
 
-`1 2 5` — `index(2)` returns the first position of 2 (index 1), `count(1)` counts two occurrences, and `len(t)` is 5.
+`1 2 5` - `index(2)` returns the first position of 2 (index 1), `count(1)` counts two occurrences, and `len(t)` is 5.
 </details>
 
 <details>

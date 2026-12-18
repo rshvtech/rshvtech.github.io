@@ -1,6 +1,6 @@
 import { defineCollection, z } from 'astro:content';
 
-// Notes (MDX) — Class 11 & Class 12, unit-wise
+// Notes (MDX) - Class 11 & Class 12, unit-wise
 const notes = defineCollection({
   type: 'content',
   schema: z.object({
@@ -10,11 +10,12 @@ const notes = defineCollection({
     topic: z.string(),
     order: z.number().optional(),
     description: z.string().optional(),
+    notInSyllabus: z.boolean().optional(),
     draft: z.boolean().optional().default(false),
   }),
 });
 
-// PYQ bank — strictly typed JSON
+// PYQ bank - strictly typed JSON
 const pyqs = defineCollection({
   type: 'data',
   schema: z.array(
@@ -45,7 +46,7 @@ const pyqs = defineCollection({
   ),
 });
 
-// Full board papers — year-wise
+// Full board papers - year-wise
 const papers = defineCollection({
   type: 'data',
   schema: z.object({

@@ -28,6 +28,7 @@ const { Content, headings } = await note.render();
   topic={note.data.topic}
   slug={note.slug}
   headings={headings}
+  notInSyllabus={note.data.notInSyllabus}
 >
   <Content components={mdxComponents} />
 </NoteLayout>

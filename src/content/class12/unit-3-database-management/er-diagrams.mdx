@@ -1,0 +1,505 @@
+---
+title: ER Diagrams
+class: 12
+unit: Unit 3 · Database Management
+topic: Entity-Relationship Diagrams
+order: 12
+notInSyllabus: true
+description: Entity-Relationship modeling - entities, attributes, relationships, cardinality, participation, weak entities, and conversion to tables.
+---
+
+An **Entity-Relationship (ER) diagram** is a visual representation of the data requirements of a system. It shows **entities** (objects), their **attributes** (properties), and **relationships** (associations) between them. ER diagrams are the standard blueprint for designing relational databases and are a key part of CBSE Class 12 Database Management.
+
+---
+
+## ER diagram components
+
+| Symbol | Meaning |
+|---|---|
+| **Rectangle** | **Entity** (e.g., Student, Course, Teacher) |
+| **Ellipse** | **Attribute** (e.g., RollNo, Name, Marks) |
+| **Diamond** | **Relationship** (e.g., Enrolls, Teaches) |
+| **Line** | Connects entity to attribute or entity to relationship |
+| **Double ellipse** | **Multivalued attribute** |
+| **Dashed ellipse** | **Derived attribute** |
+| **Underlined ellipse** | **Primary key** attribute |
+| **Double rectangle** | **Weak entity** |
+
+---
+
+## Entities and attributes
+
+### Entity
+An **entity** is a real-world object distinguishable from other objects. An **entity set** is a collection of entities of the same type (e.g., all students).
+
+```text
++-----------------+
+|     Student     |   ← Entity
++-----------------+
+| RollNo (PK)     |
+| Name            |
+| DOB             |
+| Email           |
++-----------------+
+```
+
+### Types of attributes
+
+| Type | Notation | Example |
+|---|---|---|
+| **Simple** | Single ellipse | `Age`, `Gender` |
+| **Composite** | Ellipse connected to sub-ellipses | `Name` → `FirstName`, `LastName` |
+| **Multivalued** | **Double ellipse** | `PhoneNumbers`, `EmailAddresses` |
+| **Derived** | **Dashed ellipse** | `Age` (derived from `DOB`) |
+| **Key** | **Underlined** | `RollNo` (primary key) |
+| **Partial key** | **Dashed underline** | `RoomNo` in weak entity `Room` |
+
+### Key attribute
+Uniquely identifies each entity in the entity set. Underlined in the ER diagram.
+
+```text
++-----------------+
+|     Student     |
++-----------------+
+| RollNo (PK)     |  ← underlined = primary key
+| Name            |
+| Class           |
++-----------------+
+```
+
+### Composite attribute
+Can be broken down into smaller parts.
+
+```text
++-----------------+       +------------------+
+|     Student     |       |       Name       |
++-----------------+       +------------------+
+|                 |       | FirstName        |
+| Name ───────────┼───────┼ LastName         |
+|                 |       +------------------+
+| RollNo (PK)     |
+| DOB             |
++-----------------+
+```
+
+### Multivalued attribute
+An entity can have multiple values for this attribute.
+
+```text
++-----------------+       +--------------------+
+|     Student     |       |   PhoneNumbers     |
++-----------------+       +--------------------+
+|                 |       | (multivalued)      |
+| PhoneNumbers ───┼───────┤ +91-9876543210     |
+|                 |       | +91-8765432109     |
+| RollNo (PK)     |       +--------------------+
++-----------------+
+```
+
+> **Mapping to tables:** A multivalued attribute becomes a **separate table** with a foreign key to the parent entity.
+
+### Derived attribute
+Value computed from other attributes.
+
+```text
++-----------------+       +--------------------+
+|     Student     |       |      Age           |
++-----------------+       +--------------------+
+|                 |       | (derived)          |
+| DOB ────────────┼───────┤ Age = YEAR(NOW())  |
+|                 |       | - YEAR(DOB)        |
+| RollNo (PK)     |       +--------------------+
+| Name            |
++-----------------+
+```
+
+---
+
+## Relationships
+
+A **relationship** is an association among two or more entities.
+
+### Degree of relationship
+
+| Degree | Name | Entities involved | Example |
+|---|---|---|---|
+| **Unary** (1) | Recursive | 1 | Employee **manages** Employee |
+| **Binary** (2) | Standard | 2 | Student **enrolls in** Course |
+| **Ternary** (3) | Three-way | 3 | Student **registers for** Course **in** Semester |
+| **N-ary** (n) | n-way | n | Rare, usually decomposed |
+
+---
+
+### Cardinality (mapping cardinality)
+
+Defines **how many** instances of one entity can associate with instances of another.
+
+| Cardinality | Notation | Meaning | Example |
+|---|---|---|---|
+| **One-to-One (1:1)** | `1 ── 1` | One A ↔ One B | Person ↔ Passport |
+| **One-to-Many (1:N)** | `1 ── N` | One A ↔ Many B | Department → Employees |
+| **Many-to-One (N:1)** | `N ── 1` | Many A ↔ One B | Employees → Department |
+| **Many-to-Many (M:N)** | `M ── N` | Many A ↔ Many B | Student ↔ Course |
+
+In ER diagrams:
+- `1` written near the entity
+- `N` or `M` written near the entity
+- Sometimes `1..1`, `0..1`, `1..*`, `0..*` (min..max)
+
+```text
+    Department (1) ──────< Works_In >────── (N) Employee
+      │                                               │
+      │             One dept has many employees       │
+      │             Each employee in one dept         │
+      ▼                                               ▼
+```
+
+---
+
+### Participation constraints
+
+| Type | Notation | Meaning |
+|---|---|---|
+| **Total** | **Double line** | Every entity **must** participate (mandatory) |
+| **Partial** | **Single line** | Entity **may** participate (optional) |
+
+```text
+    Student ═══════ Enrolls_In ═══════ Course
+    (total)                      (partial)
+```
+
+- **Student ═ Enrolls_In** → Every student must enroll in at least one course
+- **Course ── Enrolls_In** → A course may have zero students
+
+---
+
+## Special entities and relationships
+
+### Weak entity
+
+An entity that **cannot be uniquely identified** by its own attributes alone - it depends on a **strong (owner) entity**. Identified by a **partial key** (dashed underline) + owner's primary key. Shown with **double rectangle** and **double diamond** for identifying relationship.
+
+```text
+    Room (weak) ◈ Identified_By ◈══ Building
+    ┌─────────────────────┐
+    │ RoomNo (partial)    │  ← dashed underline
+    │ Capacity            │
+    └─────────────────────┘
+```
+
+**Mapping:** Weak entity table includes owner's primary key as part of its composite primary key.
+
+```sql
+CREATE TABLE Building (
+    BldgID INT PRIMARY KEY,
+    Name VARCHAR(50)
+);
+
+CREATE TABLE Room (
+    BldgID INT,
+    RoomNo INT,
+    Capacity INT,
+    PRIMARY KEY (BldgID, RoomNo),   -- composite PK includes owner's PK
+    FOREIGN KEY (BldgID) REFERENCES Building(BldgID)
+);
+```
+
+---
+
+### Recursive relationship
+
+An entity relates to itself.
+
+```text
+        Employee (1) ◈ Manages ◈ (N) Employee
+        ┌─────────────────────────────────┐
+        │ EmpID (PK)                      │
+        │ Name                            │
+        │ MgrID (FK → Employee.EmpID)     │
+        └─────────────────────────────────┘
+```
+
+---
+
+### Ternary relationship
+
+Three entities in one relationship.
+
+```text
+    Student ◈ Registers ◈ Course ◈ In ◈ Semester
+```
+
+---
+
+## Converting ER diagram to relational tables
+
+### 1. Strong entity → Table
+Each entity becomes a table. Primary key stays primary key. Simple attributes become columns.
+
+```text
+Student(RollNo PK, Name, DOB, Email)
+```
+
+### 2. Composite attribute → Multiple columns
+```text
+Student(RollNo PK, FirstName, LastName, DOB, Email)
+```
+
+### 3. Multivalued attribute → Separate table
+```text
+StudentPhone(RollNo FK, PhoneNumber)  -- PK = (RollNo, PhoneNumber)
+```
+
+### 4. Derived attribute → Not stored (computed in query)
+```text
+-- Age not stored; computed as:
+SELECT TIMESTAMPDIFF(YEAR, DOB, CURDATE()) AS Age FROM Student;
+```
+
+### 5. 1:1 relationship → Merge or foreign key
+Either:
+- Add foreign key to one table (preferably the side with total participation)
+- Or merge into a single table
+
+### 5. 1:N relationship → Foreign key on "many" side
+```text
+Department(DeptID PK, Name, Location)
+Employee(EmpID PK, Name, DeptID FK → Department.DeptID)
+```
+
+### 6. M:N relationship → Junction (associative) table
+```text
+Student(RollNo PK, Name)
+Course(CourseID PK, Title, Credits)
+
+Enrollment(           -- junction table
+    RollNo FK → Student,
+    CourseID FK → Course,
+    Grade,
+    PRIMARY KEY (RollNo, CourseID)
+)
+```
+
+### 7. Weak entity → Table with composite PK (owner's PK + partial key)
+```text
+Building(BldgID PK, Name)
+Room(BldgID FK, RoomNo, Capacity, PK(BldgID, RoomNo))
+```
+
+### 8. Recursive relationship → Self-referencing foreign key
+```text
+Employee(EmpID PK, Name, MgrID FK → Employee.EmpID)
+```
+
+### 9. Ternary relationship → Table with three foreign keys
+```text
+Registration(
+    RollNo FK → Student,
+    CourseID FK → Course,
+    SemesterID FK → Semester,
+    Grade,
+    PRIMARY KEY (RollNo, CourseID, SemesterID)
+)
+```
+
+---
+
+## Complete ER diagram example: School database
+
+```mermaid
+erDiagram
+    STUDENT ||--o{ ENROLLMENT : enrolls
+    COURSE ||--o{ ENROLLMENT : has
+    STUDENT {
+        int RollNo PK
+        string FirstName
+        string LastName
+        date DOB
+        string Email
+    }
+    COURSE {
+        int CourseID PK
+        string Title
+        int Credits
+    }
+    ENROLLMENT {
+        int RollNo FK
+        int CourseID FK
+        char Grade
+    }
+    TEACHER ||--o{ COURSE : teaches
+    TEACHER {
+        int TeacherID PK
+        string Name
+        string Subject
+    }
+    DEPARTMENT ||--o{ COURSE : offers
+    DEPARTMENT {
+        int DeptID PK
+        string Name
+    }
+```
+
+---
+
+## SQL from the ER diagram
+
+```sql
+CREATE TABLE Department (
+    DeptID INT PRIMARY KEY,
+    Name VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Teacher (
+    TeacherID INT PRIMARY KEY,
+    Name VARCHAR(50) NOT NULL,
+    Subject VARCHAR(30),
+    DeptID INT,
+    FOREIGN KEY (DeptID) REFERENCES Department(DeptID)
+);
+
+CREATE TABLE Course (
+    CourseID INT PRIMARY KEY,
+    Title VARCHAR(50) NOT NULL,
+    Credits INT CHECK (Credits > 0),
+    DeptID INT,
+    TeacherID INT,
+    FOREIGN KEY (DeptID) REFERENCES Department(DeptID),
+    FOREIGN KEY (TeacherID) REFERENCES Teacher(TeacherID)
+);
+
+CREATE TABLE Student (
+    RollNo INT PRIMARY KEY,
+    FirstName VARCHAR(30) NOT NULL,
+    LastName VARCHAR(30) NOT NULL,
+    DOB DATE,
+    Email VARCHAR(50)
+);
+
+CREATE TABLE Enrollment (
+    RollNo INT,
+    CourseID INT,
+    Grade CHAR(2),
+    PRIMARY KEY (RollNo, CourseID),
+    FOREIGN KEY (RollNo) REFERENCES Student(RollNo),
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID)
+);
+```
+
+---
+
+## Common exam questions
+
+### 1. Draw ER diagram for: "Each department has many employees. Each employee works in exactly one department. Some employees manage other employees."
+
+```text
+Department (1) ──────< Works_In >────── (N) Employee
+Employee (1) ◈ Manages ◈ (N) Employee
+```
+
+### 2. Convert M:N relationship to tables
+```text
+Student (M) ──────< Enrolls >────── (N) Course
+```
+→ Tables: `Student(RollNo PK)`, `Course(CourseID PK)`, `Enrollment(RollNo FK, CourseID FK, PK(RollNo,CourseID))`
+
+### 3. Weak entity identification
+```text
+Room (weak) identified by Building
+```
+→ `Room(BldgID FK, RoomNo, Capacity, PK(BldgID, RoomNo))`
+
+### 4. Total vs partial participation
+```text
+Student ════ Enrolls_In ════ Course
+```
+- Student **total** → every student enrolled in at least one course
+- Course **partial** → a course may have zero students
+
+### 5. Attributes on relationship
+```text
+Student ──────< Enrolls(Grade) >────── Course
+```
+→ `Enrollment(RollNo FK, CourseID FK, Grade, PK(RollNo, CourseID))`
+
+---
+
+<Callout type="warning" title="Common mistakes">
+
+- Forgetting to underline primary key attributes
+- Confusing total (double line) vs partial (single line) participation
+- Not creating a separate table for multivalued attributes
+- Forgetting that M:N relationships require a **junction table** with composite PK
+- Weak entity: not including owner's PK in the composite PK
+- Ternary relationship: not including all three foreign keys in the junction table
+
+</Callout>
+
+<Callout type="exam" title="Exam focus">
+
+- Draw ER diagrams for given scenarios (entities, attributes, relationships, cardinality, participation)
+- Identify entities, attributes (simple, composite, multivalued, derived, key)
+- Determine cardinality (1:1, 1:N, M:N) and participation (total/partial)
+- Convert ER diagram to relational schema (tables, PKs, FKs)
+- Weak entity vs strong entity
+- Recursive relationships
+- Attributes on relationships
+
+</Callout>
+
+## Practice questions
+
+<details>
+<summary>1. Draw an ER diagram for a library: Books, Members, Loans. A member can borrow many books. A book copy can be borrowed by one member at a time. Books have title, author, ISBN. Members have ID, name, email. Loans have date_borrowed, date_due, date_returned.</summary>
+
+```text
+Member (1) ──────< Borrows >────── (N) BookCopy
+Book (1) ──────< Has_Copy >────── (N) BookCopy
+```
+Attributes on Member (MemberID PK, Name, Email), Book (ISBN PK, Title, Author), BookCopy (CopyID PK, ISBN FK, Status), Loan (MemberID FK, CopyID FK, DateBorrowed, DateDue, DateReturned, PK(MemberID, CopyID, DateBorrowed))
+</details>
+
+<details>
+<summary>2. A university has Departments, Courses, and Students. Each department offers many courses. Each student enrolls in many courses. Each course is offered by exactly one department. Draw the ER diagram and show the tables.</summary>
+
+```text
+Department (1) ──────< Offers >────── (N) Course
+Student (M) ──────< Enrolls >────── (N) Course
+```
+Tables: Department(DeptID PK, Name), Course(CourseID PK, Title, Credits, DeptID FK), Student(RollNo PK, Name, Email), Enrollment(RollNo FK, CourseID FK, Grade, PK(RollNo, CourseID))
+</details>
+
+<details>
+<summary>3. What is a weak entity? Give an example and show how it maps to a table.</summary>
+
+A weak entity cannot be uniquely identified by its own attributes; it depends on an owner entity. Identified by a **partial key** + owner's PK.
+Example: `Room` (weak) identified by `Building` (strong). Partial key: `RoomNo`.
+Table: `Room(BldgID FK, RoomNo, Capacity, PK(BldgID, RoomNo))`
+</details>
+
+<details>
+<summary>4. Convert a ternary relationship "Student registers for Course in Semester" to tables.</summary>
+
+```text
+Student ◈ Registers ◈ Course ◈ In ◈ Semester
+```
+Table: `Registration(RollNo FK, CourseID FK, SemesterID FK, Grade, PK(RollNo, CourseID, SemesterID))`
+</details>
+
+<details>
+<summary>5. Explain the difference between total and partial participation with an example.</summary>
+
+**Total participation** (double line): Every entity instance must participate in the relationship. Example: `Student ═ Enrolls_In` → every student must enroll in at least one course.
+**Partial participation** (single line): Entity instance may or may not participate. Example: `Course ── Enrolls_In` → a course may have zero students enrolled.
+</details>
+
+## Check yourself
+
+- [ ] Can you draw ER diagrams with entities, attributes, relationships?
+- [ ] Do you know the symbols for simple, composite, multivalued, derived, key attributes?
+- [ ] Can you determine cardinality (1:1, 1:N, M:N) from a scenario?
+- [ ] Do you know total (double line) vs partial (single line) participation?
+- [ ] Can you convert ER to tables: strong entity, weak entity, 1:1, 1:N, M:N, ternary?
+- [ ] Can you handle multivalued attributes (separate table)?
+- [ ] Can you handle composite attributes (multiple columns)?
+- [ ] Do you know recursive relationships and weak entity mapping?

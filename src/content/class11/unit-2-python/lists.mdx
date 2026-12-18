@@ -4,10 +4,10 @@ class: 11
 unit: Unit 2 · Computational Thinking & Programming
 topic: Lists
 order: 8
-description: Creating and manipulating lists — indexing, slicing, methods, traversal, aliasing vs copying, nested lists and list comprehensions.
+description: Creating and manipulating lists - indexing, slicing, methods, traversal, aliasing vs copying, nested lists and list comprehensions.
 ---
 
-A **list** is an ordered, **mutable** collection that can store elements of any type (even mixed types and other lists). Lists are written using square brackets `[ ]` with comma-separated values. Unlike strings, a list can be changed after creation — elements can be added, removed, replaced and reordered.
+A **list** is an ordered, **mutable** collection that can store elements of any type (even mixed types and other lists). Lists are written using square brackets `[ ]` with comma-separated values. Unlike strings, a list can be changed after creation - elements can be added, removed, replaced and reordered.
 
 ## Creating lists
 
@@ -99,7 +99,7 @@ print(L)                # [10, 200, 300, 50]
 
 `len(L)`, `sum(L)`, `max(L)`, `min(L)`, `sorted(L)` (returns a **new** sorted list, original unchanged), `any(L)`, `all(L)`, `reversed(L)`, `enumerate(L)`, `zip(L1, L2)`.
 
-> **Key difference:** `L.sort()` sorts in place and returns `None`; `sorted(L)` returns a new sorted list and leaves `L` untouched. Do not write `L = L.sort()` — `L` would become `None`!
+> **Key difference:** `L.sort()` sorts in place and returns `None`; `sorted(L)` returns a new sorted list and leaves `L` untouched. Do not write `L = L.sort()` - `L` would become `None`!
 
 ## Traversing lists
 
@@ -138,7 +138,7 @@ print(a)               # [1, 2, 3, 4]  ← unchanged
 print(c)               # [1, 2, 3, 4, 5]
 ```
 
-`b = a` copies the **reference**, not the list. Use `a[:]`, `a.copy()` or `list(a)` to create a new list. For a list of lists, even `.copy()` only copies the outer list — a **deep copy** requires `copy.deepcopy(a)`.
+`b = a` copies the **reference**, not the list. Use `a[:]`, `a.copy()` or `list(a)` to create a new list. For a list of lists, even `.copy()` only copies the outer list - a **deep copy** requires `copy.deepcopy(a)`.
 
 <PredictOutput
   code={`a = [1, 2, 3]
@@ -267,12 +267,12 @@ print("Last student  :", names.pop(), marks.pop())`}
 
 <Callout type="warning" title="Common mistakes">
 
-- `L = L.sort()` makes `L` equal to `None` — `sort()` sorts in place and returns `None`. Use `L.sort()` or `L = sorted(L)`.
+- `L = L.sort()` makes `L` equal to `None` - `sort()` sorts in place and returns `None`. Use `L.sort()` or `L = sorted(L)`.
 - `b = a` does not copy a list; both names point to the same object. Use `b = a[:]` or `a.copy()`.
 - `remove(x)` removes the first occurrence by value; it does not remove by index. Use `pop(i)` or `del L[i]` for index removal.
 - `pop()` on an empty list raises `IndexError`.
 - `append([4, 5])` adds a single nested list; use `extend([4, 5])` to add elements individually.
-- Modifying a list while looping over it skips elements — iterate over a copy (`for x in L[:]`).
+- Modifying a list while looping over it skips elements - iterate over a copy (`for x in L[:]`).
 - `[0] * 3` is fine for numbers, but `[[]] * 3` creates three references to the **same** inner list. Build nested lists with a comprehension: `[[] for _ in range(3)]`.
 - Index out of range raises `IndexError`; negative index must be within `-len(L)` to `-1`.
 
@@ -298,7 +298,7 @@ L[1:4] = [200, 300]
 print(L, len(L))
 ```
 
-`[10, 200, 300, 50] 4` — the slice `[1:4]` (three elements) is replaced by two elements, shrinking the list.
+`[10, 200, 300, 50] 4` - the slice `[1:4]` (three elements) is replaced by two elements, shrinking the list.
 </details>
 
 <details>

@@ -234,7 +234,7 @@ export const PyPlayground: React.FC<PyPlaygroundProps> = ({
     setElapsed(null);
     appendOutput(
       'system',
-      '\n[Execution stopped] Python worker restarted — press Run to try again.',
+      '\n[Execution stopped] Python worker restarted - press Run to try again.',
     );
   }, [appendOutput, disposeWorker]);
 
@@ -396,7 +396,7 @@ export const PyPlayground: React.FC<PyPlaygroundProps> = ({
       {showInput && (
         <div className="border-b border-line bg-raised/50 px-4 py-3">
           <label className="mb-1.5 block text-[11px] font-medium text-muted">
-            Program input — one value per line, consumed in order by <code className="font-mono text-brand">input()</code>
+            Program input - one value per line, consumed in order by <code className="font-mono text-brand">input()</code>
           </label>
           <textarea
             value={inputValue}

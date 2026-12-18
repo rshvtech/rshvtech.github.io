@@ -87,7 +87,7 @@ export const DryRunTable: React.FC<DryRunTableProps> = ({
                         }`}
                       >
                         {isUndefined ? (
-                          <span className="italic text-faint">—</span>
+                          <span className="italic text-faint">-</span>
                         ) : typeof value === 'boolean' ? (
                           value ? (
                             'True'

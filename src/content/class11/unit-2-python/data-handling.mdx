@@ -7,7 +7,7 @@ order: 5
 description: In-depth look at Python numbers, booleans, None, type conversion, mutability, math utilities and expression evaluation.
 ---
 
-Everything a program works with is a **value** with a **type**. Python's core built-in types — numbers, booleans, `None`, strings and collections — behave differently in arithmetic, memory and function calls. This note goes deep into numeric data handling, type conversion, mutability and expression evaluation, which form the backbone of CBSE Class 11 Unit 2 and return constantly in Class 12.
+Everything a program works with is a **value** with a **type**. Python's core built-in types - numbers, booleans, `None`, strings and collections - behave differently in arithmetic, memory and function calls. This note goes deep into numeric data handling, type conversion, mutability and expression evaluation, which form the backbone of CBSE Class 11 Unit 2 and return constantly in Class 12.
 
 ## Numbers in Python
 
@@ -37,7 +37,7 @@ print(0.1 + 0.2 == 0.3) # False
 print(round(0.1 + 0.2, 2) == 0.3)  # True
 ```
 
-This is not a Python bug — it is true in almost every language. Use `round()` or the `decimal` module when exact decimal arithmetic matters (e.g., money).
+This is not a Python bug - it is true in almost every language. Use `round()` or the `decimal` module when exact decimal arithmetic matters (e.g., money).
 
 ### Complex numbers
 
@@ -197,7 +197,7 @@ L3.append(4)
 print(L)           # [1, 2, 3]  ← unchanged
 ```
 
-This difference drives the Class 12 topic *Mutable vs Immutable Arguments* — see the dedicated note.
+This difference drives the Class 12 topic *Mutable vs Immutable Arguments* - see the dedicated note.
 
 ## Expressions and evaluation
 
@@ -282,9 +282,9 @@ print(isinstance(10.0, (int, float)))  # True (tuple of types allowed)
 - `int("3.5")` raises `ValueError`; use `int(float("3.5"))` to get `3`.
 - `int(-3.9)` is `-3` (truncation), whereas `math.floor(-3.9)` is `-4`.
 - `0.1 + 0.2 == 0.3` is `False` because of floating-point representation.
-- `bool("False")` is `True` — any non-empty string is truthy.
+- `bool("False")` is `True` - any non-empty string is truthy.
 - Modifying a list through one name changes all names aliased to it; use `.copy()` or `[:]` for an independent copy.
-- `type(True)` is `bool`, but `isinstance(True, int)` is also `True` — avoid using bools as indices/numbers unless intended.
+- `type(True)` is `bool`, but `isinstance(True, int)` is also `True` - avoid using bools as indices/numbers unless intended.
 
 </Callout>
 
