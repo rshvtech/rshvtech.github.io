@@ -396,3 +396,25 @@ Both are **O(1)** amortised: `append()` and `pop()` operate at the end of the Py
 - [ ] Can you predict pop order and trace a while-stack loop?
 - [ ] Can you list five applications of stacks?
 - [ ] Can you write balanced parentheses check using a stack?
+
+
+## Common mistakes to revise
+
+-  Reversing the LIFO principle (top is where push/pop happen; last in → first out).
+-  Stack overflow (push on full fixed stack) and underflow (pop on empty) — must check `isEmpty()` before pop.
+-  Confusing stack with queue (FIFO vs LIFO).
+
+## Exam focus
+
+-  Stack operations: `push()`, `pop()`, `top()`, `isEmpty()`, `size()`; implemented via array or linked list.
+-  Fixed-size vs dynamic stack (overflow/underflow conditions).
+-  Applications: expression evaluation (e.g., checking balanced parentheses/reversing), undo, function call stack (LIFO recursion).
+
+
+## Recurring question types
+
+- `long` (1 question)
+- `output` (1 question)
+- `short` (1 question)
+- `write-code` (1 question)
+

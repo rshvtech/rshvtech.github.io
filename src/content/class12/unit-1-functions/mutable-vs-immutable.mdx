@@ -401,3 +401,23 @@ print(nums)
 - [ ] Do you know why `L += [x]` and `L = L + [x]` differ for lists?
 - [ ] Can you fix a mutable default argument?
 - [ ] Do you know the difference between shallow and deep copy?
+
+
+## Common mistakes to revise
+
+-  Believing Python passes "by value" for ints and "by reference" for lists — Python always passes a *reference*; the visible effect depends on whether the function **mutates** or **rebinds**.
+-  Confusing rebinding (`x = x + 1`, `lst = lst + [4]`) with mutation (`x.append(...)`, `lst += [...]`): `+=` mutates lists in place but rebinds immutables (int/str/tuple).
+-  Mutable default arguments (`def f(x, L=[])`), shared state between calls; and expecting the caller's variable to change when only the parameter was reassigned.
+
+## Exam focus
+
+-  Predict outputs where a list/dict is mutated vs rebound inside a function (near-guaranteed board question).
+-  Immutable types (int, float, str, tuple, bool) never affect the caller; `swap(a, b)` trap leaves caller's variables unchanged.
+-  Shallow vs deep copy; fix mutable defaults with `None`.
+
+
+## Recurring question types
+
+- `output` (1 question)
+- `short` (1 question)
+

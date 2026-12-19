@@ -363,3 +363,21 @@ GRANT 'data_analyst' TO 'analyst'@'localhost';
 - [ ] Do you understand the difference between ROLLBACK and ROLLBACK TO SAVEPOINT?
 - [ ] Can you explain why DDL statements auto-commit?
 - [ ] Do you know how to create users and roles in MySQL?
+
+## Common mistakes to revise
+
+-  Using `ROLLBACK` after a DDL statement (`CREATE`, `DROP`, `ALTER`) — DDL auto-commits, so rollback does nothing.
+-  Forgetting `COMMIT` after a DML — changes are lost on disconnect (unless auto-commit is on).
+-  Privilege mistakes: granting `ALL PRIVILEGES` to application users (violates least privilege); `REVOKE GRANT OPTION` doesn't remove base privileges.
+
+## Exam focus
+
+-  TCL: `COMMIT`, `ROLLBACK`, `SAVEPOINT`, `ROLLBACK TO SAVEPOINT`; ACID properties.
+-  DCL: `GRANT` (with `WITH GRANT OPTION`) and `REVOKE`; privileges (`SELECT`, `INSERT`, `UPDATE`, `DELETE`, `ALL PRIVILEGES`).
+-  Implicit commit by DDL; difference between `ROLLBACK` and `ROLLBACK TO SAVEPOINT`.
+
+
+## Recurring question types
+
+- `sql` (7 questions)
+

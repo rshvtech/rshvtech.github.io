@@ -500,3 +500,23 @@ conn.close()
 - [ ] Do you know the placeholder difference (`%s` vs `?`) and why SQL injection is dangerous?
 - [ ] Can you predict outputs of cursor fetch sequences?
 - [ ] Do you close connections safely with `try`/`except`/`finally`?
+
+
+## Common mistakes to revise
+
+-  Forgetting the DB-API cursor: `cursor.execute()` needed before `fetch*()`/`fetchone()` results.
+-  Forgetting `connection.commit()` after INSERT/UPDATE/DELETE (changes not saved).
+-  Assuming `sqlite3.connect()` creates a file vs in-memory DB (`:memory:`).
+
+## Exam focus
+
+-  Python `sqlite3` module: `connect()`, `cursor()`, `execute()`, `commit()`, `close()`; SQLite is file-based or `:memory:`.
+-  SQL through Python: create table, insert, select (fetchone/fetchall/fetchmany), update, delete.
+-  DB-API 2.0 pattern: connection → cursor → execute → fetch results → commit.
+
+
+## Recurring question types
+
+- `output` (1 question)
+- `short` (1 question)
+

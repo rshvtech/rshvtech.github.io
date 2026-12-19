@@ -468,3 +468,24 @@ print("Lines starting with A/a:", count)
 - [ ] Have you memorised the five standard board file programs?
 - [ ] Can you predict pointer positions with tell()/seek()?
 - [ ] Do you know why `with open(...)` is preferred?
+
+
+## Common mistakes to revise
+
+-  Using mode "w" when you want to preserve/append data ("w" truncates/overwrites).
+-  Forgetting to close the file or not using `with` (file left open).
+-  Reading whole file with `read()` when only line-by-line access is needed; mishandling newline characters.
+
+## Exam focus
+
+-  Modes: "r" (default), "w" (create/overwrite), "a" (append), "r+" (read+write).
+-  `with open(...) as f:` auto-closes; file object properties: `f.name`, `f.mode`, `f.closed`.
+-  Reading methods: `read()`, `readline()`, `readlines()`; writing: `write()`, `writelines()`; `tell()`, `seek()`.
+
+
+## Recurring question types
+
+- `short` (3 questions)
+- `output` (1 question)
+- `write-code` (1 question)
+

@@ -421,3 +421,23 @@ except ValueError as e:
 - [ ] Can you write input validation with a retry loop?
 - [ ] Do you know why bare `except:` is discouraged?
 - [ ] Can you predict outputs where `finally` interacts with `return`?
+
+
+## Common mistakes to revise
+
+-  Catching all exceptions with bare `except:` (masks the real error; exam trick question).
+-  Believing `finally` runs only when no error occurs (it runs **always**, even on exception).
+-  Confusing syntax/compile-time **Error** (e.g., SyntaxError) with runtime **Exception** (e.g., ZeroDivisionError, FileNotFoundError).
+
+## Exam focus
+
+-  try / except / else / finally roles; `else` runs only if no exception in try.
+-  `raise` to trigger a custom/built-in exception; `except (A, B):` for multiple types; `except Exception as e:` for catch-all.
+-  Common exceptions: ZeroDivisionError, ValueError, TypeError, IndexError, FileNotFoundError.
+
+
+## Recurring question types
+
+- `short` (2 questions)
+- `output` (1 question)
+

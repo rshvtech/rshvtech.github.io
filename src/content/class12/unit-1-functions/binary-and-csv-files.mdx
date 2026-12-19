@@ -455,3 +455,22 @@ The `csv` module understands quoting rules: a field containing commas or quotes 
 - [ ] Do you know `csv.reader`, `DictReader`, `csv.writer` and `DictWriter`?
 - [ ] Do you remember to open CSV with `newline=""` and convert numeric strings?
 - [ ] Can you compare text, binary and CSV files?
+
+
+## Common mistakes to revise
+
+-  Treating a file opened in "r" mode as able to write/read binary data (writing `str` to a binary file raises `TypeError`).
+-  Not closing files / relying on `close()` when using manual `open()` (resource leak); forgetting `with` for automatic closing.
+-  For CSV: reading/writing with `open()` + `write()` instead of the `csv` module (`csv.reader`/`csv.writer`), so commas/quotes/newlines in data break the file.
+
+## Exam focus
+
+-  Binary mode "rb" / "wb" / "ab"; binary data needs `bytes`, not `str`.
+-  `open()` default mode is "r" (read); "w" creates or overwrites existing files; "a" appends.
+-  CSV is comma-separated; `csv.reader()`/`csv.writer()` handle quoting; files can also be read as `.csv` via file handling.
+
+
+## Recurring question types
+
+- `short` (2 questions)
+

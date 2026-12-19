@@ -399,3 +399,22 @@ The `for` loop first calls `iter(list)` to obtain an iterator. Then on each iter
 - [ ] Can you convert list comprehensions to generator expressions?
 - [ ] Can you predict outputs involving `yield`, `next()` and exhaustion?
 - [ ] Can you write even numbers, Fibonacci and countdown generators?
+
+
+## Common mistakes to revise
+
+-  Calling a generator function returns a *generator object*, not a value — the body doesn't run until the first `next()` or `for`.
+-  Generators are single-use: after exhaustion, a second `list(g)` gives `[]` (iterators are also exhausted after one pass).
+-  Confusing `return` with `yield`: `return` only ends the generator (its value becomes `StopIteration.value`); `yield` emits a value and pauses/resumes execution.
+
+## Exam focus
+
+-  Iterable vs iterator; `iter()`, `next()`, `StopIteration`, and `next(it, default)`.
+-  Write generators: even numbers, multiples, Fibonacci, countdown, squares; use `yield` vs `return`.
+-  Generator expressions vs list comprehensions; laziness/memory efficiency (e.g., `sum(x*x for x in range(10**7))`).
+
+
+## Recurring question types
+
+No recurring question types found for this topic in the PYQ data.
+

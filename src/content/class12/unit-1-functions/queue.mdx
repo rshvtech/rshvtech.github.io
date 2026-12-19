@@ -393,3 +393,22 @@ Real life: people waiting at a ticket counter; vehicles queued at a toll plaza. 
 - [ ] Can you explain circular queue full/empty conditions?
 - [ ] Can you list at least five applications of queues?
 - [ ] Can you predict outputs where stack and queue operations are mixed?
+
+
+## Common mistakes to revise
+
+-  Using `pop()` to dequeue — that removes from the *rear*; use `pop(0)` or `deque.popleft()`.
+-  Forgetting underflow check before dequeue/peek; peeking with `q[-1]` instead of `q[0]`.
+-  Circular queues: confusing full/empty conditions (check empty first), and the wrap/reset case when the last element is removed (`front == rear`).
+
+## Exam focus
+
+-  FIFO principle; enqueue (rear), dequeue/peek (front) using list or `deque`.
+-  Underflow/overflow; stack vs queue vs deque differences.
+-  Applications: CPU scheduling, print spooling, BFS, buffers.
+
+
+## Recurring question types
+
+- `output` (1 question)
+

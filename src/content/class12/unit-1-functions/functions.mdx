@@ -499,3 +499,24 @@ Default values are evaluated once when the function is defined, not on each call
 - [ ] Can you write factorial, Fibonacci, sum-of-digits and GCD recursively?
 - [ ] Do you know why mutable defaults are dangerous?
 - [ ] Can you use lambda functions with `sorted()` and `map()`/`filter()`?
+
+
+## Common mistakes to revise
+
+-  Not returning a value (function without `return` returns `None`); using `return` with multiple values but unpacking wrong.
+-  Passing immutable vs mutable arguments: reassigning parameter inside function doesn't change the caller (pass-by-value semantics for ints/strings).
+-  Forgetting that a function defined inside another function is an inner function; recursion depth errors.
+
+## Exam focus
+
+-  `def name(params):` with optional `return value`; default arguments; keyword arguments (order-independent).
+-  `*args` (tuple of extra positional args) and `**kwargs` (dict of keyword args).
+-  Functions are first-class objects (can be passed as arguments); `return` can send multiple values (packed as a tuple).
+
+
+## Recurring question types
+
+- `output` (3 questions)
+- `write-code` (2 questions)
+- `short` (1 question)
+
