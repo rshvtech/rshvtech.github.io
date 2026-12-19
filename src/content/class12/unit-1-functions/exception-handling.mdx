@@ -441,3 +441,69 @@ except ValueError as e:
 - `short` (2 questions)
 - `output` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Exception Handling
+## Error Types
+### Syntax Errors
+- Detected at parse time
+- Cannot be caught
+- IndentationError, SyntaxError
+### Exceptions (Runtime Errors)
+- Detected during execution
+- Can be caught and handled
+- Inherit from BaseException
+## Exception Hierarchy
+BaseException
+- KeyboardInterrupt
+- SystemExit
+- Exception
+  - ArithmeticError (ZeroDivisionError, OverflowError)
+  - LookupError (IndexError, KeyError)
+  - ValueError
+  - TypeError
+  - FileNotFoundError
+  - IOError (OSError)
+  - NameError
+  - ...
+## try-except Block
+try:
+    risky_code()
+except SpecificError:
+    handle_it()
+except (Error1, Error2):
+    handle_either()
+except Exception as e:
+    handle_any(e)
+else:
+    no_exception()
+finally:
+    always_runs()
+## Raising Exceptions
+- raise ValueError("message")
+- raise (re-raise in except)
+- raise NewError from original (chaining)
+## Custom Exceptions
+class MyError(Exception):
+    def __init__(self, msg, code):
+        super().__init__(msg)
+        self.code = code
+## Common Built-in Exceptions
+- ZeroDivisionError: divide by zero
+- ValueError: right type, wrong value
+- TypeError: wrong type
+- IndexError: sequence index out of range
+- KeyError: dict key not found
+- FileNotFoundError: file doesn't exist
+- AttributeError: attribute missing
+- ImportError: module import failed
+## Debugging Strategies
+- Read traceback (bottom = cause)
+- Use print() or logging
+- IDE debugger (breakpoints)
+- Assertions: assert condition, msg
+- pdb module for interactive debugging
+```

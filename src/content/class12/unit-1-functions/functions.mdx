@@ -520,3 +520,60 @@ Default values are evaluated once when the function is defined, not on each call
 - `write-code` (2 questions)
 - `short` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Functions in Python
+## Definition
+def name(parameters):
+    """docstring"""
+    body
+    return value  # optional
+## Parameters
+### Positional
+- def f(a, b):
+- Order matters
+### Default
+- def f(a, b=10):
+- Must come after non-default
+- Evaluated ONCE at definition time!
+### Keyword
+- f(b=5, a=1): order independent
+- After positional args
+### Variable-Length
+- *args: tuple of extra positional
+- **kwargs: dict of extra keyword
+- Order: positional, *args, keyword, **kwargs
+def f(a, b=2, *args, **kwargs):
+## Return
+- return to None
+- return x to single value
+- return x, y to tuple (multiple values)
+- Early exit
+## Scope (LEGB Rule)
+- Local: inside function
+- Enclosing: nested function
+- Global: module level
+- Built-in: builtins module
+- global x: modify global
+- nonlocal x: modify enclosing
+## Advanced
+### Lambda (Anonymous)
+- lambda x, y: x + y
+- Single expression only
+- Used with map, filter, sorted
+### Recursion
+- Function calls itself
+- Base case required
+- sys.setrecursionlimit()
+### Decorators
+- @decorator syntax
+- Higher-order functions
+### Docstrings
+- """Description"""
+- help(func) or func.__doc__
+### Type Hints (3.5+)
+- def f(x: int) -> str:
+```

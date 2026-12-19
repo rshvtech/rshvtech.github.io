@@ -308,3 +308,55 @@ A module is a single Python file containing functions, classes and variables (e.
 
 No recurring question types found for this topic in the PYQ data.
 
+
+
+## Mind map
+
+```markmap
+# Modules & Libraries
+## Import Forms
+- import module
+- from module import name
+- from module import name as alias
+- from module import * (avoid)
+- import module as alias
+## Module Search Path
+- sys.path list of directories
+- Current directory first
+- PYTHONPATH environment variable
+- Site-packages for installed packages
+## Built-in Modules
+- math: mathematical functions
+- random: pseudo-random numbers
+- statistics: mean, median, stdev
+- string: string constants, templates
+- os: OS interface (paths, env, processes)
+- sys: interpreter variables
+- datetime: dates and times
+- json: JSON encoding/decoding
+- csv: CSV file handling
+- re: regular expressions
+## Creating Modules
+- Save as .py file
+- Name = filename (without .py)
+- __name__ == '__main__' for script detection
+- __all__ controls import *
+## Packages
+- Directory with __init__.py
+- Namespace packages (no __init__.py in 3.3+)
+- Submodules: package.module
+- Relative imports: from . import module
+## Third-Party Libraries
+- Install with pip install package
+- Popular:
+  - NumPy: arrays, math
+  - Pandas: data analysis
+  - Matplotlib: plotting
+  - Requests: HTTP
+  - Django/Flask: web frameworks
+- Virtual environments: venv
+## Standard Library Structure
+- 300+ modules
+- help('modules') lists all
+- Documentation: docs.python.org/library
+```

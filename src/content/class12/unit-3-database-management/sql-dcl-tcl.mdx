@@ -381,3 +381,59 @@ GRANT 'data_analyst' TO 'analyst'@'localhost';
 
 - `sql` (7 questions)
 
+
+
+## Mind map
+
+```markmap
+# SQL - DCL & TCL
+## DCL (Data Control Language)
+### GRANT
+GRANT privilege ON object TO user [WITH GRANT OPTION];
+- Privileges: SELECT, INSERT, UPDATE, DELETE, ALL PRIVILEGES
+- WITH GRANT OPTION: user can grant to others
+- On: TABLE, VIEW, SEQUENCE, PROCEDURE
+### REVOKE
+REVOKE privilege ON object FROM user [CASCADE];
+- CASCADE: revoke from users granted by this user
+- Revoking GRANT OPTION doesn't remove base privileges
+## TCL (Transaction Control Language)
+### COMMIT
+- Makes changes permanent
+- Ends transaction
+- Releases locks
+### ROLLBACK
+- Undoes changes since last COMMIT
+- ROLLBACK TO SAVEPOINT name: partial undo
+### SAVEPOINT
+SAVEPOINT sp1;
+-- some changes
+ROLLBACK TO sp1;  -- undo to sp1
+- Multiple savepoints per transaction
+## ACID Properties
+| Property | Description |
+|----------|-------------|
+| Atomicity | All or nothing |
+| Consistency | Valid state to valid state |
+| Isolation | Concurrent txns isolated |
+| Durability | Committed = permanent |
+## Isolation Levels
+1. Read Uncommitted: dirty reads allowed
+2. Read Committed: no dirty reads (default)
+3. Repeatable Read: no dirty/non-repeatable reads
+4. Serializable: full isolation (locking)
+## Implicit Commits
+- DDL (CREATE, ALTER, DROP) to implicit COMMIT
+- DCL (GRANT, REVOKE) to implicit COMMIT
+- Cannot ROLLBACK after DDL!
+## Locking
+- Shared (S): read lock, compatible
+- Exclusive (X): write lock, exclusive
+- Deadlock: circular wait to detection/timeout
+## Best Practices
+- Keep transactions short
+- Use appropriate isolation level
+- Always COMMIT/ROLLBACK explicitly
+- Use SAVEPOINT for complex txns
+- Avoid DDL in transactions
+```

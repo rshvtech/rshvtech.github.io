@@ -418,3 +418,59 @@ The `for` loop first calls `iter(list)` to obtain an iterator. Then on each iter
 
 No recurring question types found for this topic in the PYQ data.
 
+
+
+## Mind map
+
+```markmap
+# Generators & Iterators
+## Iterable vs Iterator
+### Iterable
+- Implements __iter__() to returns iterator
+- Can be used in for loops
+- Examples: list, tuple, str, dict, set, range
+### Iterator
+- Implements __iter__() (returns self)
+- Implements __next__() to next item or raises StopIteration
+- Single-use, stateful
+iterable = [1, 2, 3]
+iterator = iter(iterable)
+next(iterator)  # 1
+next(iterator)  # 2
+## Generator Functions
+- Use yield instead of return
+- Returns generator object (iterator)
+- Body executes lazily (on next())
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+## Generator Expressions
+- Like list comp but with () not []
+- Lazy evaluation, memory efficient
+gen = (x*x for x in range(1000000))
+sum(gen)  # computes on demand
+## yield vs return
+- yield: pauses, saves state, returns value
+- return: exits, raises StopIteration
+- return value in generator: StopIteration.value = value
+## Key Properties
+- Lazy: computes on demand
+- Single-use: exhausted after one iteration
+- Memory efficient: one item at a time
+- Infinite sequences possible
+## Common Patterns
+# Infinite
+def count(): n=0; while True: yield n; n+=1
+# Fibonacci
+def fib(): a,b=0,1; while True: yield a; a,b=b,a+b
+# Pipeline
+def even(nums): yield from (x for x in nums if x%2==0)
+# next() with default
+next(iterator, 'default')
+## itertools Module
+- count, cycle, repeat
+- chain, compress, islice
+- permutations, combinations
+- groupby, accumulate
+```

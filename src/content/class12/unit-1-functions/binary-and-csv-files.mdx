@@ -474,3 +474,57 @@ The `csv` module understands quoting rules: a field containing commas or quotes 
 
 - `short` (2 questions)
 
+
+
+## Mind map
+
+```markmap
+# Binary Files & CSV Files
+## Binary Files
+- Store raw bytes (not text)
+- Use b mode: rb, wb, ab, rb+
+- No encoding/decoding
+- For: images, audio, serialized objects
+## pickle Module
+- Python object serialization
+- pickle.dump(obj, file): write
+- pickle.load(file): read
+- pickle.dumps(obj): bytes
+- pickle.loads(bytes): object
+- Protocol versions (0-5, higher = faster/smaller)
+- Security: NEVER unpickle untrusted data!
+## CSV Files
+- Comma-Separated Values
+- Plain text, tabular data
+- Standard format for data exchange
+## csv Module
+### Reading
+import csv
+with open('data.csv', 'r') as f:
+    reader = csv.reader(f)
+    for row in reader:
+        print(row)  # list of strings
+### DictReader
+reader = csv.DictReader(f)
+for row in reader:
+    print(row['column_name'])
+### Writing
+with open('out.csv', 'w', newline='') as f:
+    writer = csv.writer(f)
+    writer.writerow(['Name', 'Age'])
+    writer.writerows(data_rows)
+### DictWriter
+writer = csv.DictWriter(f, fieldnames=['Name', 'Age'])
+writer.writeheader()
+writer.writerows(dict_rows)
+## CSV Parameters
+- delimiter: separator (default ',')
+- quotechar: quote character (default '"')
+- quoting: QUOTE_MINIMAL, ALL, NONNUMERIC, NONE
+- newline='': prevent blank lines on Windows
+## Common Operations
+- Search: iterate rows, match column
+- Update: read all, modify, rewrite
+- Filter: write subset to new file
+- Merge: combine multiple CSVs
+```

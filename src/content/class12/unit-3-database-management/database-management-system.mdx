@@ -221,3 +221,64 @@ Cartesian product degree = 2 + 3 = **5 attributes**; cardinality = 3 × 4 = **12
 - `long` (1 question)
 - `short` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Database Management System
+## DBMS vs Database
+- Database: organized collection of data
+- DBMS: software to manage database
+- Examples: MySQL, PostgreSQL, Oracle, SQLite
+## Data Models
+### File System (Traditional)
+- Data redundancy, inconsistency
+- Difficult access, isolation
+- Integrity, atomicity issues
+### Relational Model (Codd, 1970)
+- Data in tables (relations)
+- Rows = tuples, Columns = attributes
+- Keys, constraints, relationships
+## Relational Concepts
+### Keys
+- Super Key: uniquely identifies tuple
+- Candidate Key: minimal super key
+- Primary Key: chosen candidate key
+- Alternate Key: other candidate keys
+- Foreign Key: references PK of another table
+- Composite Key: multiple attributes
+### Integrity Constraints
+- Entity: PK != NULL, unique
+- Referential: FK matches PK or NULL
+- Domain: valid values per attribute
+- User-defined: custom rules
+## Normalization
+- Reduce redundancy, avoid anomalies
+### Forms
+- 1NF: Atomic values, no repeating groups
+- 2NF: 1NF + no partial dependency
+- 3NF: 2NF + no transitive dependency
+- BCNF: Stronger 3NF (every determinant is candidate key)
+### Anomalies
+- Insertion, Deletion, Update
+## ACID Properties
+- Atomicity: all or nothing
+- Consistency: valid state transitions
+- Isolation: concurrent txns don't interfere
+- Durability: committed changes persist
+## SQL Categories
+- DDL: CREATE, ALTER, DROP, TRUNCATE
+- DML: SELECT, INSERT, UPDATE, DELETE
+- DQL: SELECT (sometimes separate)
+- DCL: GRANT, REVOKE
+- TCL: COMMIT, ROLLBACK, SAVEPOINT
+## Indexing
+- B-Tree / B+ Tree
+- Faster SELECT, slower INSERT/UPDATE
+- Primary key auto-indexed
+## Transactions
+- BEGIN / COMMIT / ROLLBACK
+- Savepoints for partial rollback
+- Concurrency: Locks, MVCC
+```

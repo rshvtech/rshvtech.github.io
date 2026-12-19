@@ -563,3 +563,62 @@ ORDER BY marks DESC;
 
 - `sql` (7 questions)
 
+
+
+## Mind map
+
+```markmap
+# Structured Query Language (SQL)
+## DDL (Data Definition)
+CREATE TABLE Students (
+    RollNo INT PRIMARY KEY,
+    Name VARCHAR(50) NOT NULL,
+    Age INT CHECK (Age > 0),
+    Dept VARCHAR(20)
+);
+ALTER TABLE Students ADD Email VARCHAR(50);
+DROP TABLE Students;
+## DML (Data Manipulation)
+INSERT INTO Students VALUES (1, 'Amit', 18, 'CS');
+UPDATE Students SET Age=19 WHERE RollNo=1;
+DELETE FROM Students WHERE RollNo=1;
+## DQL (Data Query)
+### Basic SELECT
+SELECT Name, Age FROM Students;
+SELECT * FROM Students WHERE Dept='CS';
+SELECT DISTINCT Dept FROM Students;
+### Filtering
+WHERE Age > 18 AND Dept='CS'
+WHERE Name LIKE 'A%'          -- starts with A
+WHERE Age BETWEEN 17 AND 20
+WHERE Dept IN ('CS', 'IT')
+WHERE Email IS NULL
+### Sorting & Limiting
+ORDER BY Age DESC, Name ASC
+LIMIT 10 OFFSET 5
+### Aggregation
+COUNT(*), SUM(Price), AVG(Price), MAX, MIN
+GROUP BY Dept
+HAVING COUNT(*) > 5
+### Joins
+- INNER: matching rows only
+- LEFT: all left + matching right
+- RIGHT: all right + matching left
+- FULL: all rows from both
+- SELF: table joined with itself
+### Subqueries
+SELECT * FROM Students
+WHERE Age > (SELECT AVG(Age) FROM Students)
+## Constraints
+- PRIMARY KEY, FOREIGN KEY
+- NOT NULL, UNIQUE, CHECK
+- DEFAULT, AUTO_INCREMENT
+## DCL (Data Control)
+GRANT SELECT ON Students TO user1;
+REVOKE INSERT ON Students FROM user1;
+## TCL (Transaction Control)
+COMMIT;
+ROLLBACK;
+SAVEPOINT sp1;
+ROLLBACK TO sp1;
+```

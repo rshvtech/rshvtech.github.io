@@ -1,0 +1,39 @@
+---
+interface Props {
+  content: string;
+  height?: string;
+}
+const { content, height = '400px' } = Astro.props;
+const id = `mm-${crypto.randomUUID().slice(0,8)}`;
+---
+
+<div id={id} class="markmap-wrap" style="height: {height};" />
+
+<script is:inline>
+  import Markmap from 'markmap-view';
+  import { Transformer } from 'markmap-lib';
+
+  const container = document.getElementById('{id}');
+  if (container) {
+    const transformer = new Transformer();
+    const { root } = transformer.transform(`{content.replace(/`/g, '\\`').replace(/\$/g, '\\$')}`);
+    const mm = Markmap.create(container, null, root);
+    // Store for potential resize
+    (window as any).__markmapInstances = (window as any).__markmapInstances || [];
+    (window as any).__markmapInstances.push(mm);
+  }
+</script>
+
+<style>
+  .markmap-wrap {
+    width: 100%;
+    border-radius: 12px;
+    background: var(--c-surface, #fff);
+    border: 1px solid var(--c-line, #e5e7eb);
+    overflow: hidden;
+  }
+  .markmap-wrap svg {
+    width: 100% !important;
+    height: 100% !important;
+  }
+</style>

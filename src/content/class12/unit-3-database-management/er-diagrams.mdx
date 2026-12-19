@@ -520,3 +520,66 @@ Table: `Registration(RollNo FK, CourseID FK, SemesterID FK, Grade, PK(RollNo, Co
 
 No recurring question types found for this topic in the PYQ data.
 
+
+
+## Mind map
+
+```markmap
+# Entity-Relationship Diagrams
+## Components
+### Entity
+- Rectangle: strong entity
+- Double rectangle: weak entity
+- Attributes in ovals
+### Attribute
+- Simple, Composite, Multivalued, Derived
+- Key attribute: underlined
+- Partial key (weak): dashed underline
+### Relationship
+- Diamond: relationship
+- Lines connect entities
+- Degree: unary, binary, ternary
+## Cardinality
+| Notation | Meaning |
+|----------|---------|
+| 1:1 | One to One |
+| 1:N | One to Many |
+| M:N | Many to Many |
+### Notation Styles
+- Chen: 1, M, N on lines
+- Crow's Foot: |, <, > symbols
+## Participation
+- Total (double line): every entity participates
+- Partial (single line): optional participation
+## Weak Entities
+- No primary key of own
+- Identified by owner entity + partial key
+- Double rectangle, double diamond (identifying relationship)
+- Must have total participation in identifying relationship
+## M:N Relationships
+- Requires junction/associative table
+- Table has FK to both entities
+- Composite PK = (FK1, FK2)
+- Can have attributes on relationship
+## Recursive Relationship
+- Entity relates to itself
+- Example: Employee to Manager (Employee)
+- Role names needed
+## Attributes on Relationships
+- Properties of the relationship itself
+- Example: Enrollment date on Student-Course
+- Become columns in junction table
+## ER to Relational Mapping
+1. Strong entity to Table (PK = key attr)
+2. Weak entity to Table (PK = owner PK + partial key)
+3. 1:1 to FK in either table (prefer total side)
+4. 1:N to FK on N-side
+5. M:N to Junction table (FK1, FK2 as PK)
+6. Multivalued attr to Separate table
+7. Composite attr to Split into components
+## Diagram Best Practices
+- Clear naming, consistent notation
+- Show cardinality & participation
+- Identify all keys
+- Normalize to 3NF/BCNF
+```

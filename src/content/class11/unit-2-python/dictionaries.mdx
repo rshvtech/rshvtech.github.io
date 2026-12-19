@@ -355,3 +355,58 @@ A list is an ordered sequence accessed by numeric index and stores only values. 
 - `output` (1 question)
 - `short` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Dictionaries
+## Creation
+- {} empty dict
+- {'key': value, ...}
+- dict(key=value, ...) keyword args
+- dict([(k,v), ...]) from pairs
+- dict.fromkeys(keys, value) all same value
+## Properties
+- Key-value mapping
+- Keys: unique, immutable (hashable)
+- Values: any type, mutable
+- Ordered (Python 3.7+)
+- Mutable
+## Access
+- d[key]: raises KeyError if missing
+- d.get(key): returns None if missing
+- d.get(key, default): custom default
+- d.setdefault(key, default): set if missing
+## Methods
+### Modification
+- d[key] = value: add/update
+- d.update({...}): merge
+- d.pop(key): remove & return value
+- d.popitem(): remove & return last item
+- del d[key]: delete
+- d.clear(): remove all
+### Views
+- d.keys(): key view
+- d.values(): value view
+- d.items(): (key, value) view
+- Dynamic (reflect changes)
+### Query
+- key in d: membership (keys only)
+- len(d): count
+## Iteration
+- for k in d: to keys
+- for k, v in d.items(): to pairs
+- for v in d.values(): to values
+## Dictionary Comprehension
+- {k: v for k, v in iterable}
+- {x: x**2 for x in range(5)}
+- Filter: {k: v for k, v in d.items() if v > 10}
+## Nested Dictionaries
+- {'a': {'x': 1}, 'b': {'y': 2}}
+- Access: d['a']['x']
+## Common Patterns
+- Frequency counting: d[word] = d.get(word, 0) + 1
+- Grouping: defaultdict(list)
+- Inverting: {v: k for k, v in d.items()}
+```

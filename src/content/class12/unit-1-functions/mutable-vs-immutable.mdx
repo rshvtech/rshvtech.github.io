@@ -421,3 +421,58 @@ print(nums)
 - `output` (1 question)
 - `short` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Mutable vs Immutable Arguments
+## Core Concept
+- Python: Call by Object Reference
+- Parameter receives reference to same object
+- Effect depends on mutation vs rebinding
+## Immutable Objects
+- int, float, str, tuple, bool, frozenset
+- Cannot be changed in place
+- Operations create NEW objects
+def f(x):
+    x = x + 1  # rebinds local x
+a = 5
+f(a)  # a unchanged (still 5)
+## Mutable Objects
+- list, dict, set, bytearray, custom classes
+- Can be modified in place
+- Methods mutate: append, extend, update
+def f(L):
+    L.append(99)  # mutates original
+a = [1, 2]
+f(a)  # a is now [1, 2, 99]
+## Rebinding vs Mutation
+| Operation | Immutable | Mutable |
+|-----------|-----------|---------|
+| x = x + 1 | Rebinding (new) | Rebinding (new) |
+| x += 1 | Rebinding (new) | Mutation (in-place) |
+| L.append() | N/A | Mutation |
+| L = L + [x] | Rebinding | Rebinding |
+## Classic Traps
+### Trap 1: Mutable Default Argument
+def f(x, L=[]):  # DANGER!
+    L.append(x)
+    return L
+f(1)  # [1]
+f(2)  # [1, 2] - same list!
+Fix: def f(x, L=None): L = [] if L is None else L
+### Trap 2: Swap Function
+def swap(a, b):
+    a, b = b, a  # only local!
+x, y = 1, 2
+swap(x, y)  # x,y unchanged
+### Trap 3: Loop Variable Capture
+funcs = [lambda: i for i in range(3)]
+# all return 2 (final value of i)
+Fix: lambda i=i: i or use functools.partial
+## Shallow vs Deep Copy
+- copy.copy(): shallow (1 level)
+- copy.deepcopy(): recursive
+- Affects nested mutable objects
+```

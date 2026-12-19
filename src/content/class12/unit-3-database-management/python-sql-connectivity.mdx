@@ -520,3 +520,58 @@ conn.close()
 - `output` (1 question)
 - `short` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Python-SQL Connectivity
+## DB-API 2.0 (PEP 249)
+- Standard interface for DB access
+- Modules: sqlite3, mysql.connector, psycopg2, etc.
+## sqlite3 (Built-in)
+import sqlite3
+conn = sqlite3.connect('school.db')  # or ':memory:'
+cur = conn.cursor()
+cur.execute('CREATE TABLE t (id INT, name TEXT)')
+cur.execute('INSERT INTO t VALUES (?, ?)', (1, 'Amit'))
+conn.commit()
+cur.execute('SELECT * FROM t')
+rows = cur.fetchall()  # or fetchone(), fetchmany(n)
+conn.close()
+## Connection
+- connect(dsn, ...): returns Connection
+- Parameters: host, user, password, database, port
+## Cursor
+- conn.cursor(): returns Cursor
+- execute(sql, params): run query
+- executemany(sql, seq_params): batch
+- fetchone(), fetchall(), fetchmany(n)
+- rowcount, description
+## Transactions
+- Auto-commit OFF by default (usually)
+- conn.commit(): save changes
+- conn.rollback(): undo changes
+- Context manager: with conn: auto-commits/rollbacks
+## Parameterized Queries (Security!)
+# GOOD: parameters
+cur.execute('SELECT * FROM t WHERE name = ?', (name,))
+# BAD: string formatting (SQL Injection!)
+cur.execute(f'SELECT * FROM t WHERE name = {name}')
+## Common Patterns
+# Query
+for row in cur.execute('SELECT * FROM t'):
+    print(row)
+# Insert many
+data = [(1,'A'), (2,'B')]
+cur.executemany('INSERT INTO t VALUES (?,?)', data)
+# Dict-like rows
+conn.row_factory = sqlite3.Row
+cur.execute('SELECT * FROM t')
+for row in cur:
+    print(row['name'])  # access by column name
+## Error Handling
+- sqlite3.Error base exception
+- IntegrityError, OperationalError, etc.
+- Use try-except with rollback
+```

@@ -349,3 +349,52 @@ Because floats are stored in binary floating-point (IEEE 754) and 0.1, 0.2 and 0
 
 No recurring question types found for this topic in the PYQ data.
 
+
+
+## Mind map
+
+```markmap
+# Data Handling: Numbers, Types & Conversions
+## Python Numbers
+### int
+- Unlimited precision
+- Binary, Octal (0o), Hex (0x)
+### float
+- IEEE 754 double precision
+- Scientific notation: 1.5e3
+### complex
+- a + bj (j = sqrt(-1))
+- Real & imaginary parts
+### bool
+- True (1), False (0)
+- Subclass of int
+## Other Types
+- str: Unicode text
+- list: Ordered, mutable
+- tuple: Ordered, immutable
+- set: Unordered, unique
+- dict: Key-value mapping
+- None: Null value
+## Mutability
+- Immutable: int, float, str, tuple, bool, frozenset
+- Mutable: list, dict, set, bytearray
+- Affects function arguments
+## Type Conversion
+### Implicit (Coercion)
+- int + float to float
+- bool + int to int
+### Explicit (Casting)
+- int(), float(), str(), bool()
+- complex(), list(), tuple(), set(), dict()
+- May lose precision or raise errors
+## Truthy / Falsy
+- Falsy: 0, 0.0, '', [], (), {}, set(), None, False
+- Truthy: everything else
+## math Module
+- ceil, floor, sqrt, pow, pi, e
+- gcd, lcm, factorial, log
+## Expression Evaluation
+- Operator precedence
+- Short-circuit evaluation
+- Ternary: x if cond else y
+```

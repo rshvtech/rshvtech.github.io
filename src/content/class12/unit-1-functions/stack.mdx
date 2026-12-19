@@ -418,3 +418,60 @@ Both are **O(1)** amortised: `append()` and `pop()` operate at the end of the Py
 - `short` (1 question)
 - `write-code` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Stack Data Structure
+## Concept
+- LIFO: Last In, First Out
+- Top = insertion/deletion end
+- Analogy: stack of plates, browser back button
+## Operations
+| Operation | Description | Time |
+|-----------|-------------|------|
+| push(item) | Add to top | O(1) |
+| pop() | Remove & return top | O(1) |
+| peek() / top() | View top (no remove) | O(1) |
+| is_empty() | Check if empty | O(1) |
+| size() | Number of elements | O(1) |
+## Implementations
+### List-based (Python)
+stack = []
+stack.append(x)  # push
+stack.pop()      # pop
+stack[-1]        # peek
+len(stack) == 0  # is_empty
+### Fixed-size Array
+- Pre-allocated capacity
+- top index (-1 = empty)
+- Overflow: push on full
+- Underflow: pop on empty
+### Linked List
+- Head = top
+- Dynamic size
+- No overflow (until memory)
+## Error Conditions
+- Overflow: push on full fixed stack
+- Underflow: pop/peek on empty
+- Always check is_empty() first!
+## Applications
+- Expression evaluation (postfix/prefix)
+- Balanced parentheses checking
+- Function call stack (recursion)
+- Undo/Redo operations
+- Backtracking algorithms
+- Memory management
+- Syntax parsing
+## Balanced Parentheses Algorithm
+def is_balanced(expr):
+    stack = []
+    pairs = {')': '(', '}': '{', ']': '['}
+    for ch in expr:
+        if ch in '({[': stack.append(ch)
+        elif ch in ')}]':
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack
+```

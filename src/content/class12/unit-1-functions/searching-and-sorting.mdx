@@ -459,3 +459,50 @@ Selection sort swaps the minimum element from the unsorted part into position `i
 
 No recurring question types found for this topic in the PYQ data.
 
+
+
+## Mind map
+
+```markmap
+# Searching & Sorting
+## Searching
+### Linear Search
+- Unsorted array
+- Check each element
+- Time: O(n), Space: O(1)
+- Best: O(1), Worst: O(n)
+### Binary Search
+- Requires sorted array
+- Divide & conquer
+- Time: O(log n), Space: O(1) iterative
+## Sorting Algorithms
+### Comparison Sorts
+| Algorithm | Time (Avg) | Time (Worst) | Space | Stable |
+|-----------|------------|--------------|-------|--------|
+| Bubble | O(n^2) | O(n^2) | O(1) | Yes |
+| Selection | O(n^2) | O(n^2) | O(1) | No |
+| Insertion | O(n^2) | O(n^2) | O(1) | Yes |
+| Merge | O(n log n) | O(n log n) | O(n) | Yes |
+| Quick | O(n log n) | O(n^2) | O(log n) | No |
+| Heap | O(n log n) | O(n log n) | O(1) | No |
+### Non-Comparison
+- Counting Sort: O(n+k)
+- Radix Sort: O(d(n+k))
+- Bucket Sort: O(n+k)
+## Python Built-ins
+- sorted(iterable, key=..., reverse=...): returns new list
+- list.sort(key=..., reverse=...): in-place, returns None
+- min(), max(), min(iterable, key=...)
+- key function: sorted(words, key=len)
+- functools.cmp_to_key() for custom compare
+## Stability
+- Stable: equal elements keep relative order
+- Merge, Insertion, Bubble, Timsort (Python's sort)
+- Important for multi-key sorting
+## Algorithm Choice
+- Small/nearly sorted: Insertion
+- General purpose: Timsort (Python's sort)
+- Memory constrained: Heap/Quick
+- Stable required: Merge/Timsort
+- Integer keys: Radix/Counting
+```

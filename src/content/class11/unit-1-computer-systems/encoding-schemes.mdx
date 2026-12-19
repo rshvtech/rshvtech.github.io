@@ -360,3 +360,38 @@ UTF-8 is ASCII-compatible (existing ASCII text is valid UTF-8), variable-length 
 
 No recurring question types found for this topic in the PYQ data.
 
+
+
+## Mind map
+
+```markmap
+# Encoding Schemes
+## ASCII
+- 7-bit code (128 characters)
+- Extended ASCII: 8-bit (256 characters)
+- English letters, digits, punctuation
+## ISCII
+- Indian Script Code for Information Interchange
+- 8-bit encoding for Indian languages
+- Devanagari, Tamil, Bengali, etc.
+## Unicode
+- Universal character encoding standard
+- Code points: U+0000 to U+10FFFF
+- Supports all world languages + symbols
+## Unicode Transformation Formats
+### UTF-8
+- Variable length: 1-4 bytes
+- ASCII compatible (1 byte for ASCII)
+- Most common on web
+### UTF-16
+- 2 or 4 bytes per character
+- Used in Java, Windows APIs
+### UTF-32
+- Fixed 4 bytes per character
+- Simple indexing, high memory usage
+## Python Handling
+- ord(): char to code point
+- chr(): code point to char
+- Strings are Unicode by default
+- .encode() / .decode() for bytes
+```

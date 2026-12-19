@@ -1,0 +1,1 @@
+// Empty - using client-side initialization instead

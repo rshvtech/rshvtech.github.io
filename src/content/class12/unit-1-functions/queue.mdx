@@ -412,3 +412,53 @@ Real life: people waiting at a ticket counter; vehicles queued at a toll plaza. 
 
 - `output` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Queue Data Structure
+## Concept
+- FIFO: First In, First Out
+- Front = deletion end, Rear = insertion end
+- Analogy: queue of people, print spooler
+## Operations
+| Operation | Description | Time |
+|-----------|-------------|------|
+| enqueue(item) | Add to rear | O(1) |
+| dequeue() | Remove & return front | O(1)* |
+| peek() / front() | View front | O(1) |
+| is_empty() | Check if empty | O(1) |
+| size() | Number of elements | O(1) |
+* O(n) for list.pop(0), O(1) for deque
+## Implementations
+### List-based (Inefficient)
+queue = []
+queue.append(x)    # enqueue
+queue.pop(0)       # dequeue - O(n)!
+### collections.deque (Efficient)
+from collections import deque
+q = deque()
+q.append(x)        # enqueue
+q.popleft()        # dequeue - O(1)
+q[0]               # peek
+### Circular Queue (Fixed Array)
+- front, rear indices
+- Wrap around with modulo
+- Empty: front == -1
+- Full: (rear+1)%size == front
+## Error Conditions
+- Underflow: dequeue/peek on empty
+- Overflow: enqueue on full (fixed)
+## Variants
+- Deque: double-ended queue (both ends)
+- Priority Queue: ordered by priority
+- Circular Queue: fixed buffer
+## Applications
+- CPU scheduling (Round Robin)
+- Print spooling
+- Breadth-First Search (BFS)
+- Buffers (producer-consumer)
+- Call center queues
+- Traffic management
+```

@@ -300,3 +300,51 @@ print(nums, letters)
 - `output` (1 question)
 - `short` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Tuples
+## Creation
+- () empty tuple
+- (1,) single element (comma required!)
+- (1, 2, 'a') multiple elements
+- tuple(iterable) constructor
+- Packing: t = 1, 2, 3
+## Properties
+- Ordered
+- Immutable (cannot modify)
+- Allows duplicates
+- Heterogeneous
+- Faster than lists
+- Hashable (if elements hashable)
+## Indexing & Slicing
+- Same as lists: t[i], t[start:end]
+- Returns new tuple
+- Negative indices
+## Unpacking
+- a, b, c = t
+- Extended: a, *b, c = t
+- _ for ignored values
+- Swap: a, b = b, a
+## Methods
+- count(x): occurrences
+- index(x): first index
+- len(t): length
+- x in t: membership
+## Tuple vs List
+| Aspect | Tuple | List |
+|--------|-------|------|
+| Mutability | Immutable | Mutable |
+| Syntax | () | [] |
+| Methods | Few | Many |
+| Performance | Faster | Slower |
+| Use as dict key | Yes | No |
+| Memory | Less | More |
+## When to Use
+- Fixed collections
+- Dictionary keys
+- Function return multiple values
+- Data integrity needed
+```

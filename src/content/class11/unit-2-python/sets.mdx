@@ -345,3 +345,50 @@ A `frozenset` is an immutable set - it cannot be modified after creation. Becaus
 
 No recurring question types found for this topic in the PYQ data.
 
+
+
+## Mind map
+
+```markmap
+# Sets
+## Creation
+- {1, 2, 3} set literal
+- set() empty set (NOT {} = dict)
+- set(iterable) constructor
+- {} creates dict, not empty set
+## Properties
+- Unordered (no indexing)
+- Unique elements (no duplicates)
+- Mutable (add/remove)
+- Elements must be hashable
+- No duplicate elements
+## Operations
+### Mathematical
+- Union: A | B or A.union(B)
+- Intersection: A & B or A.intersection(B)
+- Difference: A - B or A.difference(B)
+- Symmetric Diff: A ^ B or A.symmetric_difference(B)
+### Relations
+- Subset: A <= B or A.issubset(B)
+- Superset: A >= B or A.issuperset(B)
+- Disjoint: A.isdisjoint(B)
+### Membership
+- x in A, x not in A
+## Methods
+### Modification
+- add(x): add element
+- update(iterable): add multiple
+- remove(x): remove (KeyError if missing)
+- discard(x): remove (no error)
+- pop(): remove & return arbitrary
+- clear(): remove all
+### Frozen Set
+- frozenset(iterable)
+- Immutable, hashable
+- Can be dict key or set element
+## Use Cases
+- Remove duplicates: list(set(L))
+- Membership testing (O(1))
+- Mathematical set operations
+- Finding unique elements
+```

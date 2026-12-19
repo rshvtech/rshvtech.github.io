@@ -112,6 +112,42 @@ const pageTitle = kind === 'home' ? `${title} · Learn Python for CBSE Class 11 
         } catch (e) {}
       })();
     </script>
+
+    <script is:inline>
+      async function initMarkmaps() {
+        const containers = document.querySelectorAll('.markmap-container[data-markmap]');
+        if (!containers.length) return;
+        
+        try {
+          const { Markmap } = await import('markmap-view');
+          const { Transformer } = await import('markmap-lib');
+          
+          const transformer = new Transformer();
+          
+          for (const container of containers) {
+            const content = container.getAttribute('data-markmap');
+            if (!content) continue;
+            
+            try {
+              const { root } = transformer.transform(content);
+              Markmap.create(container, null, root);
+            } catch (e) {
+              console.warn('Markmap render failed:', e);
+              container.innerHTML = '<pre class="text-sm text-red-500 p-4">' + 
+                'Mind map render error: ' + e.message + '</pre>';
+            }
+          }
+        } catch (e) {
+          console.warn('Markmap modules failed to load:', e);
+        }
+      }
+      
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMarkmaps);
+      } else {
+        initMarkmaps();
+      }
+    </script>
   </head>
   <body class="min-h-screen bg-bg font-sans text-ink antialiased selection:bg-brand/20">
     <a
@@ -415,6 +451,42 @@ const pageTitle = kind === 'home' ? `${title} · Learn Python for CBSE Class 11 
       window.addEventListener('pynotes:progress-updated', syncSidebar);
       window.addEventListener('storage', syncSidebar);
       syncSidebar();
+    </script>
+
+    <script is:inline>
+      async function initMarkmaps() {
+        const containers = document.querySelectorAll('.markmap-container[data-markmap]');
+        if (!containers.length) return;
+        
+        try {
+          const { Markmap } = await import('markmap-view');
+          const { Transformer } = await import('markmap-lib');
+          
+          const transformer = new Transformer();
+          
+          for (const container of containers) {
+            const content = container.getAttribute('data-markmap');
+            if (!content) continue;
+            
+            try {
+              const { root } = transformer.transform(content);
+              Markmap.create(container, null, root);
+            } catch (e) {
+              console.warn('Markmap render failed:', e);
+              container.innerHTML = '<pre class="text-sm text-red-500 p-4">' + 
+                'Mind map render error: ' + e.message + '</pre>';
+            }
+          }
+        } catch (e) {
+          console.warn('Markmap modules failed to load:', e);
+        }
+      }
+      
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initMarkmaps);
+      } else {
+        initMarkmaps();
+      }
     </script>
   </body>
 </html>

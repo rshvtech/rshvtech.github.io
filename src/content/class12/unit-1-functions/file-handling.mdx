@@ -489,3 +489,55 @@ print("Lines starting with A/a:", count)
 - `output` (1 question)
 - `write-code` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Text File Handling
+## Opening Files
+open(file, mode='r', encoding='utf-8')
+### Modes
+- r: read (default), error if missing
+- w: write, truncate/create
+- a: append, create if missing
+- r+: read+write, no truncate
+- w+: write+read, truncate/create
+- a+: append+read
+- Add b for binary: rb, wb, ab
+## Context Manager (Recommended)
+with open('file.txt', 'r') as f:
+    data = f.read()
+# auto-closes
+## Reading Methods
+- read(size=-1): all or size bytes/chars
+- readline(): one line (with \n)
+- readlines(): list of lines
+- for line in f: iterate lines
+## Writing Methods
+- write(s): write string, returns chars written
+- writelines(lines): write sequence (no auto-newline)
+- print(..., file=f): formatted write
+## File Pointer
+- tell(): current position
+- seek(offset, whence=0): move pointer
+  - whence=0: from start
+  - whence=1: from current
+  - whence=2: from end
+## File Object Properties
+- f.name: filename
+- f.mode: mode used
+- f.closed: bool
+- f.encoding: encoding used
+## Common Patterns
+- Read all: f.read()
+- Read lines: f.readlines()
+- Process line by line: for line in f:
+- Copy: shutil.copy2(src, dst)
+- Append log: with open('log.txt', 'a') as f: f.write(msg)
+## Error Handling
+- FileNotFoundError (read)
+- PermissionError
+- IOError / OSError
+- Use try-except with file ops
+```

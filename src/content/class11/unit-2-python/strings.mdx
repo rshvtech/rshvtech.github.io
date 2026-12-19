@@ -400,3 +400,52 @@ Both return the index of the first occurrence of a substring. If the substring i
 - `output` (1 question)
 - `write-code` (1 question)
 
+
+
+## Mind map
+
+```markmap
+# Strings
+## Creation
+- Single quotes: 'hello'
+- Double quotes: "hello"
+- Triple quotes: '''multi-line'''
+- No char type (len=1 string)
+## Properties
+- Immutable (cannot change in place)
+- Ordered sequence
+- Zero-based indexing
+- Negative indexing (-1 = last)
+## Indexing & Slicing
+- s[i]: single character
+- s[start:end]: substring
+- s[start:end:step]: step slicing
+- Slicing returns new string
+## Operators
+- +: Concatenation
+- *: Repetition
+- in / not in: Membership
+- Comparison: lexicographic
+## Common Methods
+### Case
+- upper(), lower(), title(), capitalize(), swapcase()
+### Search/Replace
+- find(), rfind(), index(), rindex()
+- replace(old, new)
+- startswith(), endswith()
+### Whitespace
+- strip(), lstrip(), rstrip()
+- split(), splitlines()
+- join(iterable)
+### Testing
+- isalpha(), isdigit(), isalnum()
+- isspace(), islower(), isupper()
+- istitle()
+### Formatting
+- f-strings: f"{var:.2f}"
+- format(), % formatting
+## Immutability
+- s = s + 'x' creates new string
+- Methods return new strings
+- Cannot: s[0] = 'x' (TypeError)
+```

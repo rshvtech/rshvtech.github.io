@@ -22,6 +22,8 @@
     "clsx": "^2.1.0",
     "codemirror": "^6.0.1",
     "lucide-react": "^1.94.0",
+    "markmap-lib": "^0.18.13",
+    "markmap-view": "^0.18.13",
     "pagefind": "^1.1.0",
     "pyodide": "^0.26.0",
     "react": "^18.3.1",

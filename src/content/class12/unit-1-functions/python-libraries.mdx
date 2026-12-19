@@ -613,3 +613,50 @@ plt.show()
 
 No recurring question types found for this topic in the PYQ data.
 
+
+
+## Mind map
+
+```markmap
+# Python Libraries Overview
+## NumPy
+- N-dimensional arrays (ndarray)
+- Vectorized operations (fast C loops)
+- Broadcasting rules
+- Random number generation
+- Linear algebra, FFT, statistics
+import numpy as np
+arr = np.array([1,2,3])
+arr * 2  # [2,4,6]
+## Pandas
+- Series (1D), DataFrame (2D)
+- Data cleaning, transformation
+- GroupBy, pivot tables
+- Time series, merging
+- I/O: CSV, Excel, SQL, JSON
+import pandas as pd
+df = pd.read_csv('data.csv')
+df.groupby('col').mean()
+## Matplotlib
+- Pyplot interface (MATLAB-like)
+- Figure, Axes hierarchy
+- Plot types: line, bar, scatter, hist, pie
+- Customization: labels, legends, styles
+- Save: plt.savefig('plot.png')
+import matplotlib.pyplot as plt
+plt.plot(x, y)
+plt.show()
+## Other Notable Libraries
+- requests: HTTP for humans
+- beautifulsoup4: HTML parsing
+- scikit-learn: ML algorithms
+- tensorflow/pytorch: Deep learning
+- opencv: Computer vision
+- flask/django: Web frameworks
+- pytest: Testing
+## Installation & Management
+- pip install package
+- pip install -r requirements.txt
+- Virtual environments: python -m venv venv
+- pip freeze > requirements.txt
+```
